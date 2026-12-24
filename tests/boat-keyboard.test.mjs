@@ -8,10 +8,10 @@ const start = source.indexOf("  addEventListener('keydown',", source.indexOf("pr
 assert.ok(start >= 0);
 const handler = source.slice(start, source.indexOf('\n  });', start) + 6);
 
-function setup({ aboard = false, nearby = true, editingText = false } = {}) {
+function setup({ aboard = false, nearby = true, story = false, editingText = false } = {}) {
   let calls = 0;
   const context = vm.createContext({
-    activeBoatItem: aboard ? {} : null, nearBoat: nearby ? {} : null,
+    activeBoatItem: aboard ? {} : null, nearBoat: nearby ? {} : null, nearStory: story ? {} : null,
     isUiInteractionTarget: () => editingText,
     activateNearbyService: () => calls++, closeServicePanel: () => {},
     addEventListener: (_type, callback) => { context.keydown = callback; },
@@ -20,8 +20,8 @@ function setup({ aboard = false, nearby = true, editingText = false } = {}) {
   return { press: (event) => context.keydown({ key: 'f', code: 'KeyF', ...event }), count: () => calls };
 }
 
-test('F, Korean rieul and IME Process/KeyF activate boat boarding and disembarking', () => {
-  for (const state of [{ nearby: true }, { aboard: true, nearby: false }]) {
+test('F, Korean rieul and IME Process/KeyF activate boats and story places', () => {
+  for (const state of [{ nearby: true }, { aboard: true, nearby: false }, { nearby: false, story: true }]) {
     const controls = setup(state);
     for (const event of [{ key: 'f' }, { key: 'F' }, { key: '\u3139', code: '' },
       { key: 'Process', code: 'KeyF', isComposing: true }]) controls.press(event);
@@ -52,5 +52,5 @@ test('holding a key, browser shortcuts and typing in UI never toggle the boat', 
 });
 
 test('visible boat shortcut labels remain F', () => {
-  assert.ok(source.includes("hint.textContent = activeBoatItem ? 'F 하선' : 'F 승선'"));
+  assert.ok(source.includes("activeBoatItem ? 'F 하선' : 'F 승선'"));
 });

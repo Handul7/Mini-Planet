@@ -81,6 +81,10 @@
     border-color: rgba(217,31,78,.20);
     box-shadow: 0 5px 16px rgba(150,48,76,.18);
   }
+  .world-label.landmark.gate {
+    color: #4b4a86; background: rgba(246,245,255,.92);
+    border-color: rgba(75,74,134,.24); box-shadow: 0 5px 16px rgba(40,40,90,.22);
+  }
   .world-label.bubble {
     font-size: 13px; font-weight: 700;
     background: rgba(255,255,255,.94);
@@ -102,7 +106,7 @@
   .world-label.interactive { pointer-events: auto; cursor: pointer; min-height: 36px; }
   .world-label.interactive:focus-visible { outline: 3px solid #ad3154; outline-offset: 3px; }
 
-  .rose-story {
+  .story-dialog {
     position: fixed; inset: 0; margin: auto; max-height: calc(100dvh - 40px);
     width: min(360px, calc(100vw - 40px)); box-sizing: border-box;
     padding: 30px 28px 24px; border: 1px solid #dfd5ce; border-radius: 4px;
@@ -110,26 +114,29 @@
     box-shadow: 5px 5px 0 #dccfc4, 10px 10px 0 #f0e9de, 0 18px 50px #172e3140;
     font-family: inherit;
   }
-  .rose-story::backdrop { background: #122d3540; }
-  .rose-story header > span { color: #a94059; font-size: 12px; font-weight: 800; }
-  .rose-story h2 { margin: 8px 0 0; font-size: 18px; letter-spacing: 0; }
-  .rose-story blockquote {
+  .story-dialog::backdrop { background: #122d3540; }
+  .story-dialog { --ink: #4b4a86; --edge: #8583bd; --chip: #ecebf6; --chip-edge: #bfbde0; }
+  .story-dialog[data-tone="rose"] { --ink: #a94059; --edge: #c57787; --chip: #f2e5e6; --chip-edge: #d2b1b7; }
+  .story-dialog header > span { color: var(--ink); font-size: 12px; font-weight: 800; }
+  .story-dialog h2 { margin: 8px 0 0; font-size: 18px; letter-spacing: 0; }
+  .story-dialog blockquote {
     margin: 24px 0; min-height: 100px; display: flex; align-items: center;
-    border-left: 3px solid #c57787; padding-left: 18px;
+    border-left: 3px solid var(--edge); padding-left: 18px;
     font-size: 22px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere;
   }
-  .rose-story footer { display: flex; gap: 12px; align-items: end; justify-content: space-between; }
-  .rose-story cite { font-size: 11px; line-height: 1.7; font-style: normal; color: #6c7770; }
-  .rose-story cite small { font-size: 10px; }
-  .rose-story button { width: 40px; height: 40px; flex: none; border-radius: 4px; cursor: pointer; border: 1px solid #d2b1b7; background: #f2e5e6; color: #923b51; font-size: 21px; }
-  .rose-story button:focus-visible { outline: 3px solid #9e415c; outline-offset: 3px; }
-  .rose-story .rose-story-close { position: absolute; top: 10px; right: 10px; background: transparent; border-color: transparent; }
-  .rose-story-pages { display: flex; align-items: center; gap: 9px; }
-  .rose-story-pages span { font-size: 11px; white-space: nowrap; }
+  .story-dialog footer { display: flex; gap: 12px; align-items: end; justify-content: space-between; }
+  .story-dialog cite { font-size: 11px; line-height: 1.7; font-style: normal; color: #6c7770; }
+  .story-dialog cite small { display: block; font-size: 10px; }
+  .story-dialog:not([data-tone="rose"]) blockquote { font-size: 18px; min-height: 128px; }
+  .story-dialog button { width: 40px; height: 40px; flex: none; border-radius: 4px; cursor: pointer; border: 1px solid var(--chip-edge); background: var(--chip); color: var(--ink); font-size: 21px; }
+  .story-dialog button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .story-dialog .story-close { position: absolute; top: 10px; right: 10px; background: transparent; border-color: transparent; }
+  .story-pages { display: flex; align-items: center; gap: 9px; }
+  .story-pages span { font-size: 11px; white-space: nowrap; }
   @media (max-width: 380px) {
-    .rose-story { padding: 26px 20px 20px; }
-    .rose-story blockquote { font-size: 20px; }
-    .rose-story footer { flex-wrap: wrap; }
+    .story-dialog { padding: 26px 20px 20px; }
+    .story-dialog blockquote { font-size: 20px; }
+    .story-dialog footer { flex-wrap: wrap; }
   }
 
   /* --- UI overlay --- */
@@ -774,6 +781,14 @@
   }
   .agent-soul { margin-top: 8px; font-size: 12.5px; line-height: 1.55; opacity: .78; }
   .agent-tagline { margin-top: 8px; font-size: 12px; font-weight: 700; font-style: italic; opacity: .6; }
+  .agent-story {
+    margin-top: 8px; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+    border: 1px solid #bfbde0; background: #ecebf6; color: #4b4a86;
+    font: inherit; font-size: 12px; font-weight: 800;
+  }
+  .agent-story[hidden] { display: none; }
+  .agent-story:hover { background: #e1dff1; }
+  .agent-story:focus-visible { outline: 3px solid #4b4a86; outline-offset: 2px; }
   .agent-contract {
     margin-top: 10px; display: flex; flex-wrap: wrap; gap: 5px;
   }

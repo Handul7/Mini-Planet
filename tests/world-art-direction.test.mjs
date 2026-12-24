@@ -45,8 +45,8 @@ test('exploration starts clear and includes player recovery contracts', () => {
   assert.ok(startingDistance >= 12 && startingDistance <= 17, 'frame the village and its service doors on arrival');
 });
 
-test('streets have curbs, yards are paved and homes keep distinct architecture', () => {
-  for (const type of ['streetEdge', 'laneEdge', 'courtyard']) assert.ok(world.some((p) => p.type === type), type);
+test('streets have curbs and homes keep distinct architecture', () => {
+  for (const type of ['streetEdge', 'laneEdge']) assert.ok(world.some((p) => p.type === type), type);
   assert.match(mainSource, /makeCottageArchitecture\(/);
   assert.match(mainSource, /architectureProfiles/);
   assert.match(mainSource, /worldScaleState\(\)/);

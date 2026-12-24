@@ -7,8 +7,7 @@ import { streetNetworkState, findSurfaceRoute } from '../src/world/spatial-struc
 import { landField, regionAt, sampleTerrain, walkHeight, oceanPercent, SEA_SURFACE_LIFT } from '../src/world/terrain.js';
 import { PLANET_RADIUS, WORLD_SCALE, rad } from '../src/world/world-scale.js';
 import {
-  composePlanet, place, HOMES, PLAZA, STREETS, BRIDGES, HARBOUR, SEAS, PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL,
-} from '../src/world/planet-plan.js';
+  composePlanet, place, HOMES, PLAZA, STREETS, BRIDGES, HARBOUR, SEAS, PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, STORY_PLACES } from '../src/world/planet-plan.js';
 
 const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const fn = (name) => {
@@ -40,11 +39,10 @@ const slerp = (a, b, count = 16) => Array.from({ length: count + 1 }, (_, i) => 
 const streetPoints = STREETS.flatMap(([, n]) => n.slice(1).flatMap((b, i) => slerp(n[i], b)));
 
 test('the rose stands exactly on the north pole and the plaza road leads to her', () => {
-  const garden = composePlanet().find((entry) => entry.id === 'rose.quiet-garden');
-  const center = garden.n.slice(0, -1).reduce((sum, n) => sum.map((v, k) => v + n[k]), [0, 0, 0]);
-  assert.ok(Math.hypot(center[0], center[2]) / center[1] < 1e-9, 'her garden is centred on the pole');
+  assert.deepEqual(STORY_PLACES.rose.at.map((v) => +v.toFixed(9)), [0, 1, 0]);
   const road = composePlanet().find((entry) => entry.id === 'planet.rose-road').n;
-  assert.ok(arc(road[0], [0, 1, 0]) < 1.7, 'the road starts at her garden');
+  const gap = arc(road[0], [0, 1, 0]);
+  assert.ok(gap > 0.7 && gap < 1.2, 'the road stops a few steps short of her, in the grass');
   assert.ok(Math.abs(arc(road.at(-1), PLAZA.at) - PLAZA.radius) < 1e-6, 'and ends on the plaza edge');
 });
 

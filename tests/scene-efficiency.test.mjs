@@ -96,13 +96,13 @@ test('parts that differ only in colour become one batch, while moving, glowing a
   assert.deepEqual([colors.getX(24), colors.getY(24), colors.getZ(24)], [0, 0, 1]);
 });
 
-test('all still scenery is one mesh and plants are instanced', () => {
+test('all still scenery is two meshes and plants are instanced', () => {
   const nature = createNature({ radius: PLANET_RADIUS, terrainRadius: (dir) => PLANET_RADIUS + walkHeight(dir),
     material: (color) => new THREE.MeshToonMaterial({ color }) });
   nature.plant();
   let plain = 0;
   nature.group.traverse((part) => { if (part.isMesh && !part.isInstancedMesh && !part.material.transparent) plain++; });
-  assert.ok(plain <= 3, 'landmarks, lava and the turning sails');
+  assert.ok(plain <= 4, 'landmarks, lights, the turning sails and the drifting paper stars');
   const { sky, position } = nature.group.getObjectByName('landmarks').geometry.attributes;
   assert.equal(sky.count, position.count, 'snow still knows which facets faced the sky');
 });

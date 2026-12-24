@@ -6,72 +6,11 @@
 // Where things grow comes from the plan: each region has its own mix, and
 // nothing is planted on roads, yards, water or props.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { mergeGeometries } from '../../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS } from './planet-plan.js?v=143';
-import { landField, regionAt, fbm } from './terrain.js?v=143';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=143';
-
-// ---- Folding ---------------------------------------------------------------
-// Deterministic random numbers, so the planet is the same on every visit.
-function randomFrom(seed) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// What a vertex does when the season or the weather changes.
-const ROLE = { fixed: 0, leaf: 1, evergreen: 2, bloom: 3, stone: 4 };
-
-/**
- * One folded piece: flat facets, a slightly different paper tone per facet,
- * and corners nudged by `crumple` so nothing looks machine-made.
- */
-function fold(geometry, color, { at = [0, 0, 0], rot = [0, 0, 0], size = [1, 1, 1], crumple = 0, role = 'fixed',
-  tone = 0.07, seed = 1, paint = null } = {}) {
-  const g = geometry.index ? geometry.toNonIndexed() : geometry;
-  for (const name of Object.keys(g.attributes)) if (name !== 'position') g.deleteAttribute(name);
-  const pos = g.attributes.position, v = new THREE.Vector3();
-  if (crumple) {
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      // The same corner always moves the same way, so facets stay joined.
-      const h = (k) => {
-        const x = Math.sin(Math.round(v.x * 500) * 12.9898 + Math.round(v.y * 500) * 78.233
-          + Math.round(v.z * 500) * 37.719 + k * 11.13 + seed * 5.7) * 43758.5453;
-        return (x - Math.floor(x) - 0.5) * 2 * crumple;
-      };
-      pos.setXYZ(i, v.x + h(1), v.y + h(2), v.z + h(3));
-    }
-  }
-  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...at),
-    new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot, 'YXZ')), new THREE.Vector3(...size)));
-  g.computeVertexNormals();
-  const random = randomFrom(seed * 977 + 13), base = new THREE.Color(color), c = new THREE.Color();
-  const colors = new Float32Array(pos.count * 3), roles = new Float32Array(pos.count);
-  for (let i = 0; i < pos.count; i += 3) {
-    const y = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3;
-    const up = g.attributes.normal.getY(i);
-    const own = paint ? paint(y, up, random) : null;
-    const facet = own ? c.set(own) : c.copy(base);
-    facet.multiplyScalar(1 + (random() - 0.5) * 2 * tone);
-    for (let k = 0; k < 3; k++) { facet.toArray(colors, (i + k) * 3); roles[i + k] = ROLE[role]; }
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  g.setAttribute('role', new THREE.BufferAttribute(roles, 1));
-  return g;
-}
-const join = (pieces) => {
-  const merged = mergeGeometries(pieces, false);
-  pieces.forEach((piece) => piece.dispose());
-  return merged;
-};
-const ball = (detail = 1) => new THREE.IcosahedronGeometry(1, detail);
-const cone = (sides = 7, open = false) => new THREE.ConeGeometry(1, 1, sides, 1, open);
-const drum = (top, bottom, sides = 6) => new THREE.CylinderGeometry(top, bottom, 1, sides, 1);
+import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=152';
+import { randomFrom, ROLE, fold, join, ball, cone, drum } from './folding.js?v=152';
+import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=152';
+import { landField, regionAt, fbm } from './terrain.js?v=152';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=152';
 
 // ---- Species ---------------------------------------------------------------
 const BARK = 0x8a6246;
@@ -232,12 +171,12 @@ function volcano({ height, radius, awake }, seed) {
     const a = (i * 4 + 1) / sides * Math.PI * 2;
     for (const [t, w] of [[0.90, 0.10], [0.74, 0.085], [0.58, 0.065]]) {
       const r = radius * (t > 0.72 ? 0.31 + (1 - t) / 0.28 * 0.11 : 0.42 + (0.72 - t) / 0.37 * 0.26) * 1.04;
-      lava.push(fold(new THREE.OctahedronGeometry(1, 0), 0xffffff, { at: [Math.cos(a) * r, t * height - 0.12, Math.sin(a) * r],
+      lava.push(fold(new THREE.OctahedronGeometry(1, 0), 0xff8a3c, { at: [Math.cos(a) * r, t * height - 0.12, Math.sin(a) * r],
         rot: [0, -a, 0.42], size: [0.055, 0.26, w * radius * 0.8] }));
     }
   }
   const pool = new THREE.CircleGeometry(1, sides).toNonIndexed();
-  lava.push(fold(pool, 0xffffff, { at: [0, height - 0.40, 0], rot: [-Math.PI / 2, 0, 0], size: [radius * 0.27, radius * 0.27, 1] }));
+  lava.push(fold(pool, 0xff8a3c, { at: [0, height - 0.40, 0], rot: [-Math.PI / 2, 0, 0], size: [radius * 0.27, radius * 0.27, 1] }));
   return { rock, lava: join(lava) };
 }
 /** A baobab: a swollen trunk, bare rising branches and small flat crowns. */
@@ -295,7 +234,7 @@ const SPECIES = {
   round: { make: () => roundTree(LEAF, 5), scale: [0.95, 1.50], room: 0.46, trunk: 0.12 },
   poplar: { make: () => poplar(LEAF, 9), scale: [0.95, 1.40], room: 0.34, trunk: 0.11 },
   blossom: { make: () => roundTree([0xf6a9bd, 0xfbc4cf, 0xffdbe0], 12, 'stone'), scale: [1.0, 1.55], room: 0.46, trunk: 0.12 },
-  cream: { make: () => roundTree([0xffe7c7, 0xfff3dd, 0xf9d3b8], 15, 'stone'), scale: [0.9, 1.25], room: 0.44, trunk: 0.12 },
+  cream: { make: () => roundTree([0xfffaf0, 0xffffff, 0xffe9ee], 15, 'stone'), scale: [0.9, 1.25], room: 0.44, trunk: 0.12 },
   palm: { make: () => palm(4), scale: [0.90, 1.30], room: 0.40, trunk: 0.10 },
   cactus: { make: () => cactus(6), scale: [0.75, 1.30], room: 0.36, trunk: 0.13 },
   redRock: { make: () => boulder(0xcf7d52, 7), scale: [0.8, 1.7], room: 0.36, trunk: 0.20 },
@@ -311,18 +250,20 @@ const SPECIES = {
   tuft: { make: () => tuft([0x7fb862, 0x94c86f, 0x6ea657], 3), scale: [0.9, 1.6], room: 0.10 },
   dryTuft: { make: () => tuft([0xd9b36a, 0xc99a55, 0xe6c884], 4), scale: [0.8, 1.4], room: 0.10 },
 };
-// [tall things, chance], [low things, chance] per region; chances add up to the cover.
+const SETBACK = 0.30;   // world units
+// Per region: `grove`, how rare groves are (0.5 = half of the land), then
+// [tall things, chance inside a grove] and [low things, chance anywhere].
 const GROWTH = {
-  meadow: { tall: [['round', 0.24], ['poplar', 0.13], ['pine', 0.05], ['greyRock', 0.03]],
-    low: [['tuft', 0.24], ['whiteFlowers', 0.12], ['warmFlowers', 0.15], ['bush', 0.09]] },
-  rose: { tall: [['cream', 0.12]], low: [['pinkFlowers', 0.20], ['whiteFlowers', 0.18], ['tuft', 0.15]] },
-  canyon: { tall: [['cactus', 0.22], ['redRock', 0.24]], low: [['dryTuft', 0.24], ['redRock', 0.03]] },
-  forest: { tall: [['pine', 0.80], ['round', 0.08]], low: [['berryBush', 0.18], ['goldMushroom', 0.05], ['tuft', 0.18]] },
-  snow: { tall: [['bluePine', 0.36], ['greyRock', 0.08]], low: [['greyRock', 0.05]] },
-  blossom: { tall: [['blossom', 0.40], ['cream', 0.08], ['round', 0.05]], low: [['pinkFlowers', 0.42], ['warmFlowers', 0.12], ['whiteFlowers', 0.12], ['tuft', 0.12]] },
-  volcano: { tall: [['darkRock', 0.34]], low: [['darkRock', 0.08], ['dryTuft', 0.12]] },
-  mushroom: { tall: [['mushroom', 0.52], ['goldMushroom', 0.15]], low: [['goldMushroom', 0.12], ['tuft', 0.22], ['whiteFlowers', 0.08]] },
-  shore: { tall: [['palm', 0.42], ['greyRock', 0.08]], low: [['tuft', 0.10], ['dryTuft', 0.10]] },
+  meadow: { grove: 0.58, tall: [['round', 0.34], ['poplar', 0.20], ['greyRock', 0.05]],
+    low: [['tuft', 0.24], ['whiteFlowers', 0.12], ['warmFlowers', 0.15], ['bush', 0.03]] },
+  rose: { grove: 1, tall: [], low: [['pinkFlowers', 0.20], ['whiteFlowers', 0.18], ['tuft', 0.15]] },
+  canyon: { grove: 0.45, tall: [['cactus', 0.22], ['redRock', 0.18]], low: [['dryTuft', 0.24], ['redRock', 0.03]] },
+  forest: { grove: 0.48, tall: [['pine', 0.62]], low: [['berryBush', 0.06], ['goldMushroom', 0.05], ['tuft', 0.22], ['whiteFlowers', 0.08]] },
+  snow: { grove: 0.40, tall: [['bluePine', 0.40], ['greyRock', 0.08]], low: [['greyRock', 0.05]] },
+  blossom: { grove: 0.52, tall: [['blossom', 0.30]], low: [['pinkFlowers', 0.42], ['warmFlowers', 0.12], ['whiteFlowers', 0.12], ['tuft', 0.12]] },
+  volcano: { grove: 0.45, tall: [['darkRock', 0.30]], low: [['darkRock', 0.08], ['dryTuft', 0.12]] },
+  mushroom: { grove: 0.48, tall: [['mushroom', 0.34], ['goldMushroom', 0.10]], low: [['goldMushroom', 0.05], ['tuft', 0.24], ['whiteFlowers', 0.12]] },
+  shore: { grove: 0.50, tall: [['palm', 0.34], ['greyRock', 0.08]], low: [['tuft', 0.10], ['dryTuft', 0.10]] },
 };
 
 /** `count` directions spread evenly over the sphere, each nudged off the lattice. */
@@ -359,8 +300,9 @@ export function createNature({ radius, terrainRadius, material }) {
     const original = geometry.attributes.color.array.slice();
     onSurfaceChange((season, weather) => paintSpecies(geometry, original, season, weather));
   };
-  // Everything that never moves is built in place and drawn as a single mesh.
-  const still = [], lavas = [];
+  // Everything that never moves is built in place and drawn as two meshes:
+  // `still` is matte paper, `glows` keeps its own light at night.
+  const still = [], glows = [];
   const settle = (list, geometry, { quaternion: turn, position: at }, size = 1) => {
     // Snow asks which facets faced the sky before the piece was put on the globe.
     geometry.setAttribute('sky', new THREE.BufferAttribute(Float32Array.from(
@@ -382,22 +324,29 @@ export function createNature({ radius, terrainRadius, material }) {
   };
   const landmark = (geometry, n, room, yaw) => {
     const dir = new THREE.Vector3(...n), spot = stand(new THREE.Group(), dir, yaw);
-    landmarks.push({ dir, room });
+    landmarks.push({ dir, room, solid: room });
     settle(still, geometry, spot);
+    return spot;
+  };
+  // A place from the story: its paper, its light, and how much of it is solid.
+  const storyPlace = ({ at, faces, room }, { still: matte, glow }, solid) => {
+    const spot = face(new THREE.Group(), at, faces);
+    landmarks.push({ dir: new THREE.Vector3(...at), room, solid });
+    settle(still, matte, spot);
+    settle(glows, glow, spot);
     return spot;
   };
 
   PEAKS.forEach(([n, height, base], i) => landmark(peak(height, base, i + 2), n, base * 0.94, i * 1.3));
   MESAS.forEach(([n, height, base], i) => landmark(mesa(height, base, i + 3), n, base, i));
   BAOBABS.forEach(([n, height], i) => landmark(baobab(height, i + 5), n, height * 0.33, i * 1.7));
-  const glow = new THREE.MeshBasicMaterial({ color: 0xff8a3c });
   const smoke = [];
   const smokeMaterial = new THREE.MeshBasicMaterial({ color: 0xe9e3ea, transparent: true, opacity: 0.55, depthWrite: false });
   VOLCANOES.forEach((spec, i) => {
     const { rock, lava } = volcano(spec, i + 7);
     const crater = landmark(rock, spec.at, spec.radius * 0.96, i * 1.1);
     if (!lava) return;
-    settle(lavas, lava, crater);
+    settle(glows, lava, crater);
     group.add(crater);
     for (let k = 0; k < 5; k++) {
       const puff = new THREE.Mesh(ball(1), smokeMaterial.clone());
@@ -408,25 +357,63 @@ export function createNature({ radius, terrainRadius, material }) {
   });
   for (const [n, towards, length] of BRIDGES) settle(still, bridge(length), face(new THREE.Group(), n, towards));
   const mill = makeWindmill(paper);
-  landmarks.push({ dir: new THREE.Vector3(...WINDMILL.at), room: 0.75 });
+  landmarks.push({ dir: new THREE.Vector3(...WINDMILL.at), room: 0.75, solid: 0.75 });
   group.add(face(mill.root, WINDMILL.at, WINDMILL.faces));
   settle(still, mill.body, mill.root, mill.root.scale.x);
+
+  const { veil, ...ring } = dimensionGate(), gate = storyPlace(STORY_PLACES.gate, ring, 0);
+  for (const side of [-1, 1]) {   // only the feet of the ring are solid; the road runs through it
+    const dir = gate.localToWorld(new THREE.Vector3(side * 1.12, 0, 0)).normalize();
+    landmarks.push({ dir, room: 0.3, solid: 0.26 });
+  }
+  const night = new THREE.Mesh(veil, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.74, depthWrite: false }));
+  gate.add(night);
+  group.add(gate);
+  storyPlace(STORY_PLACES.machine, sleepingMachine(), 0.78);
+  storyPlace(STORY_PLACES.crystals, resonanceCrystals(), 0.55);
+  storyPlace(STORY_PLACES.moonstone, moonstone(), 0.52);
+  for (const [i, [at, size]] of CRYSTALS.entries()) {
+    const { still: rock, glow: shards } = resonanceCrystals(4, i + 11), dir = new THREE.Vector3(...at);
+    const spot = stand(new THREE.Group(), dir, i * 1.3);
+    landmarks.push({ dir, room: 0.6 * size, solid: 0.45 * size });
+    settle(still, rock, spot, size);
+    settle(glows, shards, spot, size);
+  }
+  for (const at of ROAD_STARS) {
+    const spot = stand(new THREE.Group(), new THREE.Vector3(...at));
+    spot.position.setLength(spot.position.length() + 0.178);   // just above the paving
+    settle(glows, roadStar(0.19), spot);
+  }
+  const drift = new THREE.Group();
+  face(drift, STORY_PLACES.avenue.at, STORY_PLACES.avenue.faces);
+  const glow = new THREE.MeshBasicMaterial({ vertexColors: true });
+  const stars = new THREE.Mesh(paperStars([[-0.62, 1.42, -1.5], [0.55, 1.62, -0.7], [-0.3, 1.86, 0.1], [0.7, 1.48, 0.9], [-0.7, 1.66, 1.5]]), glow);
+  drift.add(stars);
+  group.add(drift);
 
   const scenery = new THREE.Mesh(join(still), paper);
   scenery.name = 'landmarks';
   scenery.castShadow = scenery.receiveShadow = true;
   seasonal(scenery.geometry);
-  group.add(scenery, new THREE.Mesh(join(lavas), glow));
+  const lights = new THREE.Mesh(join(glows), glow);
+  lights.name = 'lights';
+  group.add(scenery, lights);
 
   function plant(obstacles = []) {
     const placed = new Map(Object.keys(SPECIES).map((name) => [name, []]));
     colliders.length = 0;
     const taken = [...obstacles, ...landmarks].map(({ dir, room }) => ({ dir, room }));
-    for (const { dir, room } of landmarks) colliders.push({ dir, radius: room });
+    for (const { dir, solid } of landmarks) if (solid) colliders.push({ dir, radius: solid });
     for (const [n] of ISLETS) {   // one palm and nothing else, so a sailor can walk around it
       const dir = new THREE.Vector3(...n), { scale: [, size], trunk } = SPECIES.palm;
       placed.get('palm').push({ dir, size, turn: 0.6, shade: 0.5 });
       taken.push({ dir, room: 1.0 });
+      colliders.push({ dir, radius: trunk * size });
+    }
+    for (const [i, n] of AVENUE.entries()) {   // set by hand, so the rows stay straight
+      const dir = new THREE.Vector3(...n), { room, trunk } = SPECIES.cream, size = 1.22 + (i % 3) * 0.07;
+      placed.get('cream').push({ dir, size, turn: i * 1.9, shade: 0.8 });
+      taken.push({ dir, room: room * size });
       colliders.push({ dir, radius: trunk * size });
     }
     const fits = (dir, room, list) => list.every((other) => dir.dot(other.dir) < Math.cos((room + other.room) / radius));
@@ -436,13 +423,15 @@ export function createNature({ radius, terrainRadius, material }) {
       const place = regionAt(spot.dir);
       // The beach belongs to palms, except where the snow or the canyon meets the water.
       const name = f < 0.16 && !['snow', 'forest'].includes(place.name) ? 'shore' : place.name;
-      // Groves and clearings: the same noise thins and thickens whole areas.
-      const thick = 0.45 + 1.1 * fbm(spot.dir, 5.2, 23);
-      const type = choose(GROWTH[name][kind], spot.pick / (name === 'forest' ? 1 : thick));
+      // Trees keep to a few groves; between them the land stays open to the
+      // horizon and only flowers grow, thicker in some places than in others.
+      const thick = kind === 'tall' ? fbm(spot.dir, 4.3, 23) > GROWTH[name].grove : 0.35 + 1.3 * fbm(spot.dir, 5.2, 61);
+      const type = thick && choose(GROWTH[name][kind], spot.pick / thick);
       if (!type) return;
       const { scale: [low, high], room, trunk } = SPECIES[type];
       const size = low + (high - low) * spot.size * spot.size, ground = room * (kind === 'tall' ? size : 1);
-      if (f < ground / radius * 1.4 || !fits(spot.dir, ground * 0.86, own) || !fits(spot.dir, ground * 0.72, list)) return;
+      // Trees also stand back from roads, homes and landmarks.
+      if (f < ground / radius * 1.4 || !fits(spot.dir, ground * 0.86 + (trunk ? SETBACK : 0), own) || !fits(spot.dir, ground * 0.72, list)) return;
       placed.get(type).push({ ...spot, size });
       list.push({ dir: spot.dir, room: ground * 0.72 });
       if (trunk) colliders.push({ dir: spot.dir, radius: trunk * size });
@@ -483,9 +472,14 @@ export function createNature({ radius, terrainRadius, material }) {
     return colliders;
   }
 
-  function update(t, { wind = 0, calm = false } = {}) {
+  function update(t, { wind = 0, calm = false, day = 1 } = {}) {
     if (!calm) mill.sails.rotation.z = -t * (0.35 + wind * 1.4);
-    glow.color.setHSL(0.055, 1, 0.60 + Math.sin(t * 1.7) * 0.05);
+    glow.color.setScalar(1.12 - 0.20 * day + (calm ? 0 : Math.sin(t * 1.7) * 0.05));
+    if (!calm) {
+      stars.position.y = Math.sin(t * 0.8) * 0.07;
+      stars.rotation.y = Math.sin(t * 0.23) * 0.16;
+      night.rotation.z = Math.sin(t * 0.3) * 0.02;
+    }
     for (const puff of smoke) {
       const life = calm ? puff.userData.phase : (puff.userData.phase + t * 0.07) % 1;
       const { phase, height, size } = puff.userData;
@@ -495,7 +489,7 @@ export function createNature({ radius, terrainRadius, material }) {
     }
   }
   const census = () => Object.fromEntries([...species].map(([name, mesh]) => [name, mesh.count]));
-  return { group, plant, update, colliders, census };
+  return { group, plant, update, colliders, census, gate, storyMeshes: [scenery, lights, night] };
 }
 
 /** Stone parapets on both sides of a street, rising to the middle of the span. */

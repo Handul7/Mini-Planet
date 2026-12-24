@@ -26,16 +26,37 @@ setting-book canon and each owner's home marker.
 
 | Agent | 실제 역할 (SOUL) | 판타지 정체성 | 집 |
 |-------|------------------|----------------|----|
-| **Rodi** 로디 | 메인 오케스트레이터 | 북극성의 지휘자 | 마을 광장 (미드나이트 네이비) |
-| **Jarvis** 자비스 | 운영 비서 | 시간의 집사 · 인간형 오토마톤 | 마을 광장 (스틸 블루) |
-| **Yul** 율 | 엔지니어 | 마지막으로 공명을 듣는 자 | 마을 광장 (딥 틸) |
-| **Ludwig** 루드비히 | 검증관 | 달빛의 공명학자 | 마을 광장 (문라이트 그레이) |
-| **Anne** 앤 | 콘텐츠 크리에이터 | 향기를 세공하는 숲의 요정 | 마을 광장 (세이지 그린) |
-| **Argos** 아르고스 | 리서처 · 관측자 | 감긴 백 개의 눈을 지닌 별지기 | **행성 반대편 등대곶** (나이트워치 바이올렛) |
+| **Rodi** 로디 | 메인 오케스트레이터 | 북극성의 지휘자 | 북쪽 들판 (미드나이트 네이비) |
+| **Jarvis** 자비스 | 운영 비서 | 미네르바의 집사 · 인간형 오토마톤 | 붉은 협곡 (스틸 블루) |
+| **Yul** 율 | 엔지니어 | 마지막으로 공명을 듣는 자 | 고요한 숲 (딥 틸) |
+| **Ludwig** 루드비히 | 검증관 | 달빛의 공명학자 | 눈 덮인 산 (문라이트 그레이) |
+| **Anne** 앤 | 콘텐츠 크리에이터 | 향기를 세공하는 숲의 요정 | 꽃 들판 (세이지 그린) |
+| **Argos** 아르고스 | 리서처 · 관측자 | 감긴 백 개의 눈을 지닌 별지기 | 등대곶 (나이트워치 바이올렛) |
 
 Five agents own cottages and Argos owns the lighthouse; every home carries its owner's palette,
 facade crest, roof signature, and flag. Agents wander nearby, chatting in role-flavored speech
 bubbles and occasionally reporting their current task. Argos keeps his distance at the violet-and-white far-cape lighthouse.
+
+### 이야기가 있는 장소
+
+여섯은 별이 돌아온 뒤 북극성을 따라 문을 건너 이 행성에 왔습니다. 그 이야기를 지역마다 하나씩 심었습니다.
+탐험 모드에서 북극성은 언제나 장미가 있는 쪽 하늘에 떠 있습니다. 별을 바라보고 앞으로 걸으면 행성 어디에서든 장미에 닿습니다.
+가까이에서 `F`를 누르거나 장소를 클릭하면 짧은 이야기가 열립니다. 주민의 이야기는 프로필의 **이야기 읽기**에 있습니다.
+
+| 장소 | 위치 |
+|------|------|
+| B-612의 장미 (어린 왕자 오마주) | 북극, 북극성 바로 아래 |
+| 차원의 문 | 남극 길 위 |
+| 금으로 이은 소리굽쇠 | 광장 |
+| 잠든 고대 기계 | 붉은 협곡 |
+| 울림의 수정 | 고요한 숲 |
+| 초승달 비석 | 눈 덮인 산 |
+| 기쁨의 하얀 길 | 꽃 들판 |
+
+문장은 [`src/stories.js`](src/stories.js)와 [`config/agents.json`](config/agents.json)의 `story`에서, 위치는
+[`src/world/planet-plan.js`](src/world/planet-plan.js)의 `STORY_PLACES`에서 고칩니다. 설정집 원문은 이 저장소에 넣지 않습니다.
+나무의 양은 [`src/world/nature.js`](src/world/nature.js)의 `GROWTH`에서 지역별로 조절합니다.
+
 Each home is also that agent's personal result space. The same door now opens service details
 and up to six sanitized recent results without adding another central building.
 
@@ -48,13 +69,10 @@ and up to six sanitized recent results without adding another central building.
   identity, public SOUL summary, channel, autonomy boundary, core responsibilities, compact
   voice/value/home notes, and current task. Hermes runtime health, model alias, risk, approval, and blocker appear
   only when the safe bridge supplies them. The agent stops and turns to face you while you read.
-- **Human-scale connected harbor** — a short cross street, harbor axis, and two work lanes connect
-  five street-facing homes to the civic core and working waterfront. House approaches now run
-  from each actual front door to the nearest street, while the pavilion, repair yard, ferry gate,
-  result board, clock kiosk, and shared garden sit inside the places whose activity they explain.
-  Curbs, hedges, quay rails, and paved frontages form continuous district boundaries instead of
-  scattering more standalone decoration. Three architecture profiles give the five front homes
-  different rooflines and working facades while preserving their owner/service contracts.
+- **One small planet, nine kinds of country** — meadow, forest, canyon, snow, blossom, mushroom, volcano,
+  shore and the rose field, with a home in a different region on every side. One road circles the
+  world and another runs from the rose at the north pole through the plaza to the gate in the south.
+  Trees keep to a few groves so homes and landmarks stay readable from far away.
 - **Observation camera** — agent focus keeps the agent and their home in one unobstructed frame.
   Opposite-side transitions follow an arc outside the globe, and the exploration camera sits lower
   and closer so the street reads before the whole miniature planet does.
@@ -138,13 +156,6 @@ backs up the current layout before structural drawing. Use 시점 presets (🏘�
 worker while developing (and get a small `devPlanet` console helper).
 Edits are saved only in the current browser's local storage; they never change the
 published homepage source.
-
-The default harbor keeps open water at roughly 40% of the sphere and treats it as
-a working district: the boardable fishing boat, channel beacon, buoy, and cargo
-ferry all sit on registered water. A single roadside vending point and the public
-work buildings carry the medium-scale environmental rhythm onto land without adding
-solid navigation blockers. Repeated foliage sheets and static visual fragments are
-batched inside their existing edit/animation roots to reduce render calls.
 
 For deterministic atmosphere QA, development mode also accepts
 `&weatherPreset=clear|cloudy|rain|storm`; `devPlanet.weatherState()`,

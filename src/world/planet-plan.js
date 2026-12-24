@@ -9,7 +9,7 @@
 //
 // Longitude 0 faces the opening camera and longitude grows to the right (east).
 // Everything here is plain data so terrain, nature and layout agree with each other.
-import { PLANET_RADIUS } from './world-scale.js?v=143';
+import { PLANET_RADIUS } from './world-scale.js?v=152';
 
 const DEG = Math.PI / 180;
 const unit = ([x, y, z]) => {
@@ -61,7 +61,6 @@ export const HOMES = Object.freeze({
 
 export const PLAZA = Object.freeze({ at: place(13, -2), radius: 1.35 });
 export const SPAWN = place(44, 0);               // on the road to the rose, who stands on the horizon
-export const ROSE_GARDEN = 1.45;                 // radius of the paved circle around the rose
 
 // ---- Regions --------------------------------------------------------------
 // [region, center, reach in degrees]. Everything outside a reach is meadow.
@@ -117,6 +116,31 @@ export const BAOBABS = Object.freeze([
 ]);
 export const WINDMILL = Object.freeze({ at: place(62, -52), faces: place(40, -14) });
 
+// ---- Places from the story ---------------------------------------------------
+// In "별의 공명자들" the six follow Polaris through a gate and settle on this
+// planet. The gate stands at the south pole, so the way from it leads north to
+// the star; every region then keeps one thing its resident brought along.
+// `room` is the ground a place takes, `reach` how near its story can be opened.
+export const STORY_PLACES = Object.freeze({
+  gate: { at: place(-84, -90), faces: place(-72, -146), room: 1.5, reach: 1.9 },
+  machine: { at: place(6, 75), faces: place(16, 72), room: 0.80, reach: 1.9 },       // canyon
+  crystals: { at: place(-1, -75), faces: place(9, -74), room: 0.70, reach: 1.9 },    // forest
+  moonstone: { at: place(29, -177), faces: place(17, -178), room: 0.70, reach: 1.9 }, // snow
+  avenue: { at: place(1, -140), faces: place(1, -131), room: 0, reach: 1.3 },        // blossom
+  fork: { at: PLAZA.at, faces: SPAWN, room: 0, reach: 1.3 },
+  rose: { at: place(90, 0), faces: SPAWN, room: 0, reach: 1.5 },
+});
+/** Smaller crystals around the large ones: [place, size]. */
+export const CRYSTALS = Object.freeze([
+  [place(-13, -82), 0.52], [place(-22, -70), 0.62], [place(-8, -94), 0.46], [place(-32, -54), 0.55],
+]);
+/** Anne's white road: blossom trees set in two rows along the world road. */
+export const AVENUE = Object.freeze([
+  place(12, -156), place(9.5, -150), place(8, -144), place(8, -138), place(-3.5, -155), place(-6, -139), place(-6, -133), place(-4.5, -127),
+]);
+/** Seven gold stars in the paving of the rose road, one for each star of the Dipper. */
+export const ROAD_STARS = Object.freeze([[24, -1], [32, -1], [40, -0.8], [48, -0.1], [56, 0.5], [64, 1], [72, 0.7]].map(([lat, lon]) => place(lat, lon)));
+
 // ---- Roads ----------------------------------------------------------------
 const plazaEdge = (towards) => {
   const { east, north } = basis(PLAZA.at), r = PLAZA.radius / PLANET_RADIUS;
@@ -129,13 +153,14 @@ const WORLD_ROAD = [
   place(15, -174), place(6, -160), place(1, -146), place(1, -131), place(4, -116), place(7, -100),
   place(9, -82), place(10, -64), place(11, -46), place(12, -28), plazaEdge(place(12, -28)),
 ];
-const ROSE_ROAD = [place(79, 0), place(66, 1), place(50, 0), place(36, -1), plazaEdge(place(40, -1))];
+// Both roads stop a few steps short of the rose: she grows in open grass.
+const ROSE_ROAD = [place(83.5, 0), place(78, 0.4), place(66, 1), place(50, 0), place(36, -1), plazaEdge(place(40, -1))];
 const SOUTH_ROAD = [
   plazaEdge(place(-10, 0)), place(-6, 0), place(-19, 3), place(-32, 3), place(-46, -1), place(-60, -4),
   place(-74, -18), place(-84, -90), place(-72, -146), place(-56, -160), place(-38, -164),
   place(-20, -166), place(-6, -164), place(6, -160),
 ];
-const NORTH_PASS = [place(15, -174), place(24, -165), place(36, -154), place(48, -143), place(61, -138), place(72, -155), place(79, 180)];
+const NORTH_PASS = [place(15, -174), place(24, -165), place(36, -154), place(48, -143), place(61, -138), place(72, -155), place(79, 180), place(83.5, 180)];
 
 const street = (type, id, n, districtId = 'core') => [
   { kind: 'path', type, id, districtId, n },
@@ -175,10 +200,8 @@ export function composePlanet() {
     ...HOME_LOOKS[ownerKey], ownerKey, n: home.at, yaw: yawTowards(home.at, home.faces),
   }));
   const [world, rose, south, pass, meadowLane, forestLane] = STREETS.map(([, n]) => n);
-  const pole = place(90, 0);
   return [
     { kind: 'path', type: 'seaRing', n: [place(-24, 61), place(-20, 97)] },
-    { kind: 'path', type: 'courtyard', id: 'rose.quiet-garden', districtId: 'rose', n: circleAround(pole, ROSE_GARDEN, 24) },
     ...street('road', 'planet.world-road', world),
     ...street('road', 'planet.rose-road', rose, 'rose'),
     ...street('road', 'planet.south-road', south),
@@ -195,7 +218,7 @@ export function composePlanet() {
     prop('resultBoard', place(25.5, 10.5), { yaw: yawTowards(place(25.5, 10.5), PLAZA.at), scale: 0.62 }),
     prop('streetLamp', place(21, -9), { scale: 0.84 }),
     prop('streetLamp', place(4, 7), { scale: 0.84 }),
-    prop('streetLamp', place(20, -171), { scale: 0.84 }),
+    prop('streetLamp', place(12, 180), { scale: 0.84 }),
     prop('streetLamp', place(5, -132), { scale: 0.84 }),
     prop('civicPavilion', place(38, 13), { yaw: yawTowards(place(38, 13), place(37, 0)), scale: 0.5 }),
     prop('harborShelter', place(0, -110), { yaw: yawTowards(place(0, -110), place(20, -111)), scale: 0.5 }),

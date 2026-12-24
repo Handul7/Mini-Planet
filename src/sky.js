@@ -4,7 +4,7 @@ import { CITIES, WEATHER_PRESETS, weatherFactors, localClock, seoulSeason, solar
 import { createWeatherStore } from './weather-store.js?v=114';
 import { createClimateControls } from './climate-controls.js?v=114';
 import { createSnow } from './snow.js?v=114';
-import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=143';
+import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=152';
 
 /**
  * Owns every atmospheric concern: sky dome, stars, clouds, rain, lighting,
@@ -38,10 +38,6 @@ export function createSkySystem({
   let performanceTier = 'high';
   const sunDir = sun.position.clone().normalize();
   const celestial = createCelestialBodies(scene, sunDir);
-  const celestialForward = new THREE.Vector3();
-  const celestialRight = new THREE.Vector3();
-  const celestialScreenUp = new THREE.Vector3();
-  const celestialScreenDirection = new THREE.Vector3();
 
   let weatherPreset = Object.hasOwn(WEATHER_PRESETS, devWeatherPreset) ? devWeatherPreset : '';
   let seasonPreset = Object.hasOwn(SEASON_SURFACES, devSeasonPreset) ? devSeasonPreset : '';
@@ -185,8 +181,6 @@ export function createSkySystem({
     celestial.sunHalo.material.opacity = 0.38 * day;
     celestial.moon.material.opacity = 0.90 * (1 - day);
     celestial.moonHalo.material.opacity = 0.18 * (1 - day);
-    celestial.polaris.material.opacity = 0.96;
-    celestial.polarisHalo.material.opacity = 0.30;
     stars.uniforms.glow.value = 0.80 + (1 - day) * 0.20;
 
     renderer.toneMappingExposure = 1.14 + day * 0.02
@@ -247,12 +241,9 @@ export function createSkySystem({
       cloud.scale.setScalar(cloud.userData.baseScale * presence * driftBreath);
     }
 
-    // A restrained four-point twinkle makes the north star discoverable
-    // without turning it into a labelled landmark or UI marker.
-    const polarisTwinkle = 0.94 + Math.sin(elapsed * 0.82) * 0.06;
     const lens = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) / Math.tan(THREE.MathUtils.degToRad(27.5));
-    celestial.polaris.scale.setScalar(13 * lens * polarisTwinkle);
-    celestial.polarisHalo.scale.setScalar(20 * lens * (0.97 + Math.sin(elapsed * 0.82) * 0.03));
+    celestial.polaris.scale.setScalar(48 * lens);   // the same size on screen through either lens
+    celestial.polaris.material.uniforms.time.value = reducedMotion.matches ? 0 : elapsed;
 
     const rainStrength = !reducedMotion.matches && weatherVisual.precip > 0.002
       ? Math.min(
@@ -274,31 +265,22 @@ export function createSkySystem({
     if (snow.points.visible) snow.step(dt, weatherVisual.wind, playerDirection, elapsed);
   }
 
-  function updateCelestialAnchors(polarisAt = [-0.33, 0.64]) {
-    const place = (object, direction) => {
+  function updateCelestialAnchors({ direction, strength }) {
+    const place = (object, towards) => {
       object.position.copy(camera.position)
-        .addScaledVector(direction, celestial.distance);
-    };
-    const screenDirection = (x, y) => {
-      camera.getWorldDirection(celestialForward);
-      celestialRight.crossVectors(celestialForward, camera.up).normalize();
-      celestialScreenUp.crossVectors(celestialRight, celestialForward).normalize();
-      const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-      return celestialScreenDirection.copy(celestialForward)
-        .addScaledVector(celestialRight, x * halfFov * camera.aspect)
-        .addScaledVector(celestialScreenUp, y * halfFov)
-        .normalize();
+        .addScaledVector(towards, celestial.distance);
     };
     place(celestial.sun, celestial.sunDirection);
     place(celestial.sunHalo, celestial.sunDirection);
     place(celestial.moon, celestial.moonDirection);
     place(celestial.moonHalo, celestial.moonDirection);
-    const polarisViewDirection = screenDirection(...polarisAt);
-    place(celestial.polaris, polarisViewDirection);
-    place(celestial.polarisHalo, polarisViewDirection);
+    place(celestial.polaris, direction);
+    celestial.polaris.quaternion.copy(camera.quaternion);
+    celestial.polaris.material.uniforms.strength.value = strength;
+    celestial.polaris.material.opacity = Math.min(1, strength);
   }
 
-  function update({ dt, elapsed, playerDirection, viewDirection = playerDirection, polarisAt }) {
+  function update({ dt, elapsed, playerDirection, viewDirection = playerDirection, polaris = TRUE_NORTH }) {
     lastPlayerDirection.copy(viewDirection).normalize();
     updateClimate(elapsed);
     updateWeatherPanel(elapsed);
@@ -306,7 +288,7 @@ export function createSkySystem({
     stars.uniforms.time.value = reducedMotion.matches ? 0 : elapsed;
     stars.uniforms.pixels.value = renderer.getPixelRatio?.() || 1;
     updateWeatherVisuals(dt, elapsed, lastPlayerDirection);
-    updateCelestialAnchors(polarisAt);
+    updateCelestialAnchors(polaris);
   }
 
   function updateEdit(dt, elapsed = 0) {
@@ -801,7 +783,6 @@ function createCelestialBodies(scene, sunDirection) {
   // Kept in real sky space, but composed so the dashboard's opening angle
   // leaves both bodies in clear negative space instead of behind name chips.
   const moonDirection = new THREE.Vector3(0.52, 0.32, -0.79).normalize();
-  const polarisDirection = new THREE.Vector3(-0.28, 0.44, -0.85).normalize();
   const sunPosition = sunDirection.clone().multiplyScalar(distance);
   const sunMaterial = new THREE.MeshBasicMaterial({
     color: 0xfff4d6,
@@ -857,35 +838,8 @@ function createCelestialBodies(scene, sunDirection) {
   moonHalo.position.copy(moon.position);
   scene.add(moonHalo);
 
-  const polaris = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: createStarTexture(),
-    blending: THREE.AdditiveBlending,
-    color: 0xfff1bf,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-    depthTest: true,
-    fog: false,
-  }));
-  polaris.scale.setScalar(1.02);
-  polaris.position.copy(polarisDirection).multiplyScalar(distance);
-  polaris.renderOrder = 2;
+  const polaris = createPolaris();
   scene.add(polaris);
-
-  const polarisHalo = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: haloTexture,
-    blending: THREE.AdditiveBlending,
-    color: 0xffe8aa,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-    depthTest: true,
-    fog: false,
-  }));
-  polarisHalo.scale.setScalar(4.4);
-  polarisHalo.position.copy(polaris.position);
-  polarisHalo.renderOrder = 1;
-  scene.add(polarisHalo);
 
   return {
     distance,
@@ -896,7 +850,6 @@ function createCelestialBodies(scene, sunDirection) {
     moon,
     moonHalo,
     polaris,
-    polarisHalo,
   };
 }
 
@@ -972,32 +925,43 @@ function moonPhase01(date = new Date()) {
   return ((days % synodicMonth) + synodicMonth) % synodicMonth / synodicMonth;
 }
 
-// Polaris: a small core with four long, thin rays.
-function createStarTexture() {
-  const canvas = document.createElement('canvas');
-  const size = canvas.width = canvas.height = 256, middle = size / 2;
-  const context = canvas.getContext('2d');
-  const core = context.createRadialGradient(middle, middle, 1, middle, middle, 34);
-  core.addColorStop(0, 'rgba(255,255,255,1)');
-  core.addColorStop(0.22, 'rgba(255,250,228,0.95)');
-  core.addColorStop(1, 'rgba(255,236,186,0)');
-  context.fillStyle = core;
-  context.fillRect(0, 0, size, size);
-  for (const [length, width] of [[122, 5], [84, 5]]) {
-    const vertical = length === 122;
-    const ray = vertical ? context.createLinearGradient(0, middle - length, 0, middle + length)
-      : context.createLinearGradient(middle - length, 0, middle + length, 0);
-    ray.addColorStop(0, 'rgba(255,240,200,0)');
-    ray.addColorStop(0.5, 'rgba(255,252,238,0.95)');
-    ray.addColorStop(1, 'rgba(255,240,200,0)');
-    context.fillStyle = ray;
-    context.beginPath();
-    const tip = (x, y) => context.lineTo(middle + (vertical ? x : y), middle + (vertical ? y : x));
-    tip(0, -length); tip(width, 0); tip(0, length); tip(-width, 0);
-    context.closePath();
-    context.fill();
-  }
-  return new THREE.CanvasTexture(canvas);
+// Polaris as the eye sees a bright star: a point too small to have a shape, the
+// glare it leaves in the air, hair-thin rays, and an uneven shimmer. White at the
+// heart, faintly blue at the rim of the glare.
+const TRUE_NORTH = { direction: new THREE.Vector3(0, 1, 0), strength: 1 };
+function createPolaris() {
+  const material = new THREE.ShaderMaterial({
+    uniforms: { time: { value: 0 }, strength: { value: 1 } },
+    transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    vertexShader: `
+      varying vec2 at;
+      void main(){
+        at = position.xy * 2.0;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform float time, strength;
+      varying vec2 at;
+      float ray(vec2 p, float reach){ return exp(-abs(p.y) * 150.0) * exp(-abs(p.x) * reach); }
+      void main(){
+        float r = length(at);
+        // Air is never still: three unrelated rhythms, none of them a pulse.
+        float shimmer = 1.0 + 0.10 * sin(time * 5.3) + 0.07 * sin(time * 8.9 + 1.7) + 0.05 * sin(time * 2.1 + 0.6);
+        float point = 1.9 * exp(-r * r * 1500.0);
+        float glare = 0.42 * exp(-r * 21.0) + 0.085 * exp(-r * 6.5);
+        vec2 turned = mat2(0.7071, -0.7071, 0.7071, 0.7071) * at;
+        float rays = 0.30 * (ray(at, 8.5) + ray(at.yx, 7.0)) + 0.12 * (ray(turned, 13.0) + ray(turned.yx, 13.0));
+        vec3 light = vec3(1.0, 0.985, 0.95) * point
+          + mix(vec3(1.0, 0.95, 0.86), vec3(0.62, 0.76, 1.0), smoothstep(0.02, 0.30, r)) * glare
+          + vec3(0.86, 0.92, 1.0) * rays * (0.75 + 0.25 * shimmer);
+        gl_FragColor = vec4(light * shimmer * strength * smoothstep(1.0, 0.45, r), 1.0);
+      }`,
+  });
+  const star = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
+  star.name = 'polaris';
+  star.frustumCulled = false;
+  star.renderOrder = 2;
+  return star;
 }
 
 function createDayNightPalette(theme) {

@@ -11,7 +11,7 @@ const kit = characterFixture(source);
 test('six costumes preserve the original round-headed animated rig and label clearance', () => {
   for (const agent of agents) {
     const model = kit.make(agent), data = model.userData;
-    assert.equal(data.designRevision, 'rpg-paper-118');
+    assert.equal(data.designRevision, 'worldbook-144');
     assert.equal(data.visualStyle, agent.visual.style);
     assert.equal(data.headRig.position.y, 1.055);
     assert.deepEqual(Object.keys(data.limbs), ['armL', 'armR', 'legL', 'legR']);
@@ -27,9 +27,9 @@ test('six costumes preserve the original round-headed animated rig and label cle
 test('costume silhouette details and signature tools are actually built', () => {
   const expected = {
     rodi: ['swept-hair', 'split-coat-back', 'conductor-tuning-fork'],
-    jarvis: ['automaton-ear-disc', 'butler-cravat', 'split-coat-back'],
+    jarvis: ['automaton-ear-disc', 'butler-cravat', 'split-coat-back', 'minerva-owl-crest', 'verdigris-halo'],
     ludwig: ['locked-research-book', 'scholar-scarf-tail'],
-    anne: ['braid-segment', 'hat-leaf', 'forest-layered-skirt'],
+    anne: ['braid-segment', 'hat-leaf', 'forest-layered-skirt', 'scent-ribbon'],
     yul: ['resonance-ear-crystal', 'listener-wide-sleeve'],
     argos: ['pointed-paper-hood', 'hidden-hand-cuff', 'small-bronze-owl-vessel'],
   };

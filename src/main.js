@@ -5,13 +5,14 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy, paperCutGeometry } from './paper-style.js?v=143';
-import { makePaperSlab, makePaperHouseShell, makePaperRelief, makePaperTierRoof, makePaperTower, makePaperWindowTrim, makePaperDoor, makePaperRose } from './world/paper-assets.js?v=143';
-import { paperStock, printLandscape, makeStationeryHouse, makeGardenBed, makeHarborSail } from './world/stationery.js?v=143';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy, paperCutGeometry } from './paper-style.js?v=152';
+import { makePaperSlab, makePaperHouseShell, makePaperRelief, makePaperTierRoof, makePaperTower, makePaperWindowTrim, makePaperDoor, makePaperRose } from './world/paper-assets.js?v=152';
+import { paperStock, printLandscape, makeStationeryHouse, makeGardenBed, makeHarborSail } from './world/stationery.js?v=152';
 import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=121';
-import { makeIslandMooring, makePaperGrove, makeWindLookout } from './world/island-places.js?v=143';
-import { makePaperPublicSpace } from './world/public-spaces.js?v=143';
-import { createRoseStory } from './rose-story.js?v=105';
+import { makeIslandMooring, makePaperGrove, makeWindLookout } from './world/island-places.js?v=152';
+import { makePaperPublicSpace } from './world/public-spaces.js?v=152';
+import { createStoryDialog } from './story-dialog.js?v=152';
+import { PLACE_STORIES, agentStory } from './stories.js?v=152';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { makeVisitorWardrobe } from './visitor-avatar.js?v=120';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
@@ -21,20 +22,20 @@ import { createVisibilityLoop, createElementSizeCache } from './render-efficienc
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=143';
+} from './world/spatial-structure.js?v=152';
 import {
   makeCottageArchitecture,
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=143';
+} from './world/harbor-kit.js?v=152';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=143';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=143';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES } from './world/planet-plan.js?v=143';
-import { createNature } from './world/nature.js?v=143';
-import { createSkySystem } from './sky.js?v=143';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=143';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=152';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=152';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=152';
+import { createNature } from './world/nature.js?v=152';
+import { createSkySystem } from './sky.js?v=152';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=152';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
 import { createAgentActivityTools } from './agent-activity.js?v=70';
 import { createPerformanceGovernor } from './performance.js?v=119';
@@ -640,9 +641,9 @@ const ambientAudio = createAmbientAudio({
   button: document.getElementById('soundToggle'),
 });
 document.addEventListener('village-board-open', () => ambientAudio.playEffect('open'));
-const roseStory = createRoseStory({ onOpen: () => {
+const storyDialog = createStoryDialog({ onOpen: () => {
   ambientAudio.playEffect('open');
-  document.dispatchEvent(new Event('rose-story-open'));
+  document.dispatchEvent(new Event('story-open'));
 } });
 
 // ---------------------------------------------------------------------------
@@ -2537,14 +2538,31 @@ function makeOpsBeacon() {
   const water = new THREE.Mesh(new THREE.CircleGeometry(0.59, 24), toonMat(0x75b8c3));
   water.rotation.x = -Math.PI / 2; water.position.y = 0.265;
   g.add(basin, water);
+  // The broken tuning fork of the old world, joined with gold: what once shook
+  // the world apart now keeps the six in time.
+  const silver = toonMat(0xdfe5ee), gold = toonMat(0xe0b25a);
+  const bow = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.062, 7, 14, Math.PI), silver);
+  bow.rotation.z = Math.PI; bow.position.y = 1.06;
+  const forkParts = [bow];
+  for (const [x, y, height] of [[-0.31, 1.32, 0.54], [-0.31, 1.84, 0.46], [0.31, 1.57, 1.04]]) {
+    const tine = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.062, height, 7), silver);
+    tine.position.set(x, y, 0);
+    forkParts.push(tine);
+  }
+  for (const [x, y, tilt] of [[-0.31, 1.60, 0.42], [0.31, 1.32, -0.36], [0.19, 0.815, 0.95]]) {
+    const seam = new THREE.Mesh(new THREE.CylinderGeometry(0.073, 0.073, 0.052, 7), gold);
+    seam.position.set(x, y, 0); seam.rotation.z = tilt;
+    forkParts.push(seam);
+  }
+  forkParts.forEach((part) => { part.castShadow = true; g.add(part); });
   const coreMaterial = new THREE.MeshToonMaterial({
     color: 0x8bd8d2,
     emissive: 0x5fa3a0,
     emissiveIntensity: 0.72,
     gradientMap: TOON_GRAD,
   });
-  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 1), coreMaterial);
-  core.position.y = 0.78;
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 1), coreMaterial);
+  core.position.y = 1.34;
   const ringMaterial = new THREE.MeshBasicMaterial({
     color: 0xb8efea,
     transparent: true,
@@ -2555,7 +2573,7 @@ function makeOpsBeacon() {
   horizontalRing.position.y = 0.28;
   horizontalRing.rotation.x = Math.PI / 2;
   const orbitPivot = new THREE.Group();
-  orbitPivot.position.y = 0.78;
+  orbitPivot.position.y = 1.34;
   const verticalRing = new THREE.Mesh(
     new THREE.TorusGeometry(0.25, 0.015, 6, 20),
     ringMaterial.clone(),
@@ -3960,60 +3978,65 @@ function importLayoutFromFile(file) {
 
 // ---------------------------------------------------------------------------
 // 북극점의 장미 — 어린왕자 오마주. The planet's fixed reference point: the rose
-// grows at true north, directly beneath Polaris. A monument, not an editable
-// prop — it never moves.
+// grows at true north, directly beneath Polaris. She is one small flower under a
+// glass bell, no taller than the visitor who kneels to her, and she never moves.
 // ---------------------------------------------------------------------------
 const NORTH_POLE = new THREE.Vector3(0, 1, 0);
-const ROSE_LANDMARK_SCALE = 1.05;   // she crowns the outline of the planet
+const ROSE_LANDMARK_SCALE = 0.52;   // glass bell 0.82 high; the visitor stands 0.97
+const ROSE_TOP = PLANET_R + 1.58 * ROSE_LANDMARK_SCALE;
 const poleRose = (() => {
   const g = new THREE.Group();
   g.name = 'B-612 Rose';
 
-  // A pale plinth and gold rim make the tiny landmark readable against either
-  // grass or sea when it reaches the planet's silhouette.
-  const base = makePaperTierRoof(toonMat, { radius: 0.78, height: 0.15,
-    color: THEME.world.snowTop, tiers: 3, sides: 20 });
-  base.receiveShadow = false;
-  const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(0.64, 0.025, 6, 24),
-    new THREE.MeshBasicMaterial({ color: THEME.world.roseGold }),
-  );
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = 0.155;
-  g.add(base, rim);
+  // Bare earth, freshly raked: no plinth, the planet itself carries her.
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(0.80, 12, 4, 0, Math.PI * 2, 0, Math.PI / 2), toonMat(0x9a7350));
+  earth.scale.y = 0.16;
+  earth.receiveShadow = true;
+  g.add(earth);
 
   const flower = makePaperRose(toonMat, { petal: THEME.world.rosePetal,
     core: THEME.world.roseCore, leaf: THEME.world.roseLeaf, stem: THEME.world.roseStem });
-  const head = flower.userData.roseHead;
+  flower.position.y = 0.08;
   g.add(flower);
 
-  // The Little Prince's glass globe: deliberately light and graphic, not a
-  // realistic refractive shader. It catches the sky without muddying the rose.
+  // The glass bell: clear in the middle, bright where the glass turns away.
+  const bell = [[0.56, 0], [0.57, 0.03], [0.545, 0.06], [0.545, 0.80], [0.52, 1.00], [0.45, 1.18], [0.33, 1.31],
+    [0.17, 1.39], [0.05, 1.41], [0.045, 1.44], [0.08, 1.48], [0.075, 1.53], [0, 1.56]];
   const glass = new THREE.Mesh(
-    new THREE.SphereGeometry(0.84, 20, 14),
-    new THREE.MeshBasicMaterial({
-      color: THEME.world.roseGlass,
-      transparent: true,
-      opacity: 0.16,
-      depthWrite: false,
-      side: THREE.DoubleSide,
+    new THREE.LatheGeometry(bell.map(([x, y]) => new THREE.Vector2(x, y)), 28),
+    new THREE.ShaderMaterial({
+      uniforms: { tint: { value: new THREE.Color(THEME.world.roseGlass) } },
+      transparent: true, depthWrite: false,
+      vertexShader: `
+        varying vec3 vNormal, vView;
+        void main(){
+          vec4 seen = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalMatrix * normal;
+          vView = -seen.xyz;
+          gl_Position = projectionMatrix * seen;
+        }`,
+      fragmentShader: `
+        uniform vec3 tint;
+        varying vec3 vNormal, vView;
+        void main(){
+          float turned = 1.0 - abs(dot(normalize(vNormal), normalize(vView)));
+          gl_FragColor = vec4(tint, 0.05 + 0.60 * pow(turned, 2.4));
+        }`,
     }),
   );
-  glass.scale.y = 1.15;
-  glass.position.y = 0.96;
+  glass.position.y = 0.08;
   glass.renderOrder = 4;
   g.add(glass);
 
-  const glow = new THREE.PointLight(THEME.world.rosePetal, 0.42, 3.8, 2);
-  glow.position.y = 1.70;
+  const glow = new THREE.PointLight(0xfff3da, 0.4, 2.4, 2);   // starlight, falling on her
+  glow.position.y = 2.1;
   g.add(glow);
-  g.userData.roseHead = head;
+  g.userData.roseHead = flower.userData.roseHead;
   g.userData.glow = glow;
   g.scale.setScalar(ROSE_LANDMARK_SCALE);
-  glow.distance *= ROSE_LANDMARK_SCALE;
   placeOnSphere(g, NORTH_POLE, 0);
   scene.add(g);
-  registerSurfaceCollider(NORTH_POLE, 0.78 * ROSE_LANDMARK_SCALE / R, 'pole-rose');
+  registerSurfaceCollider(NORTH_POLE, 0.72 * ROSE_LANDMARK_SCALE / R, 'pole-rose');
   return g;
 })();
 
@@ -4306,22 +4329,44 @@ function removeWorldLabel(label) {
   label.element.remove();
 }
 
-function openRoseStory() {
+// Every place from the story, with the ground distance at which it can be read.
+const STORY_SPOTS = Object.entries(STORY_PLACES).map(([key, { at, room, reach }]) => ({
+  key, dir: new THREE.Vector3(...at), room, reach, story: PLACE_STORIES[key],
+}));
+/** The nearest story place whose `range` ('reach' to read it, 'room' to touch it) covers a direction. */
+function storySpotAt(dir, range = 'reach', slack = 0) {
+  let best = null, nearest = 1;
+  for (const spot of STORY_SPOTS) {
+    if (!spot[range]) continue;
+    const share = dir.angleTo(spot.dir) * PLANET_R / (spot[range] + slack);
+    if (share < nearest) { best = spot; nearest = share; }
+  }
+  return best;
+}
+function openStory(story) {
   if (editMode || document.body.classList.contains('intro-active')) return false;
   dashboardStopPatrol();
   dashboardCloseCard();
   dashboardCloseTeam();
   closeServicePanel();
   villageBoard.close?.();
-  return roseStory.open();
+  return storyDialog.open(story);
 }
 createWorldLabel('B-612의 장미', {
   target: poleRose,
-  offset: new THREE.Vector3(0, 2.24, 0),
+  offset: new THREE.Vector3(0, 2.15, 0),
   direction: NORTH_POLE,
   kind: 'landmark',
   visibilityDot: 0.015,
-  onActivate: openRoseStory,
+  onActivate: () => openStory(PLACE_STORIES.rose),
+});
+createWorldLabel(PLACE_STORIES.gate.title, {
+  target: nature.gate,
+  offset: new THREE.Vector3(0, 2.95, 0),
+  direction: new THREE.Vector3(...STORY_PLACES.gate.at),
+  kind: 'landmark gate',
+  visibilityDot: -0.35,   // it hangs below the horizon in the overview, in plain sight
+  onActivate: () => openStory(PLACE_STORIES.gate),
 });
 
 function isObjectInside(object, ancestor) {
@@ -4335,7 +4380,7 @@ function labelOcclusionReason(label, buildings) {
   const { target } = label;
   const probeHeight = label.kind === 'agent' || label.kind === 'player' || label.kind === 'bubble'
     ? 0.72
-    : label.kind === 'landmark' ? 1.1 : 0;
+    : label.kind.startsWith('landmark') ? 1.1 : 0;
   target.localToWorld(_labelOcclusionPoint.set(0, probeHeight, 0));
   if (segmentOccludedBySphere(camera.position, _labelOcclusionPoint, PLANET_R - 0.08)) return 'planet';
   _labelRayDirection.copy(_labelOcclusionPoint).sub(camera.position);
@@ -4765,7 +4810,7 @@ function addAgentAccessories(c, visual = {}) {
   const headRig = c.userData.headRig;
   const style = typeof visual.style === 'string' ? visual.style : '';
   c.userData.visualStyle = style;
-  c.userData.designRevision = 'rpg-paper-118';
+  c.userData.designRevision = 'worldbook-144';
 
   const paper = toonMat(0xe8e1cb);
   const gold = toonMat(0xc7a364);
@@ -4902,7 +4947,7 @@ function addAgentAccessories(c, visual = {}) {
   } else if (style === 'clockwork-steward') {
     // Human-shaped butler automaton: lunar lenses, chronicle crest and watch.
     const brass = toonMat(0xd1a45f);
-    const glass = toonMat(0xb6d8dc);
+    const glass = toonMat(0xf2cf86);          // amber until a memory plays
     const white = toonMat(0xf4f2e8);
     [-0.075, 0.075].forEach(x => {
       const lens = new THREE.Mesh(new THREE.TorusGeometry(0.059, 0.014, 6, 16), brass);
@@ -4938,19 +4983,35 @@ function addAgentAccessories(c, visual = {}) {
     cutPanel(body, [[-0.043, 0.795], [0.043, 0.795], [0.065, 0.708], [0, 0.733], [-0.065, 0.708]],
       white, [0, 0, 0.272], 'butler-cravat');
 
+    // The crest of the workshop that made him: Minerva's owl.
     const crest = new THREE.Group();
-    [0.095, 0.068, 0.040].forEach((radius, index) => {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.009, 5, 18), index === 0 ? brass : glass);
-      crest.add(ring);
-    });
-    const hour = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.066, 0.012), toonMat(0x27394a));
-    hour.position.y = 0.025;
-    const minute = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.082, 0.012), toonMat(0x27394a));
-    minute.position.set(0.025, 0.025, 0);
-    minute.rotation.z = -0.62;
-    crest.add(hour, minute);
-    crest.position.set(0, 0.62, 0.247);
+    crest.name = 'minerva-owl-crest';
+    crest.add(new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.011, 5, 18), brass));
+    const plate = new THREE.Mesh(new THREE.CircleGeometry(0.092, 16), toonMat(0x2f4559));
+    plate.position.z = -0.004;
+    crest.add(plate);
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.010, 5, 12), brass);
+      eye.position.set(side * 0.033, 0.014, 0.004);
+      crest.add(eye);
+      cutPanel(crest, [[0.014, 0.036], [0.062, 0.074], [0.062, 0.030]].map(([x, y]) => [x * side, y]), brass, [0, 0, 0.004], 'owl-brow', 0.012);
+    }
+    cutPanel(crest, [[-0.015, 0.004], [0.015, 0.004], [0, -0.052]], brass, [0, 0, 0.008], 'owl-beak', 0.014);
+    crest.position.set(0, 0.625, 0.278);
     body.add(crest);
+
+    // Seven hundred years of verdigris, spread like halos round the moon.
+    const verdigris = toonMat(0x79aa9c);
+    for (const side of [-1, 1]) {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.088, 9, 6, 0, Math.PI * 2, 0, Math.PI * 0.45), brass);
+      cap.position.set(side * 0.215, 0.835, 0);
+      cap.rotation.z = side * -0.5;
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.080, 0.014, 5, 14), verdigris);
+      halo.name = 'verdigris-halo';
+      halo.rotation.set(Math.PI / 2, side * 0.5, 0);
+      halo.position.copy(cap.position);
+      body.add(cap, halo);
+    }
 
     const watch = new THREE.Group();
     const watchFace = new THREE.Mesh(new THREE.CircleGeometry(0.055, 14), white);
@@ -5019,7 +5080,7 @@ function addAgentAccessories(c, visual = {}) {
     c.userData.activityHeight = 1.56;
   } else if (style === 'forest-atelier') {
     // Small forest fairy: red twin braids, straw hat, brush and scent bottles.
-    const hairMat = addHairDome(0xb75b40, { back: false });
+    const hairMat = addHairDome(0xc64a30, { back: false });
     [-0.18, 0.18].forEach((x, index) => {
       for (let part = 0; part < 4; part++) {
         const braid = new THREE.Mesh(new THREE.SphereGeometry(0.045 - part * 0.003, 7, 5), hairMat);
@@ -5061,8 +5122,15 @@ function addAgentAccessories(c, visual = {}) {
     const bristle = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.12, 8), toonMat(0x5e5249));
     bristle.position.y = 0.2;
     brush.add(handle, bristle);
-    brush.position.set(0, -0.36, 0.06);
-    brush.rotation.x = -0.5;
+    [0x9ccf9a, 0xb9dc9f, 0xf3d79a, 0xf4bfcb, 0xf7d3da].forEach((color, index) => {
+      const turn = index * 0.95, fold = new THREE.Mesh(new THREE.BoxGeometry(0.075 - index * 0.008, 0.010, 0.040), toonMat(color));
+      fold.name = 'scent-ribbon';
+      fold.position.set(Math.sin(turn) * 0.052, 0.285 + index * 0.040, Math.cos(turn) * 0.052);
+      fold.rotation.set(0.35, turn, 0.55);
+      brush.add(fold);
+    });
+    brush.position.set(0.02, -0.34, 0.09);
+    brush.rotation.set(0.45, 0, -0.42);
     L.armR.add(brush);
     const apron = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.22, 0.026), paper);
     apron.position.set(0, 0.64, 0.224);
@@ -5671,6 +5739,8 @@ const camDir = playerForward.clone();
 const WALK = 0.9;                                      // radians/sec of surface travel scaled below
 const SAIL = 0.62;
 const TURN_SPEED = 2.2;                                // radians/sec of A/D turning
+const LOOK_TURN_SPEED = 9;                          // rad/s, body following the view
+const _look = new THREE.Vector3();
 let playerStride = 0;                                  // smoothed 0..1 walk intensity for limb swing
 let lastSafePlayerDir = playerDir.clone();
 let playerBlockedFor = 0;
@@ -5934,11 +6004,11 @@ const JUMP_SPEED = 4.0, GRAVITY = 12.0;
 // ---------------------------------------------------------------------------
 const keys = {};
 document.addEventListener('village-board-open', () => resetTransientControls());
-document.addEventListener('rose-story-open', () => resetTransientControls());
+document.addEventListener('story-open', () => resetTransientControls());
 const MOVEMENT_KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
 let jumpRequested = false;
 addEventListener('keydown', e => {
-  if (villageBoard.isOpen() || roseStory.isOpen()) return;
+  if (villageBoard.isOpen() || storyDialog.isOpen()) return;
   const key = e.key.toLowerCase();
   const movementKey = MOVEMENT_KEYS.has(key);
   const quickAgentIndex = Number(key) - 1;
@@ -6199,16 +6269,40 @@ function updateLens(dt) {
 const DASHBOARD_SPIN = 0.035;                    // radians per second: three minutes per turn
 const DASHBOARD_SPIN_REST_MS = 9000;             // how long a drag keeps the planet still
 const reducedMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
-// Polaris stands above the rose whenever she is in view, at the same height on
-// screen whatever the window size. Facing away from her, it waits at the side.
-const _roseTop = new THREE.Vector3(), polarisScreen = new THREE.Vector2(0, 0.9);
-function polarisOverRose(dt) {
-  _roseTop.copy(NORTH_POLE).multiplyScalar(PLANET_R + 2.3).project(camera);
-  const inView = _roseTop.z < 1 && Math.abs(_roseTop.x) < 0.9 && _roseTop.y > 0.2 && _roseTop.y < 1;
-  const x = inView ? _roseTop.x : -0.33, y = inView ? Math.min(0.92, _roseTop.y + 136 / innerHeight) : 0.64;
-  const ease = overviewActive() ? 1 : 1 - Math.pow(0.05, dt);
-  polarisScreen.set(polarisScreen.x + (x - polarisScreen.x) * ease, polarisScreen.y + (y - polarisScreen.y) * ease);
-  return [polarisScreen.x, polarisScreen.y];
+// Polaris shines on the planet's own axis, over the rose. While she is still
+// beyond the horizon the star stands over that horizon, on the visitor's shortest
+// way to her: walk towards it and she rises underneath.
+const _eye = new THREE.Vector3(), _heading = new THREE.Vector3(), _below = new THREE.Vector3(), _toRose = new THREE.Vector3(), _aim = new THREE.Vector3();
+const polaris = { direction: new THREE.Vector3(0, 1, 0), strength: 1, arrival: 0 };
+function polarisOverRose() {
+  const overview = overviewActive(), away = camera.position.length(), lens = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  _eye.copy(camera.position).divideScalar(away);
+  const from = overview ? _eye : playerDir;
+  _heading.copy(NORTH_POLE).addScaledVector(from, -NORTH_POLE.dot(from));
+  const aside = _heading.length();               // 0 at either pole, where every way is north or none
+  _heading.divideScalar(Math.max(1e-6, aside));
+  // Follow the way north as far as this camera sees the ground, or to the rose.
+  const rim = PLANET_R / away, x = from.dot(_eye), y = _heading.dot(_eye), left = from.angleTo(NORTH_POLE);
+  const seen = Math.atan2(y, x) + Math.acos(Math.min(1, rim / Math.max(1e-6, Math.hypot(x, y))));
+  const way = THREE.MathUtils.clamp(seen, 0, left);
+  _below.copy(from).multiplyScalar(Math.cos(way)).addScaledVector(_heading, Math.sin(way));
+  _below.addScaledVector(_eye, -_below.dot(_eye)).normalize();
+  // Angles from the planet's centre, as the camera sees them.
+  let angle = Math.asin(Math.min(1, rim));
+  if (seen >= left) {
+    _toRose.copy(NORTH_POLE).multiplyScalar(ROSE_TOP).sub(camera.position);
+    angle = Math.max(angle, Math.atan2(_toRose.dot(_below), -_toRose.dot(_eye)));
+  }
+  if (overview) angle += Math.atan(136 / innerHeight * lens);   // clear of her name
+  else {
+    const forward = Math.PI - camera.getWorldDirection(_aim).angleTo(_eye);
+    angle = THREE.MathUtils.clamp(angle + 0.16, forward + Math.atan(0.62 * lens), forward + Math.atan(0.80 * lens));
+  }
+  polaris.direction.copy(_eye).multiplyScalar(-Math.cos(angle)).addScaledVector(_below, Math.sin(angle));
+  polaris.arrival = overview ? 0 : 1 - THREE.MathUtils.smoothstep(left * PLANET_R, 1.2, 5);
+  // At the south pole itself the star passes from one side of the sky to the other.
+  polaris.strength = (NORTH_POLE.dot(from) > 0 ? 1 : THREE.MathUtils.smoothstep(aside, 0.02, 0.14)) * (1 + polaris.arrival * 0.5);
+  return polaris;
 }
 let dashboardTouchedAt = -Infinity;
 let dashboardSpin = 0;
@@ -6336,7 +6430,7 @@ const joystickControls = bindVirtualJoystick({
   stick: document.getElementById('stick'), knob: document.getElementById('knob'), vector: stickVec,
   enabled: () => !editMode && experienceMode === 'explore'
     && !document.body.matches('.agent-detail-open, .service-detail-open, .team-overview-open')
-    && !villageBoard.isOpen() && !roseStory.isOpen(),
+    && !villageBoard.isOpen() && !storyDialog.isOpen(),
 });
 function resetTransientControls() {
   for (const key of Object.keys(keys)) keys[key] = false;
@@ -6372,7 +6466,7 @@ function pollGamepadInput(dt) {
     gamepadSnapshot = next;
     return next;
   }
-  if (villageBoard.isOpen() || roseStory.isOpen()) {
+  if (villageBoard.isOpen() || storyDialog.isOpen()) {
     gamepadJumpHeld = next.jump;
     gamepadInteractHeld = next.interact;
     gamepadSnapshot = next;
@@ -6814,7 +6908,7 @@ function updateAmbientScene(t, atmosphere = {}) {
   if (poleRose.visible) {
     const rosePulse = 0.5 + Math.sin(t * 1.35) * 0.5;
     poleRose.userData.roseHead.rotation.y = Math.sin(t * 0.38) * 0.12;
-    poleRose.userData.glow.intensity = 0.32 + rosePulse * 0.18;
+    poleRose.userData.glow.intensity = 0.34 + rosePulse * 0.12 + polaris.arrival * 0.5;
   }
 }
 
@@ -7272,7 +7366,7 @@ addEventListener('keydown', (e) => {
 // enter / leave edit mode (wired to UI buttons below)
 function enterEditMode() {
   if (!(ownerExpires > Date.now())) return;
-  roseStory.close();
+  storyDialog.close();
   cancelBoatModeToSafeSurface();
   editMode = true;
   dashboardStopPatrol();
@@ -7410,7 +7504,7 @@ function animate(dt, elapsed, now) {
 
   // ---- movement input: W/S = forward/backstep along facing · A/D = turn ----
   let fwd = 0, turn = 0;
-  if (experienceMode === 'explore' && !villageBoard.isOpen() && !roseStory.isOpen()) {
+  if (experienceMode === 'explore' && !villageBoard.isOpen() && !storyDialog.isOpen()) {
     if (keys['w'] || keys['arrowup'])    fwd += 1;
     if (keys['s'] || keys['arrowdown'])  fwd -= 1;
     if (keys['a'] || keys['arrowleft'])  turn += 1;
@@ -7438,7 +7532,7 @@ function animate(dt, elapsed, now) {
   }
 
   // ---- jump physics (vertical hop above the surface) ----
-  if (experienceMode === 'explore' && !villageBoard.isOpen() && !roseStory.isOpen() && !activeBoatItem && jumpRequested && onGround) {
+  if (experienceMode === 'explore' && !villageBoard.isOpen() && !storyDialog.isOpen() && !activeBoatItem && jumpRequested && onGround) {
     endWelcome();
     jumpVel = JUMP_SPEED; onGround = false;
   }
@@ -7462,6 +7556,12 @@ function animate(dt, elapsed, now) {
   // ---- move along the facing: W walks forward, S back-pedals (no about-turn) ----
   if (Math.abs(fwd) > 0.001) {
     keepPlayerForwardTangent();
+    // Walking on foot goes where the visitor is looking: after a drag-look the
+    // body swings round to the view, so a star in sight is a way to walk.
+    if (fwd > 0 && !activeBoatItem) {
+      const gap = Math.atan2(_look.crossVectors(playerForward, camDir).dot(playerDir), playerForward.dot(camDir));
+      playerForward.applyAxisAngle(playerDir, THREE.MathUtils.clamp(gap, -LOOK_TURN_SPEED * dt, LOOK_TURN_SPEED * dt));
+    }
     const travel = playerForward.clone().multiplyScalar(Math.sign(fwd));
     playerMoved = tryMovePlayerOnSurface(travel, moveMag * (activeBoatItem ? SAIL : WALK) * dt);
   }
@@ -7602,11 +7702,11 @@ function animate(dt, elapsed, now) {
   updateNPCs(dt);
   skySystem.update({ dt, elapsed, playerDirection: playerDir,
     viewDirection: overviewActive() ? camera.position : playerDir,
-    polarisAt: focusNpc ? undefined : polarisOverRose(dt) });
+    polaris: polarisOverRose() });
   const atmosphere = skySystem.ambientState();
   updateHorizonCulling();
   updateAmbientScene(elapsed, atmosphere);
-  nature.update(elapsed, { wind: atmosphere.wind, calm: reducedMotionQuery.matches });
+  nature.update(elapsed, { wind: atmosphere.wind, day: atmosphere.day, calm: reducedMotionQuery.matches });
   ambientAudio.update({ elapsed, ...atmosphere });
   updateLandmarkCompass(now);
   updateWorldLabels();
@@ -8450,6 +8550,7 @@ addEventListener('keydown', anyKeyStart);
     el('agentRole').textContent = a.operationalRole || a.role || '';
     el('agentSoul').textContent = a.identitySummary || '';
     el('agentTagline').textContent = a.tagline ? '“' + a.tagline + '”' : '';
+    el('agentStory').hidden = !agentStory(a).lines.length;
     el('agentChannel').textContent = a.channel || '';
     el('agentChannel').hidden = !a.channel;
     el('agentAutonomy').textContent = a.autonomy || '';
@@ -8617,6 +8718,8 @@ addEventListener('keydown', anyKeyStart);
     else startPatrol();
   });
   cardEl.addEventListener('pointerdown', () => stopPatrol());
+  // The card stays open underneath, and gets the focus back afterwards.
+  el('agentStory').addEventListener('click', () => { if (openAgent) storyDialog.open(agentStory(openAgent)); });
   el('agentCardClose').addEventListener('click', () => {
     stopPatrol();
     closeAgentCard(true);
@@ -8684,7 +8787,14 @@ addEventListener('keydown', anyKeyStart);
     if (roseHit && !raycaster.intersectObjects([planet, ...npcs.filter((npc) => npc.visible),
       ...editables.filter((item) => item.mesh.visible).map((item) => item.mesh)], true)
       .some((hit) => hit.distance < roseHit.distance - 0.01)) {
-      openRoseStory(); return;
+      openStory(PLACE_STORIES.rose); return;
+    }
+    const sceneryHit = raycaster.intersectObjects(nature.storyMeshes, false)[0];
+    const touched = sceneryHit && storySpotAt(sceneryHit.point.clone().normalize(), 'room', 0.15);
+    if (touched && !raycaster.intersectObjects([planet, ...npcs.filter((npc) => npc.visible),
+      ...editables.filter((item) => item.mesh.visible).map((item) => item.mesh)], true)
+      .some((hit) => hit.distance < sceneryHit.distance - 0.01)) {
+      openStory(touched.story); return;
     }
     const boards = editables.filter((item) => item.data.type === 'resultBoard' && item.mesh.visible);
     const boardHits = raycaster.intersectObjects(boards.map((item) => item.mesh), true);
@@ -8700,6 +8810,7 @@ addEventListener('keydown', anyKeyStart);
     for (let object = hit?.object; object; object = object.parent) {
       if (houseOwners.has(object)) { enterAgentHome(houseOwners.get(object)); return; }
       if (visibleNpcs.includes(object)) { openAgentCard(object.userData.agent); return; }
+      if (object.userData.opsBeacon) { openStory(PLACE_STORIES.fork); return; }
     }
   });
 
@@ -9133,6 +9244,7 @@ addEventListener('keydown', anyKeyStart);
   let openFor = null;          // agent whose panel is open
   let nearAgent = null;        // agent whose door we're standing at
   let nearBoat = null;
+  let nearStory = null;
   let interactionPromptKey = '';
   let servicePanelOpener = null;
   const serviceSelect = el('serviceSelect');
@@ -9337,9 +9449,11 @@ addEventListener('keydown', anyKeyStart);
         }
       }
     }
-    const promptKey = activeBoatItem ? 'boat-exit' : boat ? 'boat-enter' : best?.key || '';
+    const spot = !editMode && !openFor && experienceMode === 'explore' && !boat && !best ? storySpotAt(playerDir) : null;
+    const promptKey = activeBoatItem ? 'boat-exit' : boat ? 'boat-enter' : best?.key || (spot ? 'story-' + spot.key : '');
     nearAgent = best;
     nearBoat = boat;
+    nearStory = spot;
     if (promptKey === interactionPromptKey) return;
     interactionPromptKey = promptKey;
     const svc = best && (publicEntrance(best) || best.service);
@@ -9351,35 +9465,26 @@ addEventListener('keydown', anyKeyStart);
           ? '어선 승선'
           : best
             ? (svc?.name || best.kor + '의 집') + ' 입장'
-            : '가까운 집 또는 배 이용';
+            : spot
+              ? (spot.story.prompt || spot.story.title) + ' 이야기'
+              : '가까운 집 또는 배 이용';
       mobileInteractBtn.setAttribute('aria-label', label);
       mobileInteractBtn.title = label;
       const icon = mobileInteractBtn.querySelector('span');
-      if (icon) icon.textContent = activeBoatItem || boat ? '⛵' : '⌂';
+      if (icon) icon.textContent = activeBoatItem || boat ? '⛵' : spot ? spot.story.icon : '⌂';
     }
-    if (activeBoatItem || boat) {
-      promptEl.textContent = '';
-      const icon = document.createElement('span');
-      icon.textContent = '⛵ ';
-      const label = document.createElement('b');
-      label.textContent = activeBoatItem ? '배에서 내리기' : '어선 승선';
-      const hint = document.createElement('span');
+    const prompt = activeBoatItem || boat
+      ? ['⛵', activeBoatItem ? '배에서 내리기' : '어선 승선', activeBoatItem ? 'F 하선' : 'F 승선']
+      : best ? [svc ? svc.icon || '🚪' : '🚪', svc ? svc.name : `${best.kor}의 집`, 'F 입장']
+        : spot ? [spot.story.icon, spot.story.prompt || spot.story.title, 'F 이야기'] : null;
+    if (prompt) {
+      const [icon, label, hint] = prompt.map((text, i) => {
+        const part = document.createElement(i === 1 ? 'b' : 'span');
+        part.textContent = i ? text : text + ' ';
+        return part;
+      });
       hint.className = 'enter-key';
-      hint.textContent = activeBoatItem ? 'F 하선' : 'F 승선';
-      promptEl.append(icon, label, hint);
-      promptEl.classList.add('show');
-      promptEl.tabIndex = 0;
-      setInteractiveState(promptEl, true);
-    } else if (best) {
-      promptEl.textContent = '';
-      const door = document.createElement('span');
-      door.textContent = svc ? `${svc.icon || '🚪'} ` : '🚪 ';
-      const label = document.createElement('b');
-      label.textContent = svc ? svc.name : `${best.kor}의 집`;
-      const hint = document.createElement('span');
-      hint.className = 'enter-key';
-      hint.textContent = 'F 입장';
-      promptEl.append(door, label, hint);
+      promptEl.replaceChildren(icon, label, hint);
       promptEl.classList.add('show');
       promptEl.tabIndex = 0;
       setInteractiveState(promptEl, true);
@@ -9390,9 +9495,10 @@ addEventListener('keydown', anyKeyStart);
     }
   };
   activateNearbyService = () => {
-    if (editMode || openFor || villageBoard.isOpen() || roseStory.isOpen() || experienceMode !== 'explore') return false;
+    if (editMode || openFor || villageBoard.isOpen() || storyDialog.isOpen() || experienceMode !== 'explore') return false;
     if (activeBoatItem) return disembarkBoat();
     if (nearBoat) return boardBoat(nearBoat);
+    if (nearStory) return openStory(nearStory.story);
     if (!nearAgent) return false;
     enterAgentHome(nearAgent);
     return true;
@@ -9401,7 +9507,7 @@ addEventListener('keydown', anyKeyStart);
   addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     // Korean IMEs may report either the consonant or Process with KeyF.
-    const boatKey = (activeBoatItem || nearBoat) && (k === '\u3139' || e.code === 'KeyF');
+    const boatKey = (activeBoatItem || nearBoat || nearStory) && (k === '\u3139' || e.code === 'KeyF');
     if ((k === 'f' || boatKey) && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey
         && !isUiInteractionTarget(e.target)) activateNearbyService();
     else if (k === 'escape') closeServicePanel(true);
@@ -9411,6 +9517,7 @@ addEventListener('keydown', anyKeyStart);
 // ---------------------------------------------------------------------------
 // Dev hook (open with ?dev=1) — tiny console API for inspecting the planet:
 //   devPlanet.teleport(x, y, z)      → drop the player at a sphere direction
+//   devPlanet.visit(key, away)       → stand in front of a place from the story
 //   devPlanet.aimEditCamera(x, y, z) → point the edit camera at a direction
 // Handy for checking far-side builds without walking half the globe.
 // ---------------------------------------------------------------------------
@@ -9441,6 +9548,7 @@ if (URL_PARAMS.has('dev')) {
   if (URL_PARAMS.get('qaView') === 'place') {
     queueMicrotask(() => {
       const key = URL_PARAMS.get('qaPlace');
+      if (STORY_PLACES[key]) { beginGame('explore', { cinematic: false }); standBefore(key); return; }
       const place = key === 'south' ? editables.find((p) => p.data.type === 'windLookout')
         : AGENTS.find((a) => a.key === key)?.home;
       if (!place) return;
@@ -9450,6 +9558,15 @@ if (URL_PARAMS.has('dev')) {
       camDir.copy(playerForward);
     });
   }
+  // Stand `away` world units in front of a story place, looking at it.
+  const standBefore = (key, away = 1.9) => {
+    const dir = new THREE.Vector3(...STORY_PLACES[key].at);
+    const front = new THREE.Vector3(...STORY_PLACES[key].faces).addScaledVector(dir, -dir.dot(new THREE.Vector3(...STORY_PLACES[key].faces))).normalize();
+    commitPlayerSurfaceDirection(dir.clone().addScaledVector(front, Math.tan(away / PLANET_R)).normalize());
+    playerForward.copy(dir).addScaledVector(playerDir, -dir.dot(playerDir)).normalize();
+    camDir.copy(playerForward);
+    return playerDir.toArray();
+  };
   const objectScreenState = (object, opacity = 1) => {
     const ndc = object.getWorldPosition(new THREE.Vector3()).project(camera);
     return {
@@ -9463,6 +9580,7 @@ if (URL_PARAMS.has('dev')) {
       playerDir = new THREE.Vector3(x, y, z).normalize();
       return playerDir.toArray();
     },
+    visit(key, away) { return standBefore(key, away); },
     layout() { return serializeLayout(); },
     setYaw(yaw) { dashboardYaw = wrappedAngle(yaw); return dashboardYaw; },
     nature() { return nature.census(); },
