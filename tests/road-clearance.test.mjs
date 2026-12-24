@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import * as THREE from '../vendor/three/build/three.module.min.js';
+import { composePlanet, BRIDGES } from '../src/world/planet-plan.js';
+import { landField } from '../src/world/terrain.js';
+import { PLANET_RADIUS, WORLD_SCALE } from '../src/world/world-scale.js';
+import { streetNetworkState } from '../src/world/spatial-structure.js';
 
 // The app measures angles in old-planet units; at scale 1 they are plain angles.
 THREE.Vector3.prototype.arcTo ??= THREE.Vector3.prototype.angleTo;
@@ -14,93 +18,58 @@ const fn = (name) => {
   return source.slice(start, source.indexOf('\n}', start) + 2);
 };
 const context = vm.createContext({ THREE, rad: (angle) => angle, WORLD_SCALE: 1, PETAL_TONES: [0xffffff], R: 7.47, PLAYER_CLEARANCE_RADIUS: 0.026,
-  PLANET_R: 7.47, BRIDGES: [], planDir: (n) => new THREE.Vector3(...n) });
+  PLANET_R: PLANET_RADIUS, planDir: (n) => new THREE.Vector3(...n) });
 const propStart = source.indexOf('const PROP_DEFS =');
 vm.runInContext([
-  ...['tangentBasis', 'offsetSurfaceDir', 'shiftSurfaceDir', 'propFacing', 'canonicalMapYaw', 'wrappedAngle',
-    'normalizePathDirs', 'replacePathPoints', 'migratePaperNeighborhoods', 'splineDirs', 'slerpDir', 'roadClearanceState'].map(fn),
-  source.slice(source.indexOf('const MAP_CENTER ='), source.indexOf('const DEFAULT_PLAYER_SPAWN_DIR =')),
-  source.slice(source.indexOf('const AGENT_DISTRICT_ANCHORS ='), source.indexOf('const DASHBOARD_VIEW_DIR =')),
-  source.slice(source.indexOf('function sphericalRing('), source.indexOf('// Home driveways are terrain')),
+  ...['tangentBasis', 'offsetSurfaceDir', 'shiftSurfaceDir', 'normalizePathDirs', 'splineDirs', 'slerpDir', 'roadClearanceState'].map(fn),
   source.slice(propStart, source.indexOf('\n};', propStart) + 3),
-  'this.api = { DEFAULT_LAYOUT, PROP_DEFS, mapDir, normalizePathDirs, splineDirs, roadClearanceState, HARBOR_MAIN_STREET_POINTS, HARBOR_HARBOR_AXIS_POINTS };',
+  'this.api = { PROP_DEFS, normalizePathDirs, splineDirs, roadClearanceState };',
 ].join('\n'), context);
 const api = context.api;
-const paths = (layout) => layout.filter((p) => p.kind === 'path' && ['road', 'lane'].includes(p.type))
+const layout = composePlanet();
+const paths = layout.filter((p) => p.kind === 'path' && ['road', 'lane'].includes(p.type))
   .map((p) => ({ data: { type: p.type, dirs: api.normalizePathDirs(p) } }));
-const colliders = api.DEFAULT_LAYOUT.filter((p) => p.kind !== 'path' && api.PROP_DEFS[p.type]?.collider > 0).map((p) => ({
+const colliders = layout.filter((p) => p.kind !== 'path' && api.PROP_DEFS[p.type]?.collider > 0).map((p) => ({
   label: p.ownerKey || p.type,
-  dir: p.n ? new THREE.Vector3(...p.n).normalize() : api.mapDir(p.x, p.z),
-  radius: api.PROP_DEFS[p.type].collider * (api.PROP_DEFS[p.type].baseScale ?? 1) * (p.scale ?? 1),
+  dir: new THREE.Vector3(...p.n),
+  radius: api.PROP_DEFS[p.type].collider * (api.PROP_DEFS[p.type].baseScale ?? 1) * (p.scale ?? 1) / WORLD_SCALE,
 }));
+const water = (dir) => landField(dir) <= 0;
 
-function audit(layout, water = () => false, obstacles = colliders) {
-  context.editablePaths = paths(layout);
+function audit({ streets = paths, wet = water, obstacles = colliders, bridges = BRIDGES } = {}) {
+  context.editablePaths = streets;
   context.getSurfaceColliders = () => obstacles;
-  context.isWaterSurfaceDir = water;
+  context.isWaterSurfaceDir = wet;
+  context.BRIDGES = bridges;
   return api.roadClearanceState();
 }
 
-test('new road clearance gate detects the formerly blocked intersection and Rodi approach', () => {
-  const original = api.DEFAULT_LAYOUT.filter((p) => !['road', 'streetEdge'].includes(p.type));
-  original.push({ kind: 'path', type: 'road', points: api.HARBOR_MAIN_STREET_POINTS },
-    { kind: 'path', type: 'road', points: api.HARBOR_HARBOR_AXIS_POINTS });
-  const legacyColliders = colliders.map((p) => p.label === 'rodi'
-    ? { ...p, dir: new THREE.Vector3(0, 0.96, 0.28).normalize() } : p);
-  const result = audit(original, () => false, legacyColliders);
-  assert.equal(result.pass, false);
-  assert.ok(result.issues.some((p) => p.obstacle === 'opsBeacon'));
-  assert.ok(result.issues.some((p) => p.obstacle === 'rodi'));
+test('every street clears the props and is wet only under a bridge', () => {
+  const result = audit();
+  assert.deepEqual(JSON.parse(JSON.stringify(result.issues)), []);
+  assert.equal(result.pass, true);
+  assert.equal(result.paths, paths.length);
+  assert.ok(result.samples > 500);
+  assert.ok(audit({ bridges: [] }).wetSamples > 0, 'the stream does cross a street');
 });
 
-test('all default road centers and walkable shoulders clear the prop colliders', () => {
-  const result = audit(api.DEFAULT_LAYOUT);
-  assert.equal(result.pass, true);
-  assert.equal(result.paths, 12);
-  assert.ok(result.samples > 1500);
-  assert.equal(result.blockedSamples, 0);
-  assert.equal(result.segments.filter((s) => s.closed).length, 2);
+test('a prop standing on a street fails the gate', () => {
+  const { dirs } = paths[0].data;
+  const result = audit({ obstacles: [...colliders, { label: 'parked', dir: dirs[1], radius: 0.05 }] });
+  assert.equal(result.pass, false);
+  assert.ok(result.issues.some((p) => p.obstacle === 'parked'));
 });
 
 test('water on a road fails the gate even when every collider is clear', () => {
-  const result = audit(api.DEFAULT_LAYOUT, () => true);
+  const result = audit({ wet: () => true, bridges: [] });
   assert.equal(result.pass, false);
   assert.equal(result.blockedSamples, 0);
   assert.equal(result.wetSamples, result.samples);
 });
 
-test('the planet plan keeps every street clear of props and wet only under a bridge', async () => {
-  const plan = await import('../src/world/planet-plan.js');
-  const { landField } = await import('../src/world/terrain.js');
-  const layout = plan.composePlanet();
-  const props = layout.filter((p) => p.kind !== 'path' && api.PROP_DEFS[p.type]?.collider > 0).map((p) => ({
-    label: p.ownerKey || p.type, dir: new THREE.Vector3(...p.n),
-    radius: api.PROP_DEFS[p.type].collider * (api.PROP_DEFS[p.type].baseScale ?? 1) * (p.scale ?? 1) / 1.098,
-  }));
-  // The fountain stands in the middle of the plaza, away from its walking edge.
-  const water = (dir) => landField(dir) <= 0;
-  assert.ok(audit(layout, water, props).wetSamples > 0, 'the stream does cross a street');
-  context.BRIDGES = plan.BRIDGES;
-  context.PLANET_R = 8.2;
-  try {
-    const result = audit(layout, water, props);
-    assert.deepEqual(JSON.parse(JSON.stringify(result.issues)), []);
-    assert.equal(result.pass, true);
-  } finally { context.BRIDGES = []; context.PLANET_R = 7.47; }
-});
-
-test('the mainland road graph stays connected while the lighthouse remains boat-accessed', () => {
-  const all = paths(api.DEFAULT_LAYOUT).map((p) => api.splineDirs(p.data.dirs, { step: 0.012 }).dirs);
-  const main = all.filter((dirs) => dirs.some((d) => d.y > 0));
-  assert.equal(all.length - main.length, 3);
-  const connected = new Set([0]);
-  for (let round = 0; round < main.length; round++) {
-    for (const i of connected) for (let j = 0; j < main.length; j++) {
-      if (connected.has(j)) continue;
-      if (main[i].some((a) => main[j].some((b) => a.dot(b) > Math.cos(0.02)))) connected.add(j);
-    }
-  }
-  assert.equal(connected.size, main.length);
+test('all streets form one connected network', () => {
+  const streets = paths.map((p) => api.splineDirs(p.data.dirs, { step: 0.012 }).dirs);
+  assert.equal(streetNetworkState(streets).connected, true);
 });
 
 test('newly drawn roads refresh their dependents before saving', () => {

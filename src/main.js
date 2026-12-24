@@ -5,12 +5,12 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy, paperCutGeometry } from './paper-style.js?v=140';
-import { makePaperSlab, makePaperHouseShell, makePaperRelief, makePaperTierRoof, makePaperTower, makePaperWindowTrim, makePaperDoor, makePaperRose } from './world/paper-assets.js?v=140';
-import { paperStock, printLandscape, makeStationeryHouse, makeGardenBed, makeWinterFir, makeHarborSail } from './world/stationery.js?v=140';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy, paperCutGeometry } from './paper-style.js?v=141';
+import { makePaperSlab, makePaperHouseShell, makePaperRelief, makePaperTierRoof, makePaperTower, makePaperWindowTrim, makePaperDoor, makePaperRose } from './world/paper-assets.js?v=141';
+import { paperStock, printLandscape, makeStationeryHouse, makeGardenBed, makeHarborSail } from './world/stationery.js?v=141';
 import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=121';
-import { makeIslandMooring, makePaperGrove, makeWindLookout } from './world/island-places.js?v=140';
-import { makePaperPublicSpace } from './world/public-spaces.js?v=140';
+import { makeIslandMooring, makePaperGrove, makeWindLookout } from './world/island-places.js?v=141';
+import { makePaperPublicSpace } from './world/public-spaces.js?v=141';
 import { createRoseStory } from './rose-story.js?v=105';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { makeVisitorWardrobe } from './visitor-avatar.js?v=120';
@@ -21,20 +21,20 @@ import { createVisibilityLoop, createElementSizeCache } from './render-efficienc
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=140';
+} from './world/spatial-structure.js?v=141';
 import {
   makeCottageArchitecture,
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=140';
+} from './world/harbor-kit.js?v=141';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=140';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=140';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES } from './world/planet-plan.js?v=140';
-import { createNature } from './world/nature.js?v=140';
-import { createSkySystem } from './sky.js?v=140';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=140';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=141';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=141';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES } from './world/planet-plan.js?v=141';
+import { createNature } from './world/nature.js?v=141';
+import { createSkySystem } from './sky.js?v=141';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=141';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
 import { createAgentActivityTools } from './agent-activity.js?v=70';
 import { createPerformanceGovernor } from './performance.js?v=119';
@@ -2675,45 +2675,21 @@ function makeFlower(color = PETAL_TONES[0]) {
   return g;
 }
 
-// Main terrain plan: lay the village out as a flat map first, then project it
-// onto the tiny planet. Local map x = left/right across the village, z = depth.
-const MAP_CENTER = new THREE.Vector3(0.0, 0.58, 0.82).normalize();
-const MAP_FRAME = tangentBasis(MAP_CENTER);
-function mapDir(x, z) {
-  return MAP_CENTER.clone()
-    .add(MAP_FRAME.east.clone().multiplyScalar(x))
-    .add(MAP_FRAME.north.clone().multiplyScalar(z))
-    .normalize();
-}
-function mapForward(x, z) {
-  return MAP_FRAME.east.clone().multiplyScalar(x)
-    .add(MAP_FRAME.north.clone().multiplyScalar(z))
-    .normalize();
-}
-const DEFAULT_PLAYER_SPAWN_DIR = mapDir(0, -0.18);
+const planDir = (n) => new THREE.Vector3(...n);
+const DEFAULT_PLAYER_SPAWN_DIR = planDir(SPAWN);
 const PLAYER_CLEARANCE_RADIUS = 0.026;   // metric angle units, like collider radii
-// NPC work anchors are separate from the six central dashboard stations. Homes
-// may spread across the harbor districts while operational status remains easy
-// to scan at the civic core.
-const AGENT_DISTRICT_ANCHORS = Object.freeze({
-  rodi: Object.freeze([0, 0.85, 0.52]),
-  jarvis: Object.freeze([-0.76, 0.64, 0.10]),
-  yul: Object.freeze([0.76, 0.64, 0.10]),
-  ludwig: Object.freeze([-0.34, 0.78, -0.52]),
-  anne: Object.freeze([0.55, 0.65, -0.53]),
-});
-const DASHBOARD_VIEW_DIR = mapDir(0, 0.34);
-const DASHBOARD_VIEW_FORWARD = mapForward(0, 1);
+// The overview circles the planet around its axis with the rose at the top.
+const DASHBOARD_LATITUDE = THREE.MathUtils.degToRad(52);
+const DASHBOARD_VIEW_DIR = new THREE.Vector3(0, Math.sin(DASHBOARD_LATITUDE), Math.cos(DASHBOARD_LATITUDE));
+const DASHBOARD_VIEW_FORWARD = tangentBasis(DASHBOARD_VIEW_DIR).north.clone();
 // ===========================================================================
 // EDITABLE OBJECT REGISTRY
 // Point objects (houses, trees, signs, …) are described as plain data so the
 // whole village is serializable — that's what lets the edit mode move & save
-// things. Each entry: { type, x, z, yaw, scale }. `type` keys into FACTORIES.
-//   x,z   = position on the village map (same coords as the rest of the layout)
+// things. Each entry: { type, n, yaw, scale }. `type` keys into PROP_DEFS.
+//   n     = position on the planet as a unit direction [x,y,z]
 //   yaw   = extra rotation around the surface normal (radians)
 //   scale = size multiplier (1 = the factory's default)
-// Terrain (water, roads, bridges, the forest ground patch) is NOT editable —
-// it stays hand-built below — so the editor only deals with these point props.
 // ===========================================================================
 // `baseScale` normalizes every prop against the CHARACTER (1.3 tall) so the
 // world reads as one coherent miniature: houses shrink to give the planet
@@ -3019,26 +2995,12 @@ const editables = [];
 
 // ---------------------------------------------------------------------------
 // GLOBAL COORDINATES — props/paths live anywhere on the sphere as unit
-// direction vectors (`dir`). Legacy layouts stored village-map (x,z); those
-// are converted on load, including a yaw re-basing so every object keeps the
-// EXACT facing it had in the old frame.
+// direction vectors (`dir`), saved as `n: [x,y,z]`.
 // ---------------------------------------------------------------------------
 function normalizePropData(data) {
   const d = { yaw: 0, scale: 1, ...data };
-  if (d.dir && d.dir.isVector3) {
-    d.dir = d.dir.clone().normalize();
-  } else if (Array.isArray(d.n) && d.n.length === 3) {
-    d.dir = new THREE.Vector3(d.n[0], d.n[1], d.n[2]).normalize();
-  } else {
-    // legacy village coordinates — convert position AND re-base the yaw so the
-    // facing (old frame: mapForward) is preserved in the local tangent frame
-    const dir = mapDir(d.x ?? 0, d.z ?? 0);
-    const oldFwd = mapForward(Math.sin(d.yaw || 0), Math.cos(d.yaw || 0));
-    const b = tangentBasis(dir);
-    d.yaw = Math.atan2(oldFwd.dot(b.east), oldFwd.dot(b.north));
-    d.dir = dir;
-  }
-  delete d.n; delete d.x; delete d.z;
+  d.dir = (d.dir?.isVector3 ? d.dir.clone() : planDir(d.n)).normalize();
+  delete d.n;
   return d;
 }
 
@@ -3180,7 +3142,7 @@ function clearProps() {
 
 // ===========================================================================
 // EDITABLE PATHS — roads & rivers. Unlike point props these are multi-point
-// paths: a path record is { kind:'path', type:'road'|'river', points:[[x,z],…] }.
+// paths: a path record is { kind:'path', type:'road'|'river', n:[[x,y,z],…] }.
 // They're drawn by clicking points in edit mode, and saved in the same layout.
 // ===========================================================================
 function streetPaper(color) {
@@ -3350,7 +3312,7 @@ const PATH_DEFS = {
     label: '항구 섬',
     minPoints: 3,
     closed: true,
-    build(points, data = {}) {
+    build(points) {
       const { dirs: rim } = splineDirs(points, { step: 0.03, forceClosed: true });
       if (rim.length < 3) return { mesh: new THREE.Group(), zones: [], landZones: [] };
       const center = centroidDir(rim);
@@ -3358,9 +3320,6 @@ const PATH_DEFS = {
         lift: 0.085, material: toonMat(THEME.world.islandGrass),
       });
       prepareSeasonalGround(land);
-      if (data.id === 'town.green') {   // the town lawn lies on the continent: no beach of its own
-        return { mesh: new THREE.Group().add(land), zones: [], landZones: [registerPolyLandZone(center, rim, 'town-green')] };
-      }
       const shore = makeCapMesh(center, rim, {
         lift: 0.076, grow: 0.027, material: toonMat(THEME.world.coastSand),
       });
@@ -3561,7 +3520,7 @@ const PATH_DEFS = {
     label: '건물 앞마당',
     minPoints: 3,
     closed: true,
-    build(points, data = {}) {
+    build(points) {
       const { dirs: rim } = splineDirs(points, { step: 0.03, forceClosed: true });
       if (rim.length < 3) return { mesh: new THREE.Group(), zones: [] };
       const center = centroidDir(rim);
@@ -3572,9 +3531,6 @@ const PATH_DEFS = {
       mesh.add(makeCapMesh(center, rim, {
         lift: 0.098, material: toonMat(0xc8c3ae),
       }));
-      if (data.id?.endsWith('.forecourt')) mesh.add(makePlazaPavers(center, rim, {
-        radius: PLANET_R, terrainRadius, materialFactory: toonMat, tangentBasis, lift: 0.122, color: 0xc4c3b7, cell: 0.48,
-      }));
       mesh.userData.districtRole = 'building-frontage';
       return { mesh, zones: [] };
     },
@@ -3583,17 +3539,14 @@ const PATH_DEFS = {
 
 const editablePaths = [];
 
-// normalize a path record's points into world unit dirs — accepts live dirs,
-// serialized n:[[x,y,z]…], or legacy village points:[[x,z]…]
+// normalize a path record's points into world unit dirs — accepts live dirs
+// or serialized n:[[x,y,z]…]
 function normalizePathDirs(data) {
   if (Array.isArray(data.dirs)) return data.dirs.map(v => v.clone().normalize());
-  const src = Array.isArray(data.n) ? data.n : data.points;
-  if (!Array.isArray(src)) return [];
-  return src
-    .filter(p => Array.isArray(p) && p.length >= 2)
-    .map(p => p.length >= 3
-      ? new THREE.Vector3(p[0], p[1], p[2]).normalize()
-      : mapDir(p[0], p[1]));
+  if (!Array.isArray(data.n)) return [];
+  return data.n
+    .filter(p => Array.isArray(p) && p.length === 3)
+    .map(p => new THREE.Vector3(...p).normalize());
 }
 
 // create a path from a data record, add to scene + path registry
@@ -3659,7 +3612,7 @@ function removeEditorPath(item) {
 
 // serialize / restore the editable layout (props + paths in one array).
 // Positions are saved as unit direction vectors `n: [x,y,z]` — valid anywhere
-// on the planet. (Old x/z village layouts still load; see normalizePropData.)
+// on the planet.
 const _r4 = (v) => +v.toFixed(4);
 function pathIdentity(data) {
   const result = {};
@@ -3729,258 +3682,11 @@ function buildLayout(layout) {
 // Keep the old user-edited layouts intact under their former keys while the
 // art-direction pass starts from a clean default. Export/import stays compatible.
 const LAYOUT_KEY = 'HandulPlanet_layout_world_v30';
-const SMALL_PLANET_LAYOUT_KEY = 'HandulPlanet_layout_harbor_v27';
-const LEGACY_LAYOUT_KEYS = Object.freeze([
-  'HandulPlanet_layout_harbor_v26',
-  'HandulPlanet_layout_harbor_v25',
-  'HandulPlanet_layout_harbor_v24',
-  'HandulPlanet_layout_harbor_v23',
-  'HandulPlanet_layout_harbor_v22',
-  'HandulPlanet_layout_harbor_v21',
-  'HandulPlanet_layout_harbor_v20',
-  'HandulPlanet_layout_harbor_v19',
-]);
 const LAYOUT_BACKUP_KEY = 'HandulPlanet_layout_backups_v1';
 const LAYOUT_SCHEMA_VERSION = 2;
-const HOME_PALETTE_MIGRATIONS = Object.freeze({
-  rodi: Object.freeze({ fromWall: 0xf3ecd8, fromRoof: 0xd8af45, wall: 0xead8b3, roof: 0x364052 }),
-  jarvis: Object.freeze({ fromWall: 0xe3eaed, fromRoof: 0x71879e, wall: 0xeecfa6, roof: 0xaa5539 }),
-  yul: Object.freeze({ fromWall: 0xdcecea, fromRoof: 0x63b5b1, wall: 0xd4d5b1, roof: 0x41776c }),
-  ludwig: Object.freeze({ fromWall: 0xe9e4ee, fromRoof: 0x9188bd, wall: 0xe4cba8, roof: 0x454e70 }),
-  anne: Object.freeze({ fromWall: 0xf2e1df, fromRoof: 0xe38c88, wall: 0xe6eee5, roof: 0x8faf8f }),
-});
-const HARBOR_SPACING_MIGRATIONS = Object.freeze([
-  { type: 'terrace', from: { x: -0.28, z: 0.76, yaw: -0.08, rx: 0.84, rz: 0.46 }, to: { x: 0, z: 0.98, yaw: 0, rx: 0.54, rz: 0.34 } },
-  { type: 'terrace', from: { x: 0.55, z: 0.18, yaw: -0.12, rx: 0.68, rz: 0.40 }, to: { x: 0.82, z: 0.52, yaw: -0.08, rx: 0.46, rz: 0.57 } },
-  { type: 'terrace', from: { x: -0.62, z: 0.24, yaw: 0.14, rx: 0.60, rz: 0.39 }, to: { x: -0.84, z: 0.52, yaw: 0.08, rx: 0.46, rz: 0.57 } },
-  { type: 'cottage', ownerKey: 'rodi', from: { x: -0.08, z: 0.84, yaw: 2.96, scale: 0.72 }, to: { x: 0, z: 1.03, yaw: 3.08, scale: 0.66 } },
-  { type: 'cottage', ownerKey: 'rodi', from: { x: 0, z: 0.98, yaw: 3.08, scale: 0.66 }, to: { x: 0, z: 1.03, yaw: 3.08, scale: 0.66 } },
-  { type: 'cottage', ownerKey: 'jarvis', from: { x: -0.53, z: 0.62, yaw: 2.30, scale: 0.68 }, to: { x: -0.72, z: 0.84, yaw: 2.68, scale: 0.61 } },
-  { type: 'cottage', ownerKey: 'yul', from: { x: 0.34, z: 0.36, yaw: -2.44, scale: 0.70 }, to: { x: 0.68, z: 0.84, yaw: -2.68, scale: 0.62 } },
-  { type: 'cottage', ownerKey: 'ludwig', from: { x: -0.67, z: 0.18, yaw: 1.72, scale: 0.66 }, to: { x: -0.98, z: 0.20, yaw: 1.68, scale: 0.58 } },
-  { type: 'cottage', ownerKey: 'anne', from: { x: 0.66, z: 0.04, yaw: -1.84, scale: 0.68 }, to: { x: 0.98, z: 0.20, yaw: -1.68, scale: 0.58 } },
-  { type: 'netRack', from: { x: -1.02, z: -0.27, yaw: 0.16 }, to: { x: -0.58, z: -0.30, yaw: 0.08 } },
-  { type: 'rock', from: { x: -1.54, z: -0.08, yaw: 0.20, scale: 1.08 }, to: { x: -1.42, z: -0.34, yaw: 0.20, scale: 1.08 } },
-  { type: 'rock', from: { x: 1.55, z: -0.06, yaw: 0.40, scale: 1.04 }, to: { x: 1.42, z: -0.34, yaw: 0.40, scale: 1.04 } },
-  { type: 'busStop', from: { x: 1.34, z: 0.08, yaw: -1.48, scale: 0.80 }, to: { x: 0.66, z: -0.20, yaw: -1.44, scale: 0.80 } },
-  { type: 'bench', from: { x: -1.02, z: 0.06, yaw: 1.44, scale: 0.84 }, to: { x: -0.46, z: -0.08, yaw: 1.50, scale: 0.84 } },
-  { type: 'utilityPole', from: { x: -1.54, z: 0.21, yaw: 3.142, scale: 0.76 }, to: { x: -1.24, z: 0.46, yaw: 3.142, scale: 0.76 } },
-  { type: 'coastPine', from: { x: -1.18, z: 0.58, yaw: -0.10, scale: 0.70 }, to: { x: -1.28, z: 0.72, yaw: -0.10, scale: 0.64 } },
-  { type: 'camellia', from: { x: 0.15, z: 1.15, yaw: 0.20, scale: 0.64 }, to: { x: 0.30, z: 1.18, yaw: 0.20, scale: 0.60 } },
-  { type: 'camellia', from: { x: 1.18, z: 0.54, yaw: -0.30, scale: 0.66 }, to: { x: 1.28, z: 0.70, yaw: -0.30, scale: 0.60 } },
-  { type: 'bench', from: { n: [0, -0.735, -0.679], yaw: 3.142, scale: 0.92 }, to: { n: [0.40, -0.75, -0.52], yaw: 3.142, scale: 0.92 } },
-]);
-
-function migrateCanonicalHomePalette(layout) {
-  for (const entry of layout) {
-    if (entry?.type !== 'cottage') continue;
-    const palette = HOME_PALETTE_MIGRATIONS[entry.ownerKey];
-    if (!palette) continue;
-    // Only migrate the exact former default pair. Any user-customized color is
-    // treated as intentional and remains untouched.
-    if (entry.wall === palette.fromWall && entry.roof === palette.fromRoof) {
-      entry.wall = palette.wall;
-      entry.roof = palette.roof;
-    }
-  }
-  return layout;
-}
-
-function canonicalMapYaw(x, z, yaw) {
-  const dir = mapDir(x, z);
-  const oldForward = mapForward(Math.sin(yaw || 0), Math.cos(yaw || 0));
-  const basis = tangentBasis(dir);
-  return Math.atan2(oldForward.dot(basis.east), oldForward.dot(basis.north));
-}
 
 function wrappedAngle(value) {
   return Math.atan2(Math.sin(value), Math.cos(value));
-}
-
-function migrateHarborSpacing(layout) {
-  for (const entry of layout) {
-    if (!entry || entry.kind === 'path') continue;
-    const legacyPosition = Number.isFinite(entry.x) && Number.isFinite(entry.z);
-    for (const migration of HARBOR_SPACING_MIGRATIONS) {
-      if (entry.type !== migration.type) continue;
-      if (migration.ownerKey && entry.ownerKey !== migration.ownerKey) continue;
-      const fromUsesDirection = Array.isArray(migration.from.n);
-      const toUsesDirection = Array.isArray(migration.to.n);
-      const fromDirection = fromUsesDirection
-        ? new THREE.Vector3(...migration.from.n).normalize()
-        : mapDir(migration.from.x, migration.from.z);
-      const toDirection = toUsesDirection
-        ? new THREE.Vector3(...migration.to.n).normalize()
-        : mapDir(migration.to.x, migration.to.z);
-      let positionMatches = false;
-      if (legacyPosition && !fromUsesDirection) {
-        positionMatches = Math.hypot(entry.x - migration.from.x, entry.z - migration.from.z) < 0.02;
-      } else if (Array.isArray(entry.n) && entry.n.length === 3) {
-        const savedDir = new THREE.Vector3(entry.n[0], entry.n[1], entry.n[2]).normalize();
-        positionMatches = savedDir.angleTo(fromDirection) < 0.003;
-      }
-      if (!positionMatches) continue;
-
-      const oldYaw = legacyPosition
-        ? migration.from.yaw
-        : fromUsesDirection
-          ? migration.from.yaw
-          : canonicalMapYaw(migration.from.x, migration.from.z, migration.from.yaw);
-      const newYaw = legacyPosition
-        ? migration.to.yaw
-        : toUsesDirection
-          ? migration.to.yaw
-          : canonicalMapYaw(migration.to.x, migration.to.z, migration.to.yaw);
-      entry.yaw = wrappedAngle(newYaw + wrappedAngle((entry.yaw || 0) - oldYaw));
-      if (legacyPosition) {
-        entry.x = migration.to.x;
-        entry.z = migration.to.z;
-      } else {
-        entry.n = toDirection.toArray();
-      }
-      for (const field of ['scale', 'rx', 'rz']) {
-        if (!Number.isFinite(migration.from[field]) || !Number.isFinite(entry[field])) continue;
-        if (Math.abs(entry[field] - migration.from[field]) < 0.015) entry[field] = migration.to[field];
-      }
-      break;
-    }
-  }
-  return layout;
-}
-
-const DISTRICT_RELEASE_PATH_TYPES = new Set([
-  'streetEdge', 'laneEdge', 'hedge', 'quayRail', 'courtyard',
-]);
-
-function pathEndpointsNear(entry, start, end, tolerance = 0.018) {
-  const dirs = normalizePathDirs(entry);
-  if (dirs.length < 2) return false;
-  const startDir = mapDir(...start);
-  const endDir = mapDir(...end);
-  const direct = dirs[0].angleTo(startDir) < tolerance
-    && dirs[dirs.length - 1].angleTo(endDir) < tolerance;
-  const reverse = dirs[0].angleTo(endDir) < tolerance
-    && dirs[dirs.length - 1].angleTo(startDir) < tolerance;
-  return direct || reverse;
-}
-
-function replacePathPoints(entry, points) {
-  entry.n = points.map(([x, z]) => mapDir(x, z).toArray());
-  delete entry.points;
-}
-
-function migrateOpenWorldDistrict(layout) {
-  // v20 was an internal grey-box build. The former storage keys are left
-  // untouched, while the new key gets the final release street boundaries.
-  const migrated = layout.filter((entry) => !(
-    entry?.kind === 'path' && DISTRICT_RELEASE_PATH_TYPES.has(entry.type)
-  ));
-
-  for (const entry of migrated) {
-    if (entry?.kind === 'path' && entry.type === 'road') {
-      if (pathEndpointsNear(entry, [-0.68, 0.05], [0.66, 0.11], 0.035)) {
-        replacePathPoints(entry, HARBOR_MAIN_STREET_POINTS);
-      } else if (pathEndpointsNear(entry, [0, -0.45], [0, 0.46], 0.035)) {
-        replacePathPoints(entry, HARBOR_HARBOR_AXIS_POINTS);
-      }
-    }
-  }
-
-  const marketPaths = migrated.filter((entry) => entry?.kind === 'path' && entry.type === 'market');
-  if (marketPaths.length === 1) replacePathPoints(marketPaths[0], HARBOR_MARKET_POINTS);
-
-  const canonicalShedDir = mapDir(0.78, -0.34);
-  for (const entry of migrated) {
-    if (entry?.kind === 'path' || entry?.type !== 'repairShed' || entry.scale > 0.86) continue;
-    const entryDir = Array.isArray(entry.n)
-      ? new THREE.Vector3(...entry.n).normalize()
-      : mapDir(entry.x || 0, entry.z || 0);
-    if (entryDir.angleTo(canonicalShedDir) < 0.005) entry.scale = 1;
-  }
-
-  const releasePaths = [
-    ...HARBOR_DISTRICT_INFRASTRUCTURE,
-    ...HARBOR_TERRAIN_LAYOUT.filter((entry) => entry.type === 'courtyard'),
-  ];
-  return sanitizeLayout([...migrated, ...releasePaths]) || migrated;
-}
-
-function migratePaperNeighborhoods(layout) {
-  const direction = (entry) => Array.isArray(entry.n)
-    ? new THREE.Vector3(...entry.n).normalize() : mapDir(entry.x, entry.z);
-  const near = (entry, previous) => entry.type === previous.type
-    && direction(entry).angleTo(direction(previous)) < 0.003;
-  const moves = [
-    { type: 'cottage', ownerKey: 'rodi', x: 0, z: 0.54, yaw: 3.14 },
-    { type: 'cottage', ownerKey: 'jarvis', x: -0.52, z: -0.02, yaw: 1.56 },
-    { type: 'cottage', ownerKey: 'yul', x: 0.52, z: 0, yaw: -1.56 },
-    { type: 'cottage', ownerKey: 'ludwig', x: -0.50, z: 0.34, yaw: 1.50 },
-    { type: 'cottage', ownerKey: 'anne', x: 0.48, z: 0.36, yaw: -1.48 },
-    { type: 'coastPine', x: -1.34, z: 0.66, yaw: -0.10 },
-    { type: 'camellia', x: 0.28, z: 1.10, yaw: 0.20 },
-  ];
-  const removed = [
-    { type: 'greenhouse', n: HARBOR_GARDEN_ISLAND_CENTER },
-    { type: 'planterCluster', x: 1.12, z: 0.42 },
-    { type: 'bench', x: -0.46, z: 0.48 },
-    { type: 'streetLamp', x: 0.48, z: -0.12 },
-    { type: 'vendingMachine', x: -0.70, z: -0.26 },
-    { type: 'netRack', x: -0.94, z: -0.32 },
-    { type: 'cargoCluster', x: 0.92, z: -0.31 },
-    { type: 'dockBollard', x: -0.54, z: -0.42 },
-    { type: 'tetrapod', x: 0.76, z: -0.82 },
-    { type: 'bench', n: [0.40, -0.75, -0.52] },
-    { type: 'streetLamp', n: [-0.12, -0.69, -0.72] },
-    { type: 'camellia', n: [-0.20, -0.61, -0.77] },
-  ];
-  const pathMoves = [
-    ['road', [[-0.68, 0.05], [-0.38, 0.08], [0, 0.10], [0.36, 0.07], [0.66, 0.11]], HARBOR_MAIN_STREET_POINTS],
-    ['road', [[0, -0.45], [-0.05, -0.22], [0, 0.10], [-0.07, 0.28], [0, 0.46]], HARBOR_HARBOR_AXIS_POINTS],
-    ['streetEdge', [[-0.68, 0.05], [-0.38, 0.08], [0, 0.10], [0.36, 0.07], [0.66, 0.11]], HARBOR_MAIN_STREET_POINTS],
-    ['streetEdge', [[0, -0.43], [-0.05, -0.22], [0, 0.10], [-0.07, 0.28], [0, 0.46]], HARBOR_HARBOR_AXIS_POINTS],
-    ...['lane', 'laneEdge'].flatMap((type) => [
-      [type, [[-0.30, -0.10], [-0.30, 0.10], [-0.29, 0.34]], HARBOR_WEST_LANE_POINTS],
-      [type, [[0.30, -0.09], [0.30, 0.10], [0.29, 0.35]], HARBOR_EAST_LANE_POINTS],
-    ]),
-    ['hedge', [[-1.08, -0.02], [-0.94, 0.16], [-0.78, 0.32]], HARBOR_DISTRICT_INFRASTRUCTURE.find((e) => e.type === 'hedge').points],
-    ['hedge', [[0.78, 0.32], [0.94, 0.16], [1.08, -0.02]], HARBOR_DISTRICT_INFRASTRUCTURE.filter((e) => e.type === 'hedge')[1].points],
-    ['grass', [[0.72, 0.24], [1.14, 0.24], [1.16, 0.62], [0.76, 0.66]], HARBOR_TERRAIN_LAYOUT.find((e) => e.type === 'grass').points],
-    ['courtyard', [[-0.94, -0.02], [-0.42, -0.08], [-0.34, 0.48], [-0.82, 0.62]], HARBOR_TERRAIN_LAYOUT.find((e) => e.type === 'courtyard').points],
-    ['courtyard', [[0.42, -0.08], [0.94, -0.02], [0.82, 0.62], [0.34, 0.48]], HARBOR_TERRAIN_LAYOUT.filter((e) => e.type === 'courtyard')[1].points],
-  ];
-  return layout.filter((entry) => entry.kind === 'path' || !removed.some((old) => near(entry, old)))
-    .map((source) => {
-      const entry = { ...source };
-      if (entry.kind === 'path') {
-        const dirs = normalizePathDirs(entry);
-        for (const [type, before, after] of pathMoves) {
-          if (entry.type !== type || dirs.length !== before.length) continue;
-          if (dirs.every((d, i) => d.angleTo(mapDir(...before[i])) < 0.003)) {
-            replacePathPoints(entry, after);
-            break;
-          }
-        }
-        // The rear coastal path keeps its authored spherical samples.
-        if (entry.type === 'lane' && dirs.length === 6
-            && dirs[0].angleTo(mapDir(-0.54, 0.32)) < 0.003) {
-          entry.n = dirs.map((d, i) => i === 0 ? mapDir(-0.72, 0.33).toArray() : d.toArray());
-          delete entry.points;
-        }
-        return entry;
-      }
-      const old = moves.find((candidate) => near(entry, candidate)
-        && (!candidate.ownerKey || entry.ownerKey === candidate.ownerKey));
-      if (!old) return entry;
-      const next = HARBOR_FRONT_LAYOUT.find((candidate) => candidate.type === old.type
-        && (!old.ownerKey || candidate.ownerKey === old.ownerKey));
-      const offset = wrappedAngle((entry.yaw || 0) - (Array.isArray(entry.n)
-        ? canonicalMapYaw(old.x, old.z, old.yaw) : old.yaw));
-      entry.n = mapDir(next.x, next.z).toArray();
-      entry.yaw = wrappedAngle(canonicalMapYaw(next.x, next.z, next.yaw) + offset);
-      delete entry.x;
-      delete entry.z;
-      return entry;
-    });
 }
 
 // Validate & clamp an untrusted layout (imported JSON / localStorage) into
@@ -4004,34 +3710,19 @@ function sanitizeLayout(raw) {
     if (!e || typeof e !== 'object') continue;
     if (e.kind === 'path') {
       if (!PATH_DEFS[e.type]) continue;
-      const src = Array.isArray(e.n) ? e.n : e.points;
-      if (!Array.isArray(src)) continue;
-      const pts = [];
-      for (const p of src.slice(0, 64)) {
-        if (!Array.isArray(p)) continue;
-        if (p.length === 3) {                          // global dir triple
-          const n = dirN(p);
-          if (n) pts.push(n);
-        } else if (p.length === 2 && typeof p[0] === 'number' && isFinite(p[0])
-                                  && typeof p[1] === 'number' && isFinite(p[1])) {
-          pts.push([num(p[0], -3.2, 3.2, 0), num(p[1], -2.4, 2.4, 0)]);   // legacy map pt
-        }
-      }
+      if (!Array.isArray(e.n)) continue;
+      const pts = e.n.slice(0, 64).map(dirN).filter(Boolean);
       if (pts.length >= (PATH_DEFS[e.type].minPoints || 2)) out.push({ kind: 'path', type: e.type, n: pts, ...pathIdentity(e) });
     } else {
       if (!PROP_DEFS[e.type]) continue;
+      const n = dirN(e.n);
+      if (!n) continue;
       const d = {
         type: e.type,
+        n,
         yaw: num(e.yaw, -Math.PI * 2, Math.PI * 2, 0),
         scale: num(e.scale, 0.3, 3, 1),
       };
-      const n = dirN(e.n);
-      if (n) {
-        d.n = n;                                       // global position
-      } else {
-        d.x = num(e.x, -3.2, 3.2, 0);                  // legacy village position
-        d.z = num(e.z, -2.4, 2.4, 0);
-      }
       // cosmetic extras pass through only as finite numbers
       for (const k of ['wall', 'roof', 'color', 'accent', 'len']) {
         if (typeof e[k] === 'number' && isFinite(e[k])) d[k] = e[k];
@@ -4049,7 +3740,7 @@ function sanitizeLayout(raw) {
       out.push(d);
     }
   }
-  return out.length ? migrateHarborSpacing(migrateCanonicalHomePalette(out)) : null;
+  return out.length ? out : null;
 }
 
 // Read the layout saved for this planet, or null if none / unreadable. Layouts
@@ -4059,54 +3750,6 @@ function loadPlanetLayout() {
   try {
     const raw = localStorage.getItem(LAYOUT_KEY);
     return raw ? sanitizeLayout(JSON.parse(raw)) : null;
-  } catch (e) { /* corrupt -> fall back to default */ }
-  return null;
-}
-
-function loadSavedLayout() {
-  try {
-    let sourceKey = LAYOUT_KEY;
-    let raw = localStorage.getItem(sourceKey);
-    // Layouts saved before the planet grew are still in old-planet coordinates.
-    const lastSmallPlanet = !raw && !!localStorage.getItem(SMALL_PLANET_LAYOUT_KEY);
-    if (lastSmallPlanet) {
-      sourceKey = SMALL_PLANET_LAYOUT_KEY;
-      raw = localStorage.getItem(sourceKey);
-    } else if (!raw) {
-      sourceKey = LEGACY_LAYOUT_KEYS.find((key) => localStorage.getItem(key)) || '';
-      raw = sourceKey ? localStorage.getItem(sourceKey) : null;
-    }
-    if (!raw) return null;
-    let clean = sanitizeLayout(JSON.parse(raw));
-    if (!clean) return null;
-    // Layouts created before the operations view existed keep every user
-    // placement; only the missing release-critical core is migrated in.
-    if (!clean.some((entry) => entry?.type === 'opsBeacon')) {
-      clean.push({ type: 'opsBeacon', x: 0.02, z: 0.18, yaw: 0, scale: 1 });
-    }
-    if (sourceKey !== LAYOUT_KEY && !lastSmallPlanet) {
-      if (sourceKey !== 'HandulPlanet_layout_harbor_v26') {
-        if (!['HandulPlanet_layout_harbor_v21', 'HandulPlanet_layout_harbor_v22', 'HandulPlanet_layout_harbor_v23', 'HandulPlanet_layout_harbor_v24', 'HandulPlanet_layout_harbor_v25'].includes(sourceKey)) {
-          clean = migrateOpenWorldDistrict(clean);
-        }
-        if (!['HandulPlanet_layout_harbor_v22', 'HandulPlanet_layout_harbor_v23', 'HandulPlanet_layout_harbor_v24', 'HandulPlanet_layout_harbor_v25'].includes(sourceKey)) clean = migratePaperNeighborhoods(clean);
-        if (!['HandulPlanet_layout_harbor_v23', 'HandulPlanet_layout_harbor_v24', 'HandulPlanet_layout_harbor_v25'].includes(sourceKey)) clean = spreadWorldNeighborhoods(clean);
-        clean = migrateRoadJunctions(clean);
-        if (sourceKey !== 'HandulPlanet_layout_harbor_v25') clean = migrateSharedHarbor(clean);
-        clean = migrateVillageBoard(clean);
-      }
-      clean = migrateSpatialStructure(clean);
-      try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(clean)); } catch (_) { /* optional migration */ }
-    }
-    clean = migrateSavedComposition(clean, raw);
-    clean = migrateSavedComposition(clean, JSON.stringify(clean), '107', migrateRoseClearing);
-    clean = migrateSavedComposition(clean, JSON.stringify(clean), '110', migratePlaceIdentity);
-    clean = migrateSavedComposition(clean, JSON.stringify(clean), '111', migrateVillageFrontage);
-    clean = migrateSavedComposition(clean, JSON.stringify(clean), '116', migrateVillageBalance);
-    clean = migrateSavedComposition(clean, JSON.stringify(clean), '117', migrateVillageSimplicity);
-    clean = migrateSavedComposition(clean, JSON.stringify(clean), '118', migrateVillageDiet);
-    clean = clean.filter((entry) => !isRetiredOceanTrail(entry));
-    return clean;
   } catch (e) { /* corrupt -> fall back to default */ }
   return null;
 }
@@ -4176,25 +3819,15 @@ function restoreLayoutSnapshot(snapshot) {
 }
 
 // Ctrl+Z: restore the previous snapshot, preserving the current one for redo.
-function undoLayout() {
-  if (!undoStack.length) return false;
-  const current = lastLayoutSnap || JSON.stringify(serializeLayout());
-  const prev = undoStack.pop();
-  redoStack.push(current);
-  if (redoStack.length > 30) redoStack.shift();
-  restoreLayoutSnapshot(prev);
+function stepLayoutHistory(from, to) {
+  if (!from.length) return false;
+  to.push(lastLayoutSnap || JSON.stringify(serializeLayout()));
+  if (to.length > 30) to.shift();
+  restoreLayoutSnapshot(from.pop());
   return true;
 }
-
-function redoLayout() {
-  if (!redoStack.length) return false;
-  const current = lastLayoutSnap || JSON.stringify(serializeLayout());
-  const next = redoStack.pop();
-  undoStack.push(current);
-  if (undoStack.length > 30) undoStack.shift();
-  restoreLayoutSnapshot(next);
-  return true;
-}
+const undoLayout = () => stepLayoutHistory(undoStack, redoStack);
+const redoLayout = () => stepLayoutHistory(redoStack, undoStack);
 
 function backupCurrentLayout(reason = 'manual') {
   try {
@@ -4282,11 +3915,6 @@ function importLayoutFromFile(file) {
   reader.readAsText(file);
 }
 
-// (Everything that used to be fixed terrain here — the big lake, the two
-// bridges, the forest pond/trail/floor — now lives in DEFAULT_LAYOUT as
-// editable ponds, bridge props, trail and grass paint, so the whole planet
-// can be rearranged in edit mode. Only the pole rose below stays put.)
-
 // ---------------------------------------------------------------------------
 // 북극점의 장미 — 어린왕자 오마주. The planet's fixed reference point: the rose
 // grows at true north, directly beneath Polaris. A monument, not an editable
@@ -4345,929 +3973,14 @@ const poleRose = (() => {
   registerSurfaceCollider(NORTH_POLE, 0.78 * ROSE_LANDMARK_SCALE / R, 'pole-rose');
   return g;
 })();
-// (main / village / lake roads are editable paths in DEFAULT_LAYOUT below.)
 
-// ---------------------------------------------------------------------------
-// HARBOR VILLAGE LAYOUT — staged, data-first composition matching the approved
-// full-sphere moodboard. These arrays are the single built-in layout source;
-// user edits continue to live separately in localStorage / exported JSON.
-// ---------------------------------------------------------------------------
-function sphericalRing(centerValues, radius, segments = 20, phase = 0) {
-  const center = new THREE.Vector3(...centerValues).normalize();
-  const b = tangentBasis(center);
-  const out = [];
-  for (let i = 0; i < segments; i++) {
-    const a = phase + (i / segments) * Math.PI * 2;
-    const tangent = b.east.clone().multiplyScalar(Math.cos(a))
-      .add(b.north.clone().multiplyScalar(Math.sin(a)));
-    const d = center.clone().multiplyScalar(Math.cos(radius))
-      .add(tangent.multiplyScalar(Math.sin(radius))).normalize();
-    out.push(d.toArray());
-  }
-  out.push(out[0].slice());
-  return out;
-}
-
-function sphericalArc(centerValues, radius, from, to, segments = 8) {
-  const center = new THREE.Vector3(...centerValues).normalize();
-  const b = tangentBasis(center);
-  return Array.from({ length: segments }, (_, i) => {
-    const a = from + (to - from) * (i / (segments - 1));
-    const tangent = b.east.clone().multiplyScalar(Math.cos(a))
-      .add(b.north.clone().multiplyScalar(Math.sin(a)));
-    return center.clone().multiplyScalar(Math.cos(radius))
-      .add(tangent.multiplyScalar(Math.sin(radius))).normalize().toArray();
-  });
-}
-
-const HARBOR_FRONT_ISLAND_POINTS = [
-  [-1.48, 0.72], [-1.52, 0.28], [-1.34, -0.08], [-0.98, -0.31],
-  [-0.48, -0.42], [0, -0.45], [0.48, -0.42], [0.98, -0.31],
-  [1.34, -0.08], [1.52, 0.28], [1.48, 0.72], [1.02, 1.02],
-  [0, 1.18], [-1.02, 1.02], [-1.48, 0.72],
-];
-// Two overlapping land masks pull the inhabited hemisphere down around the
-// harbor without asking the cap triangulator to fill one deeply concave U.
-// Their inner seams sit below roads, terraces and working-harbor dressing.
-const HARBOR_WEST_PENINSULA_POINTS = [
-  [-1.40, 0.48], [-1.66, 0.18], [-1.68, -0.24], [-1.48, -0.56],
-  [-1.10, -0.72], [-0.72, -0.60], [-0.58, -0.40], [-0.88, -0.24],
-  [-1.24, -0.02], [-1.40, 0.48],
-];
-const HARBOR_EAST_PENINSULA_POINTS = [
-  [1.32, 0.50], [1.62, 0.25], [1.70, -0.16], [1.52, -0.52],
-  [1.16, -0.72], [0.78, -0.62], [0.60, -0.42], [0.88, -0.24],
-  [1.24, -0.02], [1.32, 0.50],
-];
-const HARBOR_GARDEN_ISLAND_CENTER = mapDir(1.70, 0.72).toArray();
-const HARBOR_GARDEN_ISLAND_POINTS = sphericalRing(HARBOR_GARDEN_ISLAND_CENTER, 0.095, 16, Math.PI / 16);
-const HARBOR_REAR_LIGHTHOUSE_DIR = new THREE.Vector3(0, -0.505, -0.863).normalize();
-const HARBOR_REAR_LIGHTHOUSE_APPROACH = offsetSurfaceDir(
-  HARBOR_REAR_LIGHTHOUSE_DIR,
-  propFacing(HARBOR_REAR_LIGHTHOUSE_DIR, Math.PI),
-  0.28,
-).toArray();
-const HARBOR_MAIN_STREET_POINTS = [
-  [-0.86, 0.08], [-0.38, 0.08], [0, 0.10], [0.36, 0.07], [0.74, 0.10],
-];
-const HARBOR_HARBOR_AXIS_POINTS = [
-  [0, -0.45], [-0.05, -0.22], [0, 0.10], [-0.07, 0.42], [-0.08, 0.80],
-];
-const HARBOR_MARKET_POINTS = [
-  [-0.92, -0.28], [-0.48, -0.30], [0, -0.31], [0.48, -0.30], [0.92, -0.28],
-];
-const HARBOR_WEST_LANE_POINTS = [[-0.70, 0.08], [-0.72, 0.33], [-0.88, 0.64]];
-const HARBOR_EAST_LANE_POINTS = [[0.65, 0.10], [0.85, 0.34], [1.04, 0.64]];
-const HARBOR_TERRAIN_LAYOUT = [
-  // A continuous low-latitude ocean band makes the land read as an island
-  // from every orbit angle. Polygon land masks carve out the village and cape.
-  { kind: 'path', type: 'seaRing', n: [[0, 1, 0], [0, 0, 1]] },
-  { kind: 'path', type: 'island', points: HARBOR_FRONT_ISLAND_POINTS },
-  { kind: 'path', type: 'island', points: HARBOR_WEST_PENINSULA_POINTS },
-  { kind: 'path', type: 'island', points: HARBOR_EAST_PENINSULA_POINTS },
-  { kind: 'path', type: 'island', n: HARBOR_GARDEN_ISLAND_POINTS },
-  { kind: 'path', type: 'island', n: sphericalRing([0, -0.578, -0.816], 0.46, 20, Math.PI / 20) },
-  // Pale foam traces the actual island shoreline; inner bands keep the flat,
-  // graphic water treatment from the moodboard.
-  { kind: 'path', type: 'wave', points: HARBOR_FRONT_ISLAND_POINTS },
-  { kind: 'path', type: 'wave', points: [
-    [-1.48, 0.36], [-1.66, 0.06], [-1.63, -0.34], [-1.38, -0.62], [-1.03, -0.72], [-0.72, -0.58],
-  ] },
-  { kind: 'path', type: 'wave', points: [
-    [1.40, 0.40], [1.66, 0.12], [1.64, -0.30], [1.43, -0.60], [1.12, -0.72], [0.78, -0.60],
-  ] },
-  { kind: 'path', type: 'wave', n: HARBOR_GARDEN_ISLAND_POINTS },
-  // One shared garden gives the east work street a public destination. It is
-  // deliberately attached to the street instead of floating in spare lawn.
-  { kind: 'path', type: 'grass', points: [
-    [1.05, 0.64], [1.50, 0.60], [1.48, 0.94], [1.08, 1.00],
-  ] },
-  { kind: 'path', type: 'courtyard', points: [
-    [-1.28, -0.12], [-0.82, -0.16], [-0.66, 0.22], [-1.16, 0.28],
-  ] },
-  { kind: 'path', type: 'courtyard', points: [
-    [0.68, -0.18], [1.15, -0.18], [1.22, 0.22], [0.74, 0.28],
-  ] },
-  // A short cross street and a harbor axis form the readable town structure.
-  // Two narrower work lanes hold real building frontages; home approaches are
-  // generated from each door to the nearest street below.
-  { kind: 'path', type: 'road', points: HARBOR_MAIN_STREET_POINTS },
-  { kind: 'path', type: 'road', points: HARBOR_HARBOR_AXIS_POINTS },
-  { kind: 'path', type: 'lane', points: HARBOR_WEST_LANE_POINTS },
-  { kind: 'path', type: 'lane', points: HARBOR_EAST_LANE_POINTS },
-  // A single coastal service lane gives the rear lighthouse a land route. It
-  // ends at the destination instead of circling the whole globe as decoration.
-  { kind: 'path', type: 'lane', n: [
-    mapDir(-0.72, 0.33).toArray(), [-0.966, 0.150, 0.211], [-1, 0, 0],
-    [-0.866, -0.289, -0.408], [-0.5, -0.501, -0.707], HARBOR_REAR_LIGHTHOUSE_APPROACH,
-  ] },
-  { kind: 'path', type: 'deck', points: [[-1.28, -0.38], [-0.72, -0.42], [0, -0.44], [0.74, -0.42], [1.30, -0.37]] },
-  { kind: 'path', type: 'deck', points: [[-0.28, -0.41], [-0.30, -0.68]] },
-  { kind: 'path', type: 'deck', points: [[0.62, -0.40], [0.65, -0.61]] },
-  { kind: 'path', type: 'deck', points: [[1.38, 0.62], [1.52, 0.67], [1.66, 0.71]] },
-  { kind: 'path', type: 'market', points: HARBOR_MARKET_POINTS },
-  // Two embracing arms leave a clear harbor mouth instead of closing the bay.
-  { kind: 'path', type: 'breakwater', points: [[-1.38, -0.39], [-1.50, -0.57], [-1.39, -0.75], [-1.10, -0.88], [-0.72, -0.94]] },
-  { kind: 'path', type: 'breakwater', points: [[1.40, -0.38], [1.53, -0.55], [1.42, -0.74], [1.12, -0.88], [0.76, -0.94]] },
-  { kind: 'path', type: 'camellia', n: [
-    mapDir(1.45, 0.28).toArray(), [0.9659, 0.1496, 0.2112], [0.8660, -0.2890, -0.4080],
-    [0.5, -0.5006, -0.7067], [0, -0.578, -0.816],
-  ] },
-];
-
-// Repeated boundaries are infrastructure, not decorative clutter. They turn
-// the road ribbons into one readable street while leaving doors and the boat
-// gate open. All pieces remain editable paths and migrate with v19/v20 layouts.
-const HARBOR_DISTRICT_INFRASTRUCTURE = [
-  { kind: 'path', type: 'streetEdge', points: HARBOR_MAIN_STREET_POINTS },
-  { kind: 'path', type: 'streetEdge', points: HARBOR_HARBOR_AXIS_POINTS },
-  { kind: 'path', type: 'laneEdge', points: HARBOR_WEST_LANE_POINTS },
-  { kind: 'path', type: 'laneEdge', points: HARBOR_EAST_LANE_POINTS },
-  { kind: 'path', type: 'hedge', points: [[-1.22, 0.35], [-1.06, 0.39], [-0.90, 0.42]] },
-  { kind: 'path', type: 'hedge', points: [[1.12, 0.36], [1.28, 0.39], [1.40, 0.45]] },
-  { kind: 'path', type: 'quayRail', points: [[-1.20, -0.44], [-0.88, -0.45], [-0.52, -0.45]] },
-  { kind: 'path', type: 'quayRail', points: [[0.18, -0.45], [0.66, -0.45], [1.20, -0.43]] },
-];
-
-const HARBOR_FRONT_LAYOUT = [
-  // Homes occupy the west coast, upper ridge and east garden. Shared services
-  // remain at the harbor; short lanes connect each neighborhood to the core.
-  { type: 'workPlaza', x: 0.00, z: 0.10, yaw: 0, rx: 0.46, rz: 0.30 },
-  { type: 'opsBeacon', x: 0.00, z: 0.10, yaw: 0, scale: 0.68 },
-  { type: 'cottage', ownerKey: 'rodi',   x: -0.10, z: 1.02, yaw: 3.14, scale: 0.64, wall: 0xead8b3, roof: 0x364052 },
-  { type: 'cottage', ownerKey: 'jarvis', x: -1.08, z: 0.04, yaw: 1.40, scale: 0.62, wall: 0xeecfa6, roof: 0xaa5539 },
-  { type: 'cottage', ownerKey: 'yul',    x: 0.96, z: -0.02, yaw: -1.20, scale: 0.62, wall: 0xd4d5b1, roof: 0x41776c },
-  { type: 'cottage', ownerKey: 'ludwig', x: -1.15, z: 0.82, yaw: 1.90, scale: 0.62, wall: 0xe4cba8, roof: 0x454e70 },
-  { type: 'cottage', ownerKey: 'anne',   x: 1.30, z: 0.80, yaw: -2.00, scale: 0.62, wall: 0xe6eee5, roof: 0x8faf8f },
-
-  // Shared landmarks give each district a public purpose beyond its home.
-  // They stay visually substantial while most street furniture remains
-  // collider-free, preserving wide walk corridors.
-  { type: 'civicPavilion', x: 0.38, z: -0.16, yaw: -0.18, scale: 0.62 },
-  { type: 'resultBoard', x: -0.25, z: 0.26, yaw: 0.16, scale: 0.72 },
-  { type: 'clockKiosk', x: -0.50, z: -0.28, yaw: 0.08, scale: 0.80 },
-  { type: 'repairShed', x: 0.78, z: -0.34, yaw: -0.12, scale: 1.00 },
-  { type: 'ferryGate', x: 0.34, z: -0.43, yaw: -0.04, scale: 0.82 },
-
-  // One orientation marker, one waiting bench and a pair of lamps are enough
-  // to explain the civic core without repeating miniature street furniture.
-  { type: 'wayfinder', x: -0.30, z: -0.04, yaw: -0.22, scale: 0.62 },
-  { type: 'streetLamp', x: -0.48, z: -0.12, yaw: 0, scale: 0.84 },
-
-  // The south edge is a working harbor, not a strip of unrelated samples.
-  // Cargo, mooring and lifting props cluster around the two market stalls.
-  { type: 'fishingBoat', x: -0.28, z: -0.92, yaw: 0.18, scale: 1.30, color: 0x6f9eb2 },
-  { type: 'harborBuoy', x: -0.72, z: -0.72, yaw: 0, scale: 0.90 },
-  { type: 'channelBeacon', x: 0.56, z: -1.14, yaw: 0, scale: 0.96, color: 0xe5b94f },
-  { type: 'cargoFerry', x: 1.34, z: -1.16, yaw: -0.42, scale: 0.82, color: 0xd98267 },
-  { type: 'marketStall', x: -0.26, z: -0.34, yaw: -0.02, scale: 0.94, color: 0x6f9eb2 },
-  { type: 'harborCrane', x: 1.40, z: -0.52, yaw: -0.78, scale: 0.74 },
-
-  // Two different silhouettes frame the village without repeating greenery.
-  { type: 'coastPine', x: -1.50, z: 0.40, yaw: -0.10, scale: 0.68 },
-  { type: 'camellia', x: 0.45, z: 1.02, yaw: 0.20, scale: 0.56 },
-];
-
-const HARBOR_REAR_LAYOUT = [
-  // Argos inherits the old far-side-home contract, but his home is now the
-  // violet-and-white lighthouse and participates in the same service interaction.
-  { type: 'lighthouse', ownerKey: 'argos', n: HARBOR_REAR_LIGHTHOUSE_DIR.toArray(), yaw: 3.142, scale: 0.86 },
-  { type: 'rock', n: [-0.25, -0.62, -0.74], yaw: 0.4, scale: 1.35 },
-];
-
-const WORLD_HOME_SITES = Object.freeze({
-  rodi: Object.freeze({ n: [0, 0.96, 0.28], yaw: Math.PI, district: 'front-ridge' }),
-  jarvis: Object.freeze({ n: [-0.90, 0.42, 0.12], yaw: 0, district: 'west-coast' }),
-  yul: Object.freeze({ n: [0.90, 0.42, 0.12], yaw: 0, district: 'east-coast' }),
-  ludwig: Object.freeze({ n: [-0.45, 0.60, -0.66], yaw: 0, district: 'rear-west-highland' }),
-  anne: Object.freeze({ n: [0.65, 0.43, -0.63], yaw: 0, district: 'rear-east-garden' }),
-});
-
-function isRetiredOceanTrail(entry) {
-  if (entry.kind !== 'path' || entry.type !== 'camellia') return false;
-  const original = HARBOR_TERRAIN_LAYOUT.find((path) => path.type === 'camellia');
-  const expected = normalizePathDirs(original);
-  const actual = normalizePathDirs(entry);
-  return actual.length === expected.length && actual.every((dir, i) => dir.angleTo(expected[i]) < 0.003);
-}
-
-function spreadWorldNeighborhoods(layout) {
-  const unit = (n) => new THREE.Vector3(...n).normalize();
-  const work = (key) => unit(AGENT_DISTRICT_ANCHORS[key]);
-  const sideOf = (key, distance) => {
-    const dir = unit(WORLD_HOME_SITES[key].n);
-    return offsetSurfaceDir(dir, tangentBasis(dir).east, distance).toArray();
-  };
-  const west = [mapDir(-0.86, 0.08).toArray(), mapDir(-1.1, 0.45).toArray(), work('jarvis').toArray()];
-  const east = [mapDir(0.74, 0.10).toArray(), mapDir(1.1, 0.45).toArray(), work('yul').toArray()];
-  const highland = [work('jarvis').toArray(), [-0.65, 0.73, -0.20], work('ludwig').toArray(),
-    [0.05, 0.80, -0.60], work('anne').toArray(), [0.72, 0.64, -0.27], work('yul').toArray()];
-  const replacements = [
-    ...['lane', 'laneEdge'].flatMap((type) => [
-      { type, before: HARBOR_WEST_LANE_POINTS, after: west },
-      { type, before: HARBOR_EAST_LANE_POINTS, after: east },
-    ]),
-    ...HARBOR_TERRAIN_LAYOUT.filter((p) => ['grass', 'courtyard'].includes(p.type)).map((p, i) => ({
-      type: p.type, before: p.points,
-      after: sphericalRing(WORLD_HOME_SITES[['anne', 'jarvis', 'yul'][i]].n, p.type === 'grass' ? 0.23 : 0.20, 16),
-    })),
-    ...HARBOR_DISTRICT_INFRASTRUCTURE.filter((p) => p.type === 'hedge').map((p, i) => ({
-      type: p.type, before: p.points,
-      after: sphericalArc(WORLD_HOME_SITES[i === 0 ? 'ludwig' : 'anne'].n, 0.27, Math.PI * 0.9, Math.PI * 1.5, 7),
-    })),
-  ];
-  const movedProps = {
-    civicPavilion: { n: sideOf('ludwig', 0.38), yaw: -0.3 },
-    clockKiosk: { n: sideOf('jarvis', 0.34), yaw: 0 },
-    repairShed: { n: sideOf('yul', -0.38), yaw: 0.2 },
-    streetLamp: { n: sideOf('jarvis', -0.29), yaw: 0 },
-    camellia: { n: sideOf('anne', 0.34), yaw: 0.2 },
-    coastPine: { n: sideOf('ludwig', -0.33), yaw: -0.1 },
-  };
-  function entryDirection(entry) {
-    return Array.isArray(entry.n) ? new THREE.Vector3(...entry.n).normalize() : mapDir(entry.x, entry.z);
-  }
-  const result = layout.filter((source) => !isRetiredOceanTrail(source)
-    && !(source.type === 'coastPine' && Array.isArray(source.n)
-    && entryDirection(source).angleTo(unit([0.31, -0.38, -0.87])) < 0.003)).map((source) => {
-    const entry = { ...source };
-    if (entry.kind === 'path') {
-      const dirs = normalizePathDirs(entry);
-      const replacement = replacements.find((p) => p.type === entry.type && p.before.length === dirs.length
-        && dirs.every((dir, i) => dir.angleTo(mapDir(...p.before[i])) < 0.003));
-      if (replacement) {
-        entry.n = replacement.after.map((n) => unit(n).toArray());
-        delete entry.points;
-      }
-      // The remote lighthouse has a local approach. Ocean travel between
-      // districts uses boats instead of an invisible bridge across the sea.
-      if (entry.type === 'lane' && dirs.length === 6
-          && dirs[0].angleTo(mapDir(-0.72, 0.33)) < 0.003) {
-        entry.n = [HARBOR_REAR_LIGHTHOUSE_APPROACH,
-          offsetSurfaceDir(HARBOR_REAR_LIGHTHOUSE_DIR,
-            propFacing(HARBOR_REAR_LIGHTHOUSE_DIR, Math.PI), 0.40).toArray()];
-        delete entry.points;
-      }
-      return entry;
-    }
-    const site = WORLD_HOME_SITES[entry.ownerKey];
-    if (entry.type === 'cottage' && site) {
-      entry.n = unit(site.n).toArray();
-      entry.yaw = site.yaw;
-      delete entry.x;
-      delete entry.z;
-      return entry;
-    }
-    const moved = movedProps[entry.type];
-    const original = HARBOR_FRONT_LAYOUT.find((p) => p.type === entry.type);
-    if (moved && original && entryDirection(entry).angleTo(entryDirection(original)) < 0.003) {
-      entry.n = unit(moved.n).toArray();
-      entry.yaw = moved.yaw;
-      delete entry.x;
-      delete entry.z;
-    }
-    return entry;
-  });
-  const exists = result.some((p) => p.kind === 'path' && p.type === 'lane'
-    && normalizePathDirs(p).length === highland.length
-    && normalizePathDirs(p).every((d, i) => d.angleTo(unit(highland[i])) < 0.003));
-  if (!exists) result.push({ kind: 'path', type: 'lane', n: highland.map((n) => unit(n).toArray()) });
-  return result;
-}
-
-function migrateRoadJunctions(layout) {
-  const center = mapDir(0, 0.10);
-  const direction = (entry) => entry.n ? new THREE.Vector3(...entry.n).normalize() : mapDir(entry.x, entry.z);
-  const core = layout.find((entry) => entry.type === 'opsBeacon');
-  const rodi = layout.find((entry) => entry.ownerKey === 'rodi' && entry.type === 'cottage');
-  if (!core || !rodi || direction(core).angleTo(center) > 0.003
-      || Math.abs((core.scale ?? 1) - 0.68) > 0.001
-      || direction(rodi).angleTo(new THREE.Vector3(...WORLD_HOME_SITES.rodi.n).normalize()) > 0.003) return layout;
-  const matches = (entry, points) => {
-    const dirs = normalizePathDirs(entry);
-    return entry.kind === 'path' && dirs.length === points.length
-      && dirs.every((dir, i) => dir.angleTo(mapDir(...points[i])) < 0.003);
-  };
-  if (!layout.some((p) => p.type === 'road' && matches(p, HARBOR_MAIN_STREET_POINTS))
-      || !layout.some((p) => p.type === 'road' && matches(p, HARBOR_HARBOR_AXIS_POINTS))) return layout;
-  const rimToward = (target) => {
-    const tangent = target.clone().sub(center.clone().multiplyScalar(target.dot(center))).normalize();
-    return offsetSurfaceDir(center, tangent, 0.205).toArray();
-  };
-  const main = HARBOR_MAIN_STREET_POINTS.map((p) => mapDir(...p));
-  const axis = HARBOR_HARBOR_AXIS_POINTS.map((p) => mapDir(...p));
-  const house = direction(rodi);
-  const forecourt = offsetSurfaceDir(house, propFacing(house, rodi.yaw ?? Math.PI),
-    0.27 * 0.92 * (rodi.scale ?? 1) + 0.026 + 0.06).toArray();
-  const replacements = [
-    [HARBOR_MAIN_STREET_POINTS, [
-      [main[0].toArray(), main[1].toArray(), rimToward(main[1])],
-      [rimToward(main[3]), main[3].toArray(), main[4].toArray()],
-    ]],
-    [HARBOR_HARBOR_AXIS_POINTS, [
-      [mapDir(0, -0.40).toArray(), axis[1].toArray(), rimToward(axis[1])],
-      [rimToward(new THREE.Vector3(...forecourt)), forecourt],
-    ]],
-  ];
-  const result = layout.flatMap((entry) => {
-    if (!['road', 'streetEdge'].includes(entry.type)) return [entry];
-    const replacement = replacements.find(([before]) => matches(entry, before));
-    if (!replacement) return [entry];
-    return replacement[1].map((n) => ({ kind: 'path', type: entry.type, n }));
-  });
-  const ring = sphericalRing(center.toArray(), 0.205, 40);
-  result.push({ kind: 'path', type: 'road', n: ring }, { kind: 'path', type: 'streetEdge', n: ring });
-  return result;
-}
-
-function lighthouseIsletOutline(grow = 0) {
-  const center = offsetSurfaceDir(HARBOR_REAR_LIGHTHOUSE_DIR,
-    propFacing(HARBOR_REAR_LIGHTHOUSE_DIR, Math.PI), 0.12);
-  const basis = tangentBasis(center);
-  const points = Array.from({ length: 28 }, (_, i) => {
-    const angle = i / 28 * Math.PI * 2;
-    const ripple = 1 + Math.sin(angle * 3 + 0.4) * 0.055;
-    return center.clone().add(basis.east.clone().multiplyScalar(Math.cos(angle) * (0.35 + grow) * ripple))
-      .add(basis.north.clone().multiplyScalar(Math.sin(angle) * (0.42 + grow) * ripple)).normalize().toArray();
-  });
-  return [...points, points[0].slice()];
-}
-
-function migrateSharedHarbor(layout) {
-  const direction = (p) => p.n ? new THREE.Vector3(...p.n).normalize() : mapDir(p.x, p.z);
-  const matches = (p, expected) => {
-    const actual = normalizePathDirs(p);
-    return actual.length === expected.length && actual.every((d, i) => d.angleTo(new THREE.Vector3(...expected[i]).normalize()) < 0.003);
-  };
-  const result = layout.map((p) => ({ ...p }));
-  const home = result.find((p) => p.ownerKey === 'argos' && p.type === 'lighthouse');
-  const oldIsland = sphericalRing([0, -0.578, -0.816], 0.46, 20, Math.PI / 20);
-  const island = result.find((p) => p.type === 'island' && matches(p, oldIsland));
-  // Only reshape the original cape. A moved home or hand-edited coast is kept.
-  const isletCenter = offsetSurfaceDir(HARBOR_REAR_LIGHTHOUSE_DIR,
-    propFacing(HARBOR_REAR_LIGHTHOUSE_DIR, Math.PI), 0.12);
-  const marineTypes = new Set(['fishingBoat', 'cargoFerry', 'harborBuoy', 'channelBeacon']);
-  const protectedShoreProps = result.some((p) => {
-    if (p.kind === 'path' || p === home || marineTypes.has(p.type)) return false;
-    const dir = direction(p);
-    if (p.type === 'rock' && dir.angleTo(new THREE.Vector3(-0.25, -0.62, -0.74).normalize()) < 0.003) return false;
-    const distance = dir.angleTo(isletCenter);
-    return distance > 0.26 && distance < 0.60;
-  });
-  if (home && island && !protectedShoreProps && (home.scale ?? 1) <= 1
-      && direction(home).angleTo(HARBOR_REAR_LIGHTHOUSE_DIR) < 0.003) {
-    island.n = lighthouseIsletOutline();
-    delete island.points;
-    const center = offsetSurfaceDir(HARBOR_REAR_LIGHTHOUSE_DIR, propFacing(HARBOR_REAR_LIGHTHOUSE_DIR, Math.PI), 0.12);
-    result.push({ kind: 'path', type: 'openWater', n: sphericalRing(center.toArray(), 0.57, 32) },
-      { kind: 'path', type: 'wave', n: lighthouseIsletOutline(0.035) },
-      { kind: 'path', type: 'deck', n: [0.34, 0.60].map((distance) => offsetSurfaceDir(
-        HARBOR_REAR_LIGHTHOUSE_DIR, propFacing(HARBOR_REAR_LIGHTHOUSE_DIR, Math.PI), distance).toArray()) });
-  }
-  const pavilion = result.find((p) => p.type === 'civicPavilion');
-  const pavilionSite = new THREE.Vector3(...WORLD_HOME_SITES.ludwig.n).normalize();
-  const originalPavilion = offsetSurfaceDir(pavilionSite, tangentBasis(pavilionSite).east, 0.38);
-  if (pavilion && direction(pavilion).angleTo(originalPavilion) < 0.003 && Math.abs((pavilion.scale ?? 1) - 0.62) < 0.001) {
-    pavilion.scale = 0.95;
-    const near = result.filter((p) => p.type === 'lane').flatMap(normalizePathDirs)
-      .sort((a, b) => a.angleTo(originalPavilion) - b.angleTo(originalPavilion))[0];
-    if (near) {
-      const basis = tangentBasis(originalPavilion);
-      pavilion.yaw = Math.atan2(near.dot(basis.east), near.dot(basis.north));
-    }
-  }
-  if (!result.some((p) => p.type === 'harborShelter')) {
-    const site = mapDir(-0.62, -0.20);
-    const occupied = result.some((p) => p.kind !== 'path' && direction(p).angleTo(site) < 0.24);
-    if (!occupied) result.push({ type: 'harborShelter', n: site.toArray(),
-      yaw: canonicalMapYaw(-0.62, -0.20, Math.PI), scale: 0.90 });
-  }
-  return result;
-}
-
-function migrateVillageBoard(layout) {
-  const result = layout.map((p) => ({ ...p }));
-  const boards = result.filter((p) => p.type === 'resultBoard');
-  const position = { n: mapDir(-0.36, 0.39).toArray(), yaw: canonicalMapYaw(-0.36, 0.39, Math.PI), scale: 0.90 };
-  if (!boards.length) result.push({ type: 'resultBoard', ...position });
-  for (const board of boards) {
-    const dir = board.n ? new THREE.Vector3(...board.n).normalize() : mapDir(board.x, board.z);
-    if (dir.angleTo(mapDir(-0.25, 0.26)) < 0.003 && Math.abs((board.scale ?? 1) - 0.72) < 0.001) {
-      Object.assign(board, position); delete board.x; delete board.z;
-    }
-  }
-  return result;
-}
-
-function migrateSpatialStructure(layout) {
-  const result = layout.map((p) => ({ ...p }));
-  const unit = (n) => new THREE.Vector3(...n).normalize();
-  const centerOf = (points) => points.reduce((sum, n) => sum.add(n), new THREE.Vector3()).normalize();
-  const dir = (p) => p.n ? unit(p.n) : mapDir(p.x, p.z);
-  const matches = (p, expected) => {
-    const points = normalizePathDirs(p);
-    return points.length === expected.length && points.every((n, i) => n.angleTo(unit(expected[i])) < 0.003);
-  };
-  const core = result.find((p) => p.type === 'opsBeacon');
-  const ring = sphericalRing(mapDir(0, 0.10).toArray(), 0.205, 40);
-  if (core && dir(core).angleTo(mapDir(0, 0.10)) < 0.003) {
-    for (const p of result) {
-      if (p.kind === 'path' && ['road', 'streetEdge'].includes(p.type) && matches(p, ring)) {
-        p.id = p.type === 'road' ? 'core.promenade' : 'core.plaza-edge'; p.districtId = 'core';
-      }
-    }
-  }
-  // Only the known default sites are migrated. Moved homes and hand-drawn
-  // courtyards remain untouched; stable IDs survive save/import/undo.
-  for (const key of ['rodi', 'jarvis', 'yul', 'ludwig', 'anne']) {
-    const home = result.find((p) => p.type === 'cottage' && p.ownerKey === key);
-    if (!home || dir(home).angleTo(unit(WORLD_HOME_SITES[key].n)) > 0.003) continue;
-    const id = `${key}.forecourt`;
-    if (result.some((p) => p.id === id)) continue;
-    const center = dir(home), front = propFacing(center, home.yaw || 0);
-    const side = new THREE.Vector3().crossVectors(front, center).normalize();
-    const type = key === 'anne' ? 'grass' : 'courtyard';
-    const prior = result.find((p) => p.kind === 'path' && p.type === type
-      && matches(p, sphericalRing(WORLD_HOME_SITES[key].n, type === 'grass' ? 0.23 : 0.20, 16)));
-    const custom = result.some((p) => p !== prior && p.kind === 'path' && ['grass', 'courtyard'].includes(p.type)
-      && centerOf(normalizePathDirs(p)).angleTo(center) < 0.25);
-    if (custom) continue;
-    const right = ['jarvis', 'ludwig'].includes(key) ? 0.43 : 0.27;
-    const left = key === 'yul' ? -0.43 : -0.27;
-    const outline = [[left, -0.13], [right * 0.8, -0.15], [right, 0.02],
-      [right * 0.92, 0.23], [0.09, 0.31], [left * 0.88, 0.24], [left, 0.04]];
-    const n = outline.map(([x, z]) => center.clone().addScaledVector(side, x).addScaledVector(front, z).normalize().toArray());
-    if (prior) Object.assign(prior, { n, id, districtId: key });
-    else result.push({ kind: 'path', type, n, id, districtId: key });
-    if (prior) delete prior.points;
-    if (key === 'anne' && !result.some((p) => p.id === 'anne.garden-coast')) {
-      result.push({ kind: 'path', type: 'island', n, id: 'anne.garden-coast', districtId: key });
-    }
-  }
-  if (!result.some((p) => p.id === 'rose.quiet-garden')
-      && !result.some((p) => p.kind === 'path' && ['grass', 'courtyard'].includes(p.type)
-        && centerOf(normalizePathDirs(p)).angleTo(new THREE.Vector3(0, 1, 0)) < 0.18)) {
-    result.push({ kind: 'path', type: 'grass', id: 'rose.quiet-garden', districtId: 'rose',
-      n: sphericalRing([0, 1, 0], 0.17, 16) });
-  }
-  const gate = result.find((p) => p.type === 'ferryGate' && dir(p).angleTo(mapDir(0.34, -0.43)) < 0.003);
-  if (gate && (gate.scale ?? 1) === 0.82) {
-    gate.n = mapDir(-0.30, -0.54).toArray();
-    gate.yaw = canonicalMapYaw(-0.30, -0.54, 0);
-    delete gate.x; delete gate.z;
-  }
-  return result;
-}
-
-function migrateVillageComposition(layout) {
-  const unit = (n) => new THREE.Vector3(...n).normalize();
-  const dir = (p) => p.n ? unit(p.n) : mapDir(p.x, p.z);
-  const matches = (p, points) => {
-    const actual = normalizePathDirs(p);
-    return actual.length === points.length && actual.every((n, i) => n.angleTo(unit(points[i])) < 0.003);
-  };
-  const result = layout.map((p) => ({ ...p }));
-  const oldPavilion = offsetSurfaceDir(unit(WORLD_HOME_SITES.ludwig.n),
-    tangentBasis(unit(WORLD_HOME_SITES.ludwig.n)).east, 0.38);
-  const pavilion = result.find((p) => p.type === 'civicPavilion' && dir(p).angleTo(oldPavilion) < 0.003
-    && Math.abs((p.scale ?? 1) - 0.95) < 0.001);
-  const rearJunction = unit([0.05, 0.80, -0.60]);
-  const rearSite = unit([0.10, 0.52, -0.85]);
-  const rearRoad = result.some((p) => p.type === 'lane'
-    && normalizePathDirs(p).some((n) => n.angleTo(rearJunction) < 0.003));
-  const occupied = result.some((p) => p.kind !== 'path' && p !== pavilion
-    && dir(p).angleTo(rearSite) < (p.ownerKey || p.type === 'harborShelter' ? 0.33 : 0.24));
-  if (pavilion && rearRoad && !occupied) {
-    pavilion.n = rearSite.toArray();
-    const basis = tangentBasis(rearSite);
-    pavilion.yaw = Math.atan2(rearJunction.dot(basis.east), rearJunction.dot(basis.north));
-    delete pavilion.x; delete pavilion.z;
-  }
-  // Extend only the original harbor spur; custom streets keep their endpoints.
-  for (const p of result) {
-    if (!['road', 'streetEdge'].includes(p.type)) continue;
-    const points = normalizePathDirs(p);
-    if (points.length === 3 && points[0].angleTo(mapDir(0, -0.40)) < 0.003
-        && points[1].angleTo(mapDir(-0.05, -0.22)) < 0.003) {
-      p.n = [mapDir(0, -0.425).toArray(), ...points.slice(1).map((n) => n.toArray())];
-      delete p.points;
-    }
-  }
-  const rose = result.find((p) => p.id === 'rose.quiet-garden' && p.type === 'grass'
-    && matches(p, sphericalRing([0, 1, 0], 0.17, 16)));
-  const roseJunction = unit([-0.65, 0.73, -0.20]);
-  const roseRoad = result.some((p) => p.type === 'lane'
-    && normalizePathDirs(p).some((n) => n.angleTo(roseJunction) < 0.003));
-  const approach = [unit([-0.14, 0.99, -0.043]), unit([-0.32, 0.94, -0.098]), roseJunction];
-  const roseOccupied = result.some((p) => p.kind !== 'path'
-    && approach.some((n) => dir(p).angleTo(n) < 0.20));
-  if (rose && roseRoad && !roseOccupied) {
-    rose.type = 'courtyard';
-    rose.n = sphericalRing([0, 1, 0], 0.12, 16);
-    delete rose.points;
-    if (!result.some((p) => p.id === 'rose.approach')) result.push({ kind: 'path', type: 'lane',
-      id: 'rose.approach', districtId: 'rose', n: approach.map((n) => n.toArray()) });
-  }
-  // This is the specific offshore placement reviewed in v105, not every saved boat.
-  const stranded = unit([-0.7627984, -0.4034992, 0.5052989]);
-  const mooring = mapDir(-0.28, -0.92);
-  const pier = result.some((p) => p.type === 'deck'
-    && matches(p, [[-0.28, -0.41], [-0.30, -0.68]].map((n) => mapDir(...n).toArray())));
-  const boat = result.find((p) => p.type === 'fishingBoat' && dir(p).angleTo(stranded) < 0.001);
-  if (boat && pier && !result.some((p) => p !== boat && p.kind !== 'path'
-      && dir(p).angleTo(mooring) < (p.type === 'ferryGate' ? 0.18 : 0.25))) {
-    boat.n = mooring.toArray(); boat.yaw = 0.18;
-    delete boat.x; delete boat.z;
-  }
-  const retiredTerraces = [unit([-0.42039, 0.64069, 0.64249]), unit([0.41240, 0.64950, 0.63880])];
-  return result.filter((p) => !(p.type === 'terrace'
-    && retiredTerraces.some((n) => dir(p).angleTo(n) < 0.001)));
-}
-
-function migrateRoseClearing(layout) {
-  const original = sphericalRing([0, 1, 0], 0.12, 16);
-  return layout.map((entry) => {
-    if (entry.id !== 'rose.quiet-garden' || entry.type !== 'courtyard') return entry;
-    const dirs = normalizePathDirs(entry);
-    if (dirs.length !== original.length || !dirs.every((dir, i) =>
-      dir.angleTo(new THREE.Vector3(...original[i]).normalize()) < 0.003)) return entry;
-    // Widen the public arrival area westward, away from Rodi's private forecourt.
-    const n = [[-0.10, -0.13], [0.105, -0.08], [0.115, 0.065], [-0.02, 0.115],
-      [-0.23, 0.045], [-0.30, -0.05], [-0.24, -0.16]]
-      .map(([x, z]) => new THREE.Vector3(x, 1, z).normalize().toArray());
-    const result = { ...entry, n };
-    delete result.points;
-    return result;
-  });
-}
-
-function migrateSavedComposition(layout, raw, version = '106', migrate = migrateVillageComposition) {
-  const key = `HandulPlanet_composition_v${version}`;
-  try {
-    if (localStorage.getItem(key)) return layout;
-    const next = migrate(layout);
-    if (JSON.stringify(next) !== JSON.stringify(layout)) {
-      const backups = JSON.parse(localStorage.getItem(LAYOUT_BACKUP_KEY) || '[]');
-      const kept = Array.isArray(backups) ? backups.slice(-4) : [];
-      kept.push({ schemaVersion: LAYOUT_SCHEMA_VERSION, createdAt: new Date().toISOString(),
-        reason: `before-composition-v${version}`, layout: JSON.parse(raw) });
-      // Do not change the saved arrangement unless its original is backed up.
-      localStorage.setItem(LAYOUT_BACKUP_KEY, JSON.stringify(kept));
-      localStorage.setItem(LAYOUT_KEY, JSON.stringify(next));
-    }
-    // If only the marker fails, keep rendering the already-saved arrangement.
-    // The geometry migration is idempotent, so a retry is harmless.
-    try { localStorage.setItem(key, '1'); } catch (_) { /* retry next load */ }
-    return next;
-  } catch (error) {
-    console.warn('배치 개선 백업/저장 보류:', error);
-    return layout;
-  }
-}
-
-const SOUTH_DOCK_INNER = new THREE.Vector3(-0.56, -0.83, 0.06).normalize();
-const SOUTH_DOCK_END = new THREE.Vector3(-0.78, -0.63, 0.06).normalize();
-const SOUTH_GARDEN_LOOP = [[-0.32, -0.93, 0.17], [0, -0.93, 0.37],
-  [0.32, -0.93, 0.17], [0.32, -0.93, -0.10], [0, -0.98, -0.18],
-  [-0.32, -0.93, -0.10], [-0.32, -0.93, 0.17]];
-
-function migratePlaceIdentity(layout) {
-  const result = layout.map((entry) => ({ ...entry }));
-  const unit = (n) => new THREE.Vector3(...n).normalize();
-  const dir = (p) => p.n ? unit(p.n) : mapDir(p.x, p.z);
-  const samePath = (p, points) => {
-    const actual = normalizePathDirs(p);
-    return actual.length === points.length && actual.every((n, i) => n.angleTo(unit(points[i])) < 0.003);
-  };
-  const rodi = result.find((p) => p.type === 'cottage' && p.ownerKey === 'rodi');
-  const oldSite = unit(WORLD_HOME_SITES.rodi.n), nextSite = unit([0.26, 0.87, 0.40]);
-  const center = mapDir(0, 0.10);
-  const occupied = result.some((p) => p !== rodi && p.kind !== 'path' && dir(p).angleTo(nextSite) < 0.32);
-  if (rodi && dir(rodi).angleTo(oldSite) < 0.003
-      && Math.abs(wrappedAngle((rodi.yaw ?? Math.PI) - Math.PI)) < 0.003 && !occupied) {
-    const front = center.clone().addScaledVector(nextSite, -center.dot(nextSite)).normalize();
-    const basis = tangentBasis(nextSite);
-    const oldFront = propFacing(oldSite, rodi.yaw || 0);
-    const reach = 0.27 * 0.92 * (rodi.scale ?? 1) + 0.026 + 0.06;
-    const oldEnd = offsetSurfaceDir(oldSite, oldFront, reach);
-    const nextEnd = offsetSurfaceDir(nextSite, front, reach);
-    const centerFront = nextSite.clone().addScaledVector(center, -nextSite.dot(center)).normalize();
-    const oldStart = offsetSurfaceDir(center, oldEnd.clone().addScaledVector(center, -oldEnd.dot(center)).normalize(), 0.205);
-    const nextStart = offsetSurfaceDir(center, centerFront, 0.205);
-    const rotation = new THREE.Quaternion().setFromUnitVectors(oldSite, nextSite);
-    const oldTangent = oldFront.clone().applyQuaternion(rotation);
-    const yawChange = Math.atan2(nextSite.dot(oldTangent.clone().cross(front)), oldTangent.dot(front));
-    const twist = new THREE.Quaternion().setFromAxisAngle(nextSite, yawChange);
-    for (const path of result) {
-      if (['road', 'streetEdge'].includes(path.type) && samePath(path, [oldStart.toArray(), oldEnd.toArray()])) {
-        path.n = [nextStart.toArray(), nextEnd.toArray()]; delete path.points;
-      }
-      if (path.id === 'rodi.forecourt') {
-        const points = normalizePathDirs(path);
-        const side = new THREE.Vector3().crossVectors(oldFront, oldSite).normalize();
-        const outline = [[-0.27, -0.13], [0.216, -0.15], [0.27, 0.02],
-          [0.2484, 0.23], [0.09, 0.31], [-0.2376, 0.24], [-0.27, 0.04]];
-        const original = outline.map(([x, z]) => oldSite.clone().addScaledVector(side, x)
-          .addScaledVector(oldFront, z).normalize().toArray());
-        // Preserve hand-edited shapes, even when they remain beside the old home.
-        if (samePath(path, original)) {
-          path.n = points.map((n) => n.clone().applyQuaternion(rotation).applyQuaternion(twist).toArray());
-          delete path.points;
-        }
-      }
-    }
-    rodi.n = nextSite.toArray(); rodi.yaw = Math.atan2(front.dot(basis.east), front.dot(basis.north));
-    delete rodi.x; delete rodi.z;
-  }
-  const anne = result.find((p) => p.type === 'cottage' && p.ownerKey === 'anne');
-  if (anne?.roof === 0x8faf8f) anne.roof = 0x3e785b;
-
-  const lighthouse = result.find((p) => p.type === 'lighthouse' && p.ownerKey === 'argos');
-  const lightFront = propFacing(HARBOR_REAR_LIGHTHOUSE_DIR, Math.PI);
-  const oldPier = [0.34, 0.60].map((d) => offsetSurfaceDir(HARBOR_REAR_LIGHTHOUSE_DIR, lightFront, d).toArray());
-  const pier = result.find((p) => p.type === 'deck' && samePath(p, oldPier));
-  if (lighthouse && dir(lighthouse).angleTo(HARBOR_REAR_LIGHTHOUSE_DIR) < 0.003 && pier) {
-    const head = offsetSurfaceDir(HARBOR_REAR_LIGHTHOUSE_DIR, lightFront, 0.58);
-    const side = tangentBasis(head).east;
-    if (!result.some((p) => p.id === 'argos.pier-head')) result.push({ kind: 'path', type: 'deck',
-      id: 'argos.pier-head', districtId: 'argos', n: [-0.08, 0.08].map((d) => offsetSurfaceDir(head, side, d).toArray()) });
-    if (!result.some((p) => p.type === 'islandMooring' && dir(p).angleTo(head) < 0.10)) {
-      result.push({ type: 'islandMooring', n: head.toArray(), yaw: Math.PI, scale: 1 });
-    }
-  }
-  if (!result.some((p) => p.id === 'south.garden-loop')) {
-    const groves = [[-0.46, -0.83, 0.30], [0.48, -0.81, 0.32], [-0.13, -0.86, 0.49]];
-    const lookout = [0, -1, 0.07];
-    const sites = [lookout, ...groves].map(unit);
-    const custom = result.some((p) => p.kind !== 'path'
-      ? sites.some((n) => dir(p).angleTo(n) < 0.22)
-      : ['road', 'lane', 'deck', 'grass', 'courtyard'].includes(p.type)
-        && normalizePathDirs(p).some((point) => sites.some((n) => point.angleTo(n) < 0.22)));
-    if (!custom) {
-      result.push({ kind: 'path', type: 'deck', id: 'south.landing', districtId: 'south',
-        n: [SOUTH_DOCK_INNER.toArray(), SOUTH_DOCK_END.toArray()] },
-      { kind: 'path', type: 'lane', id: 'south.arrival', districtId: 'south',
-        n: [SOUTH_DOCK_INNER.toArray(), SOUTH_GARDEN_LOOP[0]] },
-      { kind: 'path', type: 'lane', id: 'south.garden-loop', districtId: 'south', n: SOUTH_GARDEN_LOOP },
-      { type: 'islandMooring', n: SOUTH_DOCK_END.toArray(), yaw: 0, scale: 1 },
-      { type: 'windLookout', n: lookout, scale: 1 });
-      for (const n of groves) result.push({ type: 'paperGrove', n, scale: 1 });
-    }
-  }
-  return result;
-}
-
-const WORLD_DISTRICT_LAYOUT = migratePlaceIdentity(migrateRoseClearing(migrateVillageComposition(migrateSpatialStructure(migrateVillageBoard(migrateSharedHarbor(migrateRoadJunctions(spreadWorldNeighborhoods([
-  ...HARBOR_TERRAIN_LAYOUT,
-  ...HARBOR_DISTRICT_INFRASTRUCTURE,
-  ...HARBOR_FRONT_LAYOUT,
-  ...HARBOR_REAR_LAYOUT,
-]))))))));
-
-function migrateVillageFrontage(layout) {
-  const result = layout.map((p) => ({ ...p }));
-  const unit = (n) => new THREE.Vector3(...n).normalize();
-  const dir = (p) => p.n ? unit(p.n) : mapDir(p.x, p.z);
-  const matches = (p, original) => {
-    const points = normalizePathDirs(p), expected = normalizePathDirs(original);
-    return points.length === expected.length && points.every((n, i) => n.angleTo(expected[i]) < 0.003);
-  };
-  const retired = new Set();
-  for (const [key, sign, redundantType] of [['jarvis', -1, 'clockKiosk'], ['yul', 1, 'repairShed']]) {
-    const home = result.find((p) => p.ownerKey === key && p.type === 'cottage');
-    const oldHome = WORLD_DISTRICT_LAYOUT.find((p) => p.ownerKey === key);
-    const court = result.find((p) => p.id === `${key}.forecourt`);
-    const oldCourt = WORLD_DISTRICT_LAYOUT.find((p) => p.id === `${key}.forecourt`);
-    if (!home || dir(home).angleTo(dir(oldHome)) > 0.003
-        || Math.abs(wrappedAngle((home.yaw || 0) - oldHome.yaw)) > 0.003
-        || (court && !matches(court, oldCourt))) continue;
-    const originalProp = WORLD_DISTRICT_LAYOUT.find((p) => p.type === redundantType);
-    const redundant = result.find((p) => p.type === redundantType
-      && dir(p).angleTo(dir(originalProp)) < 0.003
-      && Math.abs((p.scale ?? 1) - (originalProp.scale ?? 1)) < 0.001
-      && Math.abs(wrappedAngle((p.yaw || 0) - (originalProp.yaw || 0))) < 0.003);
-    const site = unit([sign * 0.62, 0.60, 0.505]);
-    if (result.some((p) => p.kind !== 'path' && p !== home && p !== redundant
-      && dir(p).angleTo(site) < 0.32)) continue;
-    const oldJunction = mapDir(sign < 0 ? -0.86 : 0.74, sign < 0 ? 0.08 : 0.10);
-    const templates = WORLD_DISTRICT_LAYOUT.filter((p) => ['road', 'streetEdge', 'lane', 'laneEdge'].includes(p.type)
-      && normalizePathDirs(p).some((n) => n.angleTo(oldJunction) < 0.003));
-    const streets = templates.map((original) => ({ original,
-      path: result.find((p) => p.type === original.type && matches(p, original)) }));
-    // Move a block only when its original street and curb geometry still agree.
-    if (streets.length !== 4 || streets.some(({ path }) => !path)) continue;
-    const junction = unit([sign * 0.66, 0.39, 0.64]);
-    const street = unit([sign * 0.40, 0.49, 0.78]);
-    const front = street.clone().addScaledVector(site, -street.dot(site)).normalize();
-    const old = dir(home), oldFront = propFacing(old, home.yaw || 0);
-    const rotation = new THREE.Quaternion().setFromUnitVectors(old, site);
-    const tangent = oldFront.clone().applyQuaternion(rotation);
-    const twist = new THREE.Quaternion().setFromAxisAngle(site,
-      Math.atan2(site.dot(tangent.clone().cross(front)), tangent.dot(front)));
-    if (court) {
-      court.n = normalizePathDirs(court).map((n) => {
-        const moved = n.clone().applyQuaternion(rotation).applyQuaternion(twist);
-        const angle = site.angleTo(moved);
-        const along = moved.addScaledVector(site, -moved.dot(site)).normalize();
-        return offsetSurfaceDir(site, along, angle * 0.72).toArray();
-      });
-      delete court.points;
-    }
-    const basis = tangentBasis(site);
-    home.n = site.toArray(); home.yaw = Math.atan2(front.dot(basis.east), front.dot(basis.north));
-    delete home.x; delete home.z;
-    for (const { path, original } of streets) {
-      const points = normalizePathDirs(original);
-      const reverse = points.at(-1).angleTo(oldJunction) < 0.003;
-      const far = reverse ? points[0] : points.at(-1);
-      const middle = ['road', 'streetEdge'].includes(path.type) ? street : unit([sign * 0.85, 0.45, 0.24]);
-      const next = [junction.toArray(), middle.toArray(), far.toArray()];
-      path.n = reverse ? next.reverse() : next;
-      delete path.points;
-    }
-    if (redundant) retired.add(redundant);
-  }
-  return result.filter((p) => !retired.has(p));
-}
-
-const VILLAGE_BALANCE_BASE = migrateVillageFrontage(WORLD_DISTRICT_LAYOUT);
-
-function migrateVillageBalance(layout) {
-  const result = layout.map((entry) => ({ ...entry }));
-  const unit = (n) => new THREE.Vector3(...n).normalize();
-  const dir = (p) => p.n ? unit(p.n) : mapDir(p.x, p.z);
-  const yaw = (p) => p.n ? (p.yaw || 0) : canonicalMapYaw(p.x, p.z, p.yaw || 0);
-  const sameProp = (a, b) => a.type === b.type && dir(a).angleTo(dir(b)) < 0.003
-    && Math.abs(wrappedAngle(yaw(a) - yaw(b))) < 0.003
-    && ['scale', 'color', 'wall', 'roof'].every((key) => (a[key] ?? (key === 'scale' ? 1 : null))
-      === (b[key] ?? (key === 'scale' ? 1 : null)));
-  const samePath = (a, b) => {
-    if (a.type !== b.type) return false;
-    const actual = normalizePathDirs(a), expected = normalizePathDirs(b);
-    return actual.length === expected.length && actual.every((n, i) => n.angleTo(expected[i]) < 0.003);
-  };
-  const isBaselinePath = (p) => VILLAGE_BALANCE_BASE.some((base) => base.kind === 'path' && samePath(p, base));
-  const customPathNear = (p, site, clearance) => {
-    if (isBaselinePath(p)) return false;
-    const points = normalizePathDirs(p);
-    if (!points.length) return false;
-    const center = points.reduce((sum, n) => sum.add(n), new THREE.Vector3());
-    if (center.lengthSq() < 1e-8) return true;
-    center.normalize();
-    const radius = Math.max(...points.map((n) => center.angleTo(n)));
-    // A conservative enclosing cap also protects the inside of custom lawns
-    // and long paths whose vertices happen to lie far from the proposed site.
-    return radius >= Math.PI / 2 || center.angleTo(site) <= radius + clearance;
-  };
-  const occupied = (site, excluded, clearance) => result.some((p) => p !== excluded && (p.kind !== 'path'
-    ? dir(p).angleTo(site) < clearance + (p.ownerKey ? 0.24 * (p.scale ?? 1) : 0)
-    : customPathNear(p, site, clearance)));
-
-  // Keep the working harbor's west arrival clear and spread existing planting.
-  const moves = [
-    { type: 'marketStall', site: mapDir(0.60, -0.31), yaw: canonicalMapYaw(0.60, -0.31, -0.02), clearance: 0.25 },
-    { type: 'coastPine', site: unit([-0.74, 0.37, -0.56]), yaw: -0.10, clearance: 0.20 },
-    { type: 'paperGrove', from: unit([-0.13, -0.86, 0.49]), site: unit([0.25, -0.90, -0.36]), yaw: 0.55, clearance: 0.24 },
-  ];
-  for (const move of moves) {
-    const original = VILLAGE_BALANCE_BASE.find((p) => p.type === move.type
-      && (!move.from || dir(p).angleTo(move.from) < 0.003));
-    const prop = original && result.find((p) => p.kind !== 'path' && sameProp(p, original));
-    if (!prop || occupied(move.site, prop, move.clearance)) continue;
-    prop.n = move.site.toArray(); prop.yaw = move.yaw;
-    delete prop.x; delete prop.z;
-  }
-
-  // Two roadside planting pockets, not another ring of repeated buildings.
-  // Existing lanes and neighboring homes must still match the reviewed layout.
-  const pockets = [
-    { id: 'west.walk-garden', site: [-0.92, 0.39, 0.02], anchor: 'jarvis', scale: 0.94, yaw: -0.45 },
-    { id: 'east.walk-garden', site: [0.93, 0.36, -0.08], anchor: 'yul', scale: 1.02, yaw: 0.70 },
-  ];
-  for (const pocket of pockets) {
-    if (result.some((p) => p.id === pocket.id)) continue;
-    const site = unit(pocket.site);
-    const originalHome = VILLAGE_BALANCE_BASE.find((p) => p.ownerKey === pocket.anchor);
-    const home = result.find((p) => p.ownerKey === pocket.anchor);
-    const lane = VILLAGE_BALANCE_BASE.find((p) => p.type === 'lane'
-      && normalizePathDirs(p).some((n) => n.angleTo(site) < 0.42));
-    if (!home || !sameProp(home, originalHome) || !lane
-        || !result.some((p) => p.kind === 'path' && samePath(p, lane))
-        || occupied(site, null, 0.17)) continue;
-    const basis = tangentBasis(site);
-    const outline = [[-0.14, -0.025], [-0.08, -0.10], [0.065, -0.10], [0.145, -0.01],
-      [0.10, 0.11], [0.025, 0.18], [-0.12, 0.11]].map(([x, z]) => site.clone()
-      .addScaledVector(basis.east, x).addScaledVector(basis.north, z).normalize().toArray());
-    result.push({ kind: 'path', type: 'grass', id: pocket.id, districtId: pocket.anchor, n: outline },
-    { type: 'paperGrove', n: site.toArray(), scale: pocket.scale, yaw: pocket.yaw });
-  }
-  return result;
-}
-
-const VILLAGE_BALANCED_LAYOUT = migrateVillageBalance(VILLAGE_BALANCE_BASE);
-
-function migrateVillageSimplicity(layout) {
-  const retired = new Set();
-  const dir = (p) => p.n ? new THREE.Vector3(...p.n).normalize() : mapDir(p.x, p.z);
-  const yaw = (p) => p.n ? (p.yaw || 0) : canonicalMapYaw(p.x, p.z, p.yaw || 0);
-  const geometryKeys = new Set(['n', 'points', 'x', 'z', 'yaw', 'scale']);
-  const matches = (a, b) => {
-    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-    if ([...keys].some((key) => !geometryKeys.has(key)
-      && JSON.stringify(a[key]) !== JSON.stringify(b[key]))) return false;
-    if ((a.scale ?? 1) !== (b.scale ?? 1)) return false;
-    if (a.kind === 'path') {
-      const actual = normalizePathDirs(a), expected = normalizePathDirs(b);
-      return actual.length === expected.length
-        && actual.every((n, i) => n.angleTo(expected[i]) < 0.0002);
-    }
-    return dir(a).angleTo(dir(b)) < 0.0002
-      && Math.abs(wrappedAngle(yaw(a) - yaw(b))) < 0.0002;
-  };
-  // Retire only complete, unedited v116 decorations. Modified or ambiguous
-  // pairs belong to the user's composition and must remain intact.
-  for (const [id, site] of [
-    ['west.walk-garden', [-0.92, 0.39, 0.02]],
-    ['east.walk-garden', [0.93, 0.36, -0.08]],
-  ]) {
-    const originalGround = VILLAGE_BALANCED_LAYOUT.find((p) => p.id === id);
-    const center = new THREE.Vector3(...site).normalize();
-    const originalGrove = VILLAGE_BALANCED_LAYOUT.find((p) => p.type === 'paperGrove'
-      && dir(p).angleTo(center) < 0.0002);
-    const grounds = layout.filter((p) => p.id === id);
-    const groves = layout.filter((p) => p.type === 'paperGrove' && dir(p).angleTo(center) < 0.0002);
-    if (grounds.length === 1 && groves.length === 1
-      && matches(grounds[0], originalGround) && matches(groves[0], originalGrove)) {
-      retired.add(grounds[0]); retired.add(groves[0]);
-    }
-  }
-  return layout.filter((p) => !retired.has(p));
-}
-
-const VILLAGE_SIMPLIFIED_LAYOUT = migrateVillageSimplicity(VILLAGE_BALANCED_LAYOUT);
-
-function migrateVillageDiet(layout) {
-  const unit = (n) => new THREE.Vector3(...n).normalize();
-  const dir = (p) => p.n ? unit(p.n) : mapDir(p.x, p.z);
-  const yaw = (p) => p.n ? (p.yaw || 0) : canonicalMapYaw(p.x, p.z, p.yaw || 0);
-  const samePath = (a, b) => {
-    if (a.type !== b.type) return false;
-    const actual = normalizePathDirs(a), expected = normalizePathDirs(b);
-    return actual.length === expected.length && actual.every((n, i) => n.angleTo(expected[i]) < 0.003);
-  };
-  const sameProp = (a, b) => a.type === b.type && dir(a).angleTo(dir(b)) < 0.003
-    && Math.abs(wrappedAngle(yaw(a) - yaw(b))) < 0.003
-    && Math.abs((a.scale ?? 1) - (b.scale ?? 1)) < 0.001;
-
-  const retirePropTypes = new Set([
-    'harborShelter', 'marketStall', 'wayfinder', 'ferryGate', 'harborCrane', 'harborBuoy',
-  ]);
-  const stockRetiredProps = VILLAGE_SIMPLIFIED_LAYOUT.filter((p) => p.kind !== 'path' && retirePropTypes.has(p.type));
-  const stockQuayRails = VILLAGE_SIMPLIFIED_LAYOUT.filter((p) => p.kind === 'path' && p.type === 'quayRail');
-  const stockBoard = VILLAGE_SIMPLIFIED_LAYOUT.find((p) => p.type === 'resultBoard');
-  const crookedMid = mapDir(-0.05, -0.22);
-  const straightMid = mapDir(0, -0.22).toArray();
-
-  const out = [];
-  for (const entry of layout) {
-    if (entry.kind !== 'path' && stockRetiredProps.some((orig) => sameProp(entry, orig))) continue;
-    if (entry.kind === 'path' && stockQuayRails.some((orig) => samePath(entry, orig))) continue;
-    const copy = { ...entry };
-    if (copy.type === 'resultBoard' && stockBoard && sameProp(copy, stockBoard)) {
-      copy.scale = 0.62;
-    }
-    if (copy.kind === 'path' && ['road', 'streetEdge'].includes(copy.type)) {
-      const pts = normalizePathDirs(copy);
-      if (pts.length === 3 && pts[1].angleTo(crookedMid) < 0.003) {
-        copy.n = [pts[0].toArray(), straightMid, pts[2].toArray()];
-        delete copy.points;
-      }
-    }
-    out.push(copy);
-  }
-  return out;
-}
-
-const DEFAULT_LAYOUT = migrateVillageDiet(VILLAGE_SIMPLIFIED_LAYOUT);
-
-// Home driveways are terrain tied to each service-home spot — regenerated
-// whenever the layout changes, so they follow the houses around in edit mode.
-// Agent home assignment rides along: reassigned whenever cottages change.
-// (stub until the agents exist; replaced after the AGENTS block below)
-// ---- The planet's own layout ----
-// DEFAULT_LAYOUT above describes the harbour village of the first planet and is
-// only kept for its migrations. The planet is laid out by world/planet-plan.js.
+// The planet is laid out by world/planet-plan.js.
 const WORLD_LAYOUT = composePlanet();
-const planDir = (n) => new THREE.Vector3(...n);
-DEFAULT_PLAYER_SPAWN_DIR.copy(planDir(SPAWN));
 const TOWN_CENTER_DIR = planDir(PLAZA.at);
-// The overview circles the planet around its axis with the rose at the top.
-const DASHBOARD_LATITUDE = THREE.MathUtils.degToRad(52);
-DASHBOARD_VIEW_DIR.set(0, Math.sin(DASHBOARD_LATITUDE), Math.cos(DASHBOARD_LATITUDE));
-DASHBOARD_VIEW_FORWARD.copy(tangentBasis(DASHBOARD_VIEW_DIR).north);
 
 const HOME_PROP_TYPES = new Set(['cottage', 'lighthouse']);
 const PUBLIC_SPACE_TYPES = new Set(['civicPavilion', 'harborShelter']);
+// Reassigned whenever homes change; a stub until the agents exist.
 let assignAgentHomes = () => {};
 function homeDoorDir(home) {
   if (!home?.mesh || !home.dir) return null;
@@ -5276,6 +3989,7 @@ function homeDoorDir(home) {
   // localToWorld updates this node and its ancestors, without traversing the house.
   return home.mesh.localToWorld(local.clone()).normalize();
 }
+// Driveways follow the homes around in edit mode.
 const drivewayGroup = new THREE.Group();
 scene.add(drivewayGroup);
 const drivewayConnections = [];
@@ -5421,12 +4135,10 @@ function rebuildDrivewaysThrottled() {
   rebuildDriveways();
 }
 
-// Build the starting (or saved) village. loadLayout() is defined with the
-// persistence helpers below; fall back to the default if nothing is saved.
-// A saved layout that somehow still fails to build must never brick the app —
-// fall back to the default village.
+// Build the saved planet, or the planned one if nothing is saved. A saved
+// layout that somehow fails to build must never brick the app.
 try {
-  // QA defaults to the release layout; qaLayout=saved also exercises migration.
+  // QA defaults to the release layout; qaLayout=saved checks the saved one.
   buildLayout(URL_PARAMS.has('qa') && URL_PARAMS.get('qaLayout') !== 'saved'
     ? WORLD_LAYOUT : (loadPlanetLayout() || WORLD_LAYOUT));
 } catch (e) {
@@ -5466,10 +4178,6 @@ function plantNature() {
   for (const { dir, radius } of nature.plant(obstacles)) registerSurfaceCollider(dir, radius / R, 'nature');
 }
 plantNature();
-
-// (All the world's objects — houses, fields, bridges, forest trees, even the
-// lakes — are now built from DEFAULT_LAYOUT / the saved layout above, so the
-// edit mode can move and persist every one of them.)
 
 // ---------------------------------------------------------------------------
 // DOM world labels — kept outside the post-processing composer so bloom never
@@ -5564,7 +4272,7 @@ function openRoseStory() {
   villageBoard.close?.();
   return roseStory.open();
 }
-const roseLabel = createWorldLabel('B-612의 장미', {
+createWorldLabel('B-612의 장미', {
   target: poleRose,
   offset: new THREE.Vector3(0, 2.24, 0),
   direction: NORTH_POLE,
@@ -11437,7 +10145,6 @@ if (URL_PARAMS.has('dev')) {
       document.documentElement.dataset.qaRenderStructure = JSON.stringify(window.devPlanet.renderStructureState());
       document.documentElement.dataset.qaLayoutReview = JSON.stringify({
         radius: PLANET_R,
-        reference: MAP_CENTER.toArray(),
         spawn: DEFAULT_PLAYER_SPAWN_DIR.toArray(),
         rose: NORTH_POLE.toArray(),
         props: editables.map((item) => ({ type: item.data.type, owner: item.data.ownerKey || null,

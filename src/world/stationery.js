@@ -279,18 +279,6 @@ export function printLandscape(material, sea=false) {
   return material;
 }
 
-export function makeWinterFir(seed) {
-  const {piece,finish}=press();
-  piece(rect(.16,.56),0x795744,{at:[0,.28,0],depth:.18});
-  const bough=[[-.51,-.17],[-.39,-.15],[-.29,-.22],[-.16,-.17],[-.05,-.23],[.09,-.17],[.23,-.21],[.36,-.16],[.50,-.15],[.30,.19],[.16,.37],[0,.60],[-.21,.32]];
-  for(let i=0;i<3;i++) for(let j=0;j<3;j++) {
-    const a=seed+j*Math.PI/3, w=1.08-i*.23, height=.46+i*.36;
-    piece(bough,[0x396654,0x598369,0x8a9d70][i],{at:[0,height,0],rot:[0,a,0],size:[w,w],depth:.14});
-    piece(bough,0xf5ead6,{at:[Math.sin(a)*.09,height+.16,Math.cos(a)*.09],rot:[0,a,0],size:[w*.74,w*.76],depth:.042,when:'winter'});
-  }
-  return finish();
-}
-
 export function makeHarborSail() {
   const {piece,finish}=press();
   piece(rect(.05,1.65),0x805b40,{at:[0,1.06,0],depth:.07});

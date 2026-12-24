@@ -7,9 +7,9 @@
 // nothing is planted on roads, yards, water or props.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
 import { mergeGeometries } from '../../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS } from './planet-plan.js?v=140';
-import { landField, regionAt, fbm } from './terrain.js?v=140';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=140';
+import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS } from './planet-plan.js?v=141';
+import { landField, regionAt, fbm } from './terrain.js?v=141';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=141';
 
 // ---- Folding ---------------------------------------------------------------
 // Deterministic random numbers, so the planet is the same on every visit.

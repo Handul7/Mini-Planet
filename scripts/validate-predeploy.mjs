@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { auditSignatureRoster } from '../src/agent-signatures.js';
 import { serviceUrl } from '../src/service-catalog.js';
+import { composePlanet } from '../src/world/planet-plan.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
@@ -255,33 +256,14 @@ if (!existsSync(resolve(root, artDirectionReport))) {
 for (const type of ['streetLamp', 'wayfinder', 'agentStation', 'harborCrane', 'dockBollard', 'cargoCluster']) {
   if (!new RegExp(`\\b${type}:\\s*\\{`).test(main)) errors.push(`src/main.js: 아트 디렉션 오브젝트 ${type} 등록이 없습니다`);
 }
-const frontLayoutSource = main.slice(
-  main.indexOf('const HARBOR_FRONT_LAYOUT = ['),
-  main.indexOf('const HARBOR_REAR_LAYOUT = ['),
-);
-const stationKeys = [...frontLayoutSource.matchAll(/type: 'agentStation', agentKey: '([^']+)'/g)]
-  .map((match) => match[1]);
-const duplicateStations = stationKeys.filter((key, index_) => stationKeys.indexOf(key) !== index_);
-if (duplicateStations.length) errors.push(`src/main.js: 중앙 작업대 중복 (${[...new Set(duplicateStations)].join(', ')})`);
-if (stationKeys.length) errors.push('src/main.js: 간소화된 기본 배치에 중앙 작업대가 남아 있습니다');
-const districtAnchorSource = main.slice(
-  main.indexOf('const AGENT_DISTRICT_ANCHORS = Object.freeze({'),
-  main.indexOf('const DASHBOARD_VIEW_DIR ='),
-);
-const missingDistrictAnchors = agentKeys
-  .filter((key) => key !== 'argos')
-  .filter((key) => !new RegExp(`\\b${key}: Object\\.freeze\\(\\[`).test(districtAnchorSource));
-if (missingDistrictAnchors.length) {
-  errors.push(`src/main.js: 에이전트 작업 앵커 누락 (${missingDistrictAnchors.join(', ')})`);
-}
 if (!/function findHomeWorkDir\(home\)/.test(main)
     || !/a\.workDir = findHomeWorkDir\(home\)/.test(main)) {
   errors.push('src/main.js: 등대를 포함한 주택 외곽의 안전 작업 지점 계산이 없습니다');
 }
-if (!/type: 'lane'/.test(main)) errors.push('src/main.js: 마을 보행 골목 경로가 없습니다');
-if (/type: '(?:busStop|utilityPole)'/.test(frontLayoutSource)) {
-  errors.push('src/main.js: 기본 항구 배치에 시험용 단일 도로 소품이 남아 있습니다');
-}
+const world = composePlanet();
+if (!world.some((entry) => entry.type === 'lane')) errors.push('src/world/planet-plan.js: 보행 골목 경로가 없습니다');
+const missingHomes = agentKeys.filter((key) => !world.some((entry) => entry.ownerKey === key));
+if (missingHomes.length) errors.push(`src/world/planet-plan.js: 집이 없는 에이전트 (${missingHomes.join(', ')})`);
 
 const threeVendorFiles = [
   'vendor/three/LICENSE',
@@ -386,11 +368,6 @@ const shellFiles = [...sw.matchAll(/'\.\/(.+?)'/g)]
   .filter((value) => value && value !== '');
 for (const relative of shellFiles) {
   if (!existsSync(resolve(root, relative))) errors.push(`sw.js SHELL 파일 없음: ${relative}`);
-}
-
-for (const key of agentKeys) {
-  const ownerPattern = new RegExp(`ownerKey:\\s*['"]${key}['"]`);
-  if (!ownerPattern.test(main)) errors.push(`src/main.js 기본 배치에 ${key} 소유 집이 없습니다`);
 }
 
 const modelFiles = [...main.matchAll(/file:\s*['"]([^'"]+\.gltf)['"]/g)].map((match) => match[1]);
