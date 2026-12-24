@@ -132,10 +132,9 @@ function fixture(t, { timestamp = NOON, storage = 'absent', transport, ...option
     tint: { value: new THREE.Color() }, tintAmount: { value: 0 }, darkness: { value: 0 },
   } };
   const theme = { world: {
-    fogDay: 0xd9edf4, fogTwilight: 0xbfb8cf, fogNight: 0x17232f,
-    skyDay: { top: 0x72bde0, mid: 0xa6d8e9, bottom: 0xe4f3f5 },
-    skyTwilight: { top: 0x777aab, mid: 0xd3a8b5, bottom: 0xf1d4bf },
-    skyNight: { top: 0x111a2a, mid: 0x203046, bottom: 0x34485b },
+    space: { top: 0x060818, mid: 0x0d1330, bottom: 0x1a1a40 },
+    spaceDay: { top: 0x0a0f28, mid: 0x141d42, bottom: 0x272556 },
+    air: { day: 0x8fd0ff, twilight: 0xffb58a, night: 0x5a6fd0 },
   } };
 
   function orbit(direction) {

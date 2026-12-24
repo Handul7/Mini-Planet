@@ -1,7 +1,7 @@
 import * as THREE from '../../vendor/three/build/three.module.min.js';
 import { mergeGeometries } from '../../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { makePaperCanopy } from '../paper-style.js?v=121';
-import { makePaperSlab } from './paper-assets.js?v=114';
+import { makePaperCanopy } from '../paper-style.js?v=140';
+import { makePaperSlab } from './paper-assets.js?v=140';
 
 function paperRoofPanels(specs, material) {
   const group = new THREE.Group();

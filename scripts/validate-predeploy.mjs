@@ -274,8 +274,8 @@ const missingDistrictAnchors = agentKeys
 if (missingDistrictAnchors.length) {
   errors.push(`src/main.js: 에이전트 작업 앵커 누락 (${missingDistrictAnchors.join(', ')})`);
 }
-if (!/function findHomeWorkDir\(home, preferred\)/.test(main)
-    || !/a\.workDir = findHomeWorkDir\(home, district\)/.test(main)) {
+if (!/function findHomeWorkDir\(home\)/.test(main)
+    || !/a\.workDir = findHomeWorkDir\(home\)/.test(main)) {
   errors.push('src/main.js: 등대를 포함한 주택 외곽의 안전 작업 지점 계산이 없습니다');
 }
 if (!/type: 'lane'/.test(main)) errors.push('src/main.js: 마을 보행 골목 경로가 없습니다');

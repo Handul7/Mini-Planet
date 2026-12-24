@@ -53,11 +53,12 @@ function printedInk(print, mask) {
 }
 
 const paints = {
-  rodi:   { ink: 0x354158, trim: 0xdaaa56, bloom: 0xc86c49 },
-  jarvis: { ink: 0x943e2e, trim: 0xe7b857, bloom: 0xe78e4b },
-  yul:    { ink: 0x316e62, trim: 0xc8b36e, bloom: 0xf1b357 },
-  ludwig: { ink: 0x3f4c72, trim: 0xcba455, bloom: 0xbe8493 },
-  anne:   { ink: 0x845867, trim: 0xe6bc81, bloom: 0xd8878a },
+  // `ink` colours the roof and the woodwork; `tile` is the light end of its shingles.
+  rodi:   { ink: 0x31629c, tile: 0x7fb4e6, trim: 0xe9b95c, bloom: 0xf08a5a },
+  jarvis: { ink: 0xb8402c, tile: 0xf28a5e, trim: 0xf0c060, bloom: 0xe78e4b },
+  yul:    { ink: 0x1f8576, tile: 0x6fd0b6, trim: 0xe3cc7c, bloom: 0xf1b357 },
+  ludwig: { ink: 0x5256a8, tile: 0x9aa0ea, trim: 0xe0b862, bloom: 0xc995c4 },
+  anne:   { ink: 0xc9587a, tile: 0xffa9bb, trim: 0xf6d08e, bloom: 0xff9fae },
 };
 const rect = (w,h) => [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]];
 const leaf = [[0,0],[-.33,.24],[-.45,.53],[-.3,.79],[0,1],[.28,.74],[.34,.41],[.22,.18]];
@@ -185,7 +186,7 @@ export function makeStationeryHouse(owner) {
         const t=(row+.36)/4;
         const z=side*2.02*(1-t);
         for(let col=0;col<6;col++){
-          const light=new THREE.Color(ink).lerp(new THREE.Color(owner==='jarvis'?0xe79759:0xdfc783),.09+((row+col*3)%5)*.07);
+          const light=new THREE.Color(ink).lerp(new THREE.Color(paint.tile),.18+((row+col*3)%5)*.13);
           const at=[z+side*.065,roofY+t*1.11+.074+row*.017,-1.68+col*.67];
           p(scallop,light,{at,rot,size:[.68,.79],depth:.07});
         }
@@ -199,7 +200,7 @@ export function makeStationeryHouse(owner) {
     // Bound-book ribs and a gilded constellation on the library's vaulted cover.
     for(let i=0;i<12;i++){
       const a=(i+.5)*Math.PI/12;
-      p(rect(4.0,.54),0xffffff,{at:[2*Math.cos(a),2.72+1.08*Math.sin(a),0],rot:[-Math.atan2(2*Math.sin(a),1.08*Math.cos(a)),Math.PI/2,0],depth:.045,print:'endpaper',uvScale:1.85});
+      p(rect(4.0,.54),new THREE.Color(ink).lerp(new THREE.Color(paint.tile),i%3===1?.85:i%2?.30:.12),{at:[2*Math.cos(a),2.72+1.08*Math.sin(a),0],rot:[-Math.atan2(2*Math.sin(a),1.08*Math.cos(a)),Math.PI/2,0],depth:.045});
     }
     p(scallop,0xf9f3dc,{at:[0,3.85,0],rot:[-Math.PI/2,0,0],size:[1.03,3.86],depth:.09,when:'winter'});
     p(star,gold,{at:[0,3.24,1.99],size:[.36,.36],depth:.12});

@@ -93,7 +93,7 @@ test('circular zone broad phase matches the original angular test', async () => 
   const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
   const start = source.indexOf('function zoneContains(');
   const fn = source.slice(start, source.indexOf('\n}', start) + 2);
-  const ctx = vm.createContext({ Math });
+  const ctx = vm.createContext({ Math, rad: (angle) => angle });
   vm.runInContext(`${fn}; this.check = zoneContains`, ctx);
   for (const radius of [0, 0.05, 0.2, 1.5, Math.PI, 4]) {
     for (const extra of [-0.1, 0, 0.01, 0.3]) {

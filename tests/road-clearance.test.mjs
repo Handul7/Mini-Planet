@@ -4,16 +4,20 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 
+// The app measures angles in old-planet units; at scale 1 they are plain angles.
+THREE.Vector3.prototype.arcTo ??= THREE.Vector3.prototype.angleTo;
+
 const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const fn = (name) => {
   const start = source.indexOf(`function ${name}(`);
   assert.ok(start >= 0, name);
   return source.slice(start, source.indexOf('\n}', start) + 2);
 };
-const context = vm.createContext({ THREE, PETAL_TONES: [0xffffff], R: 7.47, PLAYER_CLEARANCE_RADIUS: 0.026 });
+const context = vm.createContext({ THREE, rad: (angle) => angle, WORLD_SCALE: 1, PETAL_TONES: [0xffffff], R: 7.47, PLAYER_CLEARANCE_RADIUS: 0.026,
+  PLANET_R: 7.47, BRIDGES: [], planDir: (n) => new THREE.Vector3(...n) });
 const propStart = source.indexOf('const PROP_DEFS =');
 vm.runInContext([
-  ...['tangentBasis', 'offsetSurfaceDir', 'propFacing', 'canonicalMapYaw', 'wrappedAngle',
+  ...['tangentBasis', 'offsetSurfaceDir', 'shiftSurfaceDir', 'propFacing', 'canonicalMapYaw', 'wrappedAngle',
     'normalizePathDirs', 'replacePathPoints', 'migratePaperNeighborhoods', 'splineDirs', 'slerpDir', 'roadClearanceState'].map(fn),
   source.slice(source.indexOf('const MAP_CENTER ='), source.indexOf('const DEFAULT_PLAYER_SPAWN_DIR =')),
   source.slice(source.indexOf('const AGENT_DISTRICT_ANCHORS ='), source.indexOf('const DASHBOARD_VIEW_DIR =')),
@@ -63,6 +67,26 @@ test('water on a road fails the gate even when every collider is clear', () => {
   assert.equal(result.pass, false);
   assert.equal(result.blockedSamples, 0);
   assert.equal(result.wetSamples, result.samples);
+});
+
+test('the planet plan keeps every street clear of props and wet only under a bridge', async () => {
+  const plan = await import('../src/world/planet-plan.js');
+  const { landField } = await import('../src/world/terrain.js');
+  const layout = plan.composePlanet();
+  const props = layout.filter((p) => p.kind !== 'path' && api.PROP_DEFS[p.type]?.collider > 0).map((p) => ({
+    label: p.ownerKey || p.type, dir: new THREE.Vector3(...p.n),
+    radius: api.PROP_DEFS[p.type].collider * (api.PROP_DEFS[p.type].baseScale ?? 1) * (p.scale ?? 1) / 1.098,
+  }));
+  // The fountain stands in the middle of the plaza, away from its walking edge.
+  const water = (dir) => landField(dir) <= 0;
+  assert.ok(audit(layout, water, props).wetSamples > 0, 'the stream does cross a street');
+  context.BRIDGES = plan.BRIDGES;
+  context.PLANET_R = 8.2;
+  try {
+    const result = audit(layout, water, props);
+    assert.deepEqual(JSON.parse(JSON.stringify(result.issues)), []);
+    assert.equal(result.pass, true);
+  } finally { context.BRIDGES = []; context.PLANET_R = 7.47; }
 });
 
 test('the mainland road graph stays connected while the lighthouse remains boat-accessed', () => {

@@ -34,7 +34,7 @@ test('walking checks destination and every intermediate position against the liv
   const state = walker((p) => { p.set(0, -1, 0); return true; });
   assert.equal(walkSurfaceRoute([target], state).reason, 'left-walkable-surface');
 });
-test('runtime home walks restore state, gate QA, and include lighthouse foot access', async () => {
+test('runtime home walks restore state, gate QA, and include foot access from the far pier', async () => {
   const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
   const walks = source.slice(source.indexOf('    testHomeWalks()'), source.indexOf('    testAllHomes()'));
   assert.equal((walks.match(/commitPlayerSurfaceDirection\(/g) || []).length, 1);
@@ -44,8 +44,8 @@ test('runtime home walks restore state, gate QA, and include lighthouse foot acc
   assert.match(walks, /playerDir.copy\(original.player\)/);
   assert.match(walks, /homes.length === 5/);
   assert.match(source, /&& homeWalks.pass/);
-  assert.match(source, /stages.walkToLighthouseDoor = travel\(footRoute\)/);
-  assert.match(source, /stages.returnToIslandPier/);
+  assert.match(source, /stages.walkToFarDoor = travel\(footRoute\)/);
+  assert.match(source, /stages.returnToFarPier/);
 });
 
 test('street routing follows a bent lane instead of cutting its corner across a lawn', () => {

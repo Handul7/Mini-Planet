@@ -1,9 +1,10 @@
 import * as THREE from '../vendor/three/build/three.module.min.js';
+import { mergeGeometries } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CITIES, WEATHER_PRESETS, weatherFactors, localClock, seoulSeason, solarState, selectClimateCity } from './climate-model.js?v=114';
 import { createWeatherStore } from './weather-store.js?v=114';
 import { createClimateControls } from './climate-controls.js?v=114';
 import { createSnow } from './snow.js?v=114';
-import { SEASON_SURFACES, setSurfaceSeason } from './seasonal-surfaces.js?v=121';
+import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=140';
 
 /**
  * Owns every atmospheric concern: sky dome, stars, clouds, rain, lighting,
@@ -24,10 +25,11 @@ export function createSkySystem({
   weatherElements = {},
 }) {
   const { icon: iconEl, temp: tempEl, time: timeEl } = weatherElements;
-  scene.fog = new THREE.FogExp2(theme.world.fogDay, 0.0022);
+  scene.fog = new THREE.FogExp2(theme.world.space.mid, 0.0012);
 
   const skyMaterial = createSkyDome(scene, theme, skyPaper);
   const stars = createStars(scene);
+  const air = createAir(scene, radius);
   const clouds = createClouds(scene, radius);
   const rain = createRain(scene, radius);
   const snow = createSnow(scene, radius);
@@ -57,6 +59,7 @@ export function createSkySystem({
   let solar = solarState(now(), lastPlayerDirection.toArray(viewArray));
   let season = seasonPreset || seoulSeason(now());
   let groundMaterial = null;
+  let surfaceWeather = 'clear';   // weather kind currently shown on the ground
   let lastModelTick = -Infinity;
   let lastFetchAt = -Infinity;
   const climateStatus = document.getElementById('climateStatus');
@@ -80,6 +83,10 @@ export function createSkySystem({
     const timestamp = now();
     weather.active = selectClimateCity(lastPlayerDirection, weather.active);
     weatherTarget = activeWeatherFactors();
+    if (weatherTarget.kind !== surfaceWeather) {
+      surfaceWeather = weatherTarget.kind;
+      setSurfaceWeather(surfaceWeather, groundMaterial);
+    }
     solar = solarState(timestamp, lastPlayerDirection.toArray(viewArray));
     sunDir.fromArray(solar.sunDirection);
     sun.position.copy(sunDir).multiplyScalar(54);
@@ -144,30 +151,23 @@ export function createSkySystem({
     );
     const weatherDim = 1 - weatherVisual.cloud * 0.07 - weatherVisual.precip * 0.10;
 
-    skyMaterial.uniforms.top.value.copy(palette.nightTop)
-      .lerp(palette.dayTop, day)
-      .lerp(palette.twilightTop, twilight * 0.72)
-      .lerp(palette.weatherTop, weatherGrade);
-    skyMaterial.uniforms.mid.value.copy(palette.nightMid)
-      .lerp(palette.dayMid, day)
-      .lerp(palette.twilightMid, twilight * 0.78)
-      .lerp(palette.weatherMid, weatherGrade);
-    skyMaterial.uniforms.bottom.value.copy(palette.nightBottom)
-      .lerp(palette.dayBottom, day)
-      .lerp(palette.twilightBottom, twilight * 0.82)
-      .lerp(palette.weatherBottom, weatherGrade);
+    // The planet floats in space: the sky behind it is always dark and starry.
+    // Day and night show on the planet itself and in its thin band of air.
+    skyMaterial.uniforms.top.value.copy(palette.spaceTop).lerp(palette.spaceTopDay, day);
+    skyMaterial.uniforms.mid.value.copy(palette.spaceMid).lerp(palette.spaceMidDay, day);
+    skyMaterial.uniforms.bottom.value.copy(palette.spaceBottom).lerp(palette.spaceBottomDay, day);
+    air.uniforms.tint.value.copy(palette.airNight)
+      .lerp(palette.airDay, day)
+      .lerp(palette.airTwilight, twilight * 0.6)
+      .lerp(palette.airWeather, weatherGrade);
+    air.uniforms.strength.value = 0.42 + day * 0.40;
+    air.uniforms.sunDirection.value.copy(sunDir);
 
-    scene.fog.color.copy(palette.nightFog)
-      .lerp(palette.dayFog, day)
-      .lerp(palette.twilightFog, twilight * 0.58)
-      .lerp(palette.weatherFog, weatherFogGrade);
-    scene.fog.density = THREE.MathUtils.lerp(0.0027, 0.00175, day)
-      + twilight * 0.00025
-      + weatherVisual.cloud * 0.00006
-      + weatherVisual.precip * 0.00034;
+    scene.fog.color.copy(palette.spaceMid).lerp(palette.airDay, 0.10 + weatherFogGrade * 0.5);
+    scene.fog.density = 0.0012 + weatherVisual.precip * 0.0012;
 
-    sun.intensity = (0.68 + day * 0.72) * weatherDim;
-    hemi.intensity = (0.94 + day * 0.32) * (0.96 + weatherDim * 0.04);
+    sun.intensity = (1.05 + day * 0.85) * weatherDim;
+    hemi.intensity = (1.55 - day * 0.05) * (0.96 + weatherDim * 0.04);
     sun.color.copy(palette.moonLight)
       .lerp(palette.sunLight, day)
       .lerp(palette.twilightSun, twilight * 0.72)
@@ -185,9 +185,9 @@ export function createSkySystem({
     celestial.sunHalo.material.opacity = 0.38 * day;
     celestial.moon.material.opacity = 0.90 * (1 - day);
     celestial.moonHalo.material.opacity = 0.18 * (1 - day);
-    celestial.polaris.material.opacity = 0.06 + (1 - day) * 0.90;
-    celestial.polarisHalo.material.opacity = 0.01 + (1 - day) * 0.15;
-    stars.opacity = 0.75 * (1 - day) + 0.05;
+    celestial.polaris.material.opacity = 0.96;
+    celestial.polarisHalo.material.opacity = 0.30;
+    stars.uniforms.glow.value = 0.80 + (1 - day) * 0.20;
 
     renderer.toneMappingExposure = 1.14 + day * 0.02
       - weatherVisual.cloud * 0.025
@@ -227,8 +227,8 @@ export function createSkySystem({
         + Math.sin(elapsed * 0.10 + cloud.userData.phase) * 0.10;
       cloud.position.setLength(altitude);
       clouds.radial.copy(cloud.position).normalize();
-      cloud.material.rotation = cloud.userData.baseRotation
-        + Math.sin(elapsed * 0.12 + cloud.userData.phase) * 0.012 * weatherVisual.wind;
+      cloud.quaternion.setFromUnitVectors(clouds.up, clouds.radial).multiply(
+        clouds.spin.setFromAxisAngle(clouds.up, cloud.userData.turn));
       let presence = THREE.MathUtils.smoothstep(
         weatherVisual.cloud,
         cloud.userData.coverThreshold - 0.08,
@@ -238,26 +238,21 @@ export function createSkySystem({
       // the camera and the dashboard's central planet.
       presence *= 1 - THREE.MathUtils.smoothstep(
         clouds.radial.dot(clouds.cameraDirection),
-        0.56,
-        0.80,
+        0.34,
+        0.58,
       );
       cloud.visible = presence > 0.01;
       if (!cloud.visible) continue;
       const driftBreath = 1 + Math.sin(elapsed * 0.12 + cloud.userData.phase) * 0.010;
-      const presenceScale = (0.88 + presence * 0.12) * driftBreath;
-      cloud.scale.copy(cloud.userData.baseScale).multiplyScalar(presenceScale);
-      const skyAlpha = presence * (
-        0.54 + visibleDayFactor * 0.30 + twilight * 0.08 + weatherVisual.precip * 0.06
-      );
-      cloud.material.color.copy(clouds.color);
-      cloud.material.opacity = cloud.userData.baseOpacity * skyAlpha;
+      cloud.scale.setScalar(cloud.userData.baseScale * presence * driftBreath);
     }
 
     // A restrained four-point twinkle makes the north star discoverable
     // without turning it into a labelled landmark or UI marker.
     const polarisTwinkle = 0.94 + Math.sin(elapsed * 0.82) * 0.06;
-    celestial.polaris.scale.setScalar(1.02 * polarisTwinkle);
-    celestial.polarisHalo.scale.setScalar(4.4 * (0.97 + Math.sin(elapsed * 0.82) * 0.03));
+    const lens = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) / Math.tan(THREE.MathUtils.degToRad(27.5));
+    celestial.polaris.scale.setScalar(13 * lens * polarisTwinkle);
+    celestial.polarisHalo.scale.setScalar(20 * lens * (0.97 + Math.sin(elapsed * 0.82) * 0.03));
 
     const rainStrength = !reducedMotion.matches && weatherVisual.precip > 0.002
       ? Math.min(
@@ -274,10 +269,12 @@ export function createSkySystem({
     }
     snow.material.opacity = reducedMotion.matches ? 0 : weatherVisual.snow * 0.82;
     snow.points.visible = snow.material.opacity > 0.005;
+    // Flakes keep their size on screen when the camera steps back behind its long lens.
+    snow.material.size = 0.065 * THREE.MathUtils.clamp((camera.position.length() - radius) * lens / 13, 1, 2.2);
     if (snow.points.visible) snow.step(dt, weatherVisual.wind, playerDirection, elapsed);
   }
 
-  function updateCelestialAnchors() {
+  function updateCelestialAnchors(polarisAt = [-0.33, 0.64]) {
     const place = (object, direction) => {
       object.position.copy(camera.position)
         .addScaledVector(direction, celestial.distance);
@@ -296,18 +293,20 @@ export function createSkySystem({
     place(celestial.sunHalo, celestial.sunDirection);
     place(celestial.moon, celestial.moonDirection);
     place(celestial.moonHalo, celestial.moonDirection);
-    const polarisViewDirection = screenDirection(-0.33, 0.64);
+    const polarisViewDirection = screenDirection(...polarisAt);
     place(celestial.polaris, polarisViewDirection);
     place(celestial.polarisHalo, polarisViewDirection);
   }
 
-  function update({ dt, elapsed, playerDirection, viewDirection = playerDirection }) {
+  function update({ dt, elapsed, playerDirection, viewDirection = playerDirection, polarisAt }) {
     lastPlayerDirection.copy(viewDirection).normalize();
     updateClimate(elapsed);
     updateWeatherPanel(elapsed);
     updateDayNight(dt);
+    stars.uniforms.time.value = reducedMotion.matches ? 0 : elapsed;
+    stars.uniforms.pixels.value = renderer.getPixelRatio?.() || 1;
     updateWeatherVisuals(dt, elapsed, lastPlayerDirection);
-    updateCelestialAnchors();
+    updateCelestialAnchors(polarisAt);
   }
 
   function updateEdit(dt, elapsed = 0) {
@@ -400,7 +399,7 @@ export function createSkySystem({
   setSurfaceSeason(season);
 
   return {
-    attachGround(material) { groundMaterial = material; setSurfaceSeason(season, material); },
+    attachGround(material) { groundMaterial = material; setSurfaceSeason(season, material); setSurfaceWeather(surfaceWeather, material); },
     update,
     updateEdit,
     setPerformanceProfile,
@@ -418,9 +417,9 @@ export function createSkySystem({
 function createSkyDome(scene, theme, skyPaper) {
   const shader = {
     uniforms: {
-      top: { value: new THREE.Color(theme.world.skyDay.top) },
-      mid: { value: new THREE.Color(theme.world.skyDay.mid) },
-      bottom: { value: new THREE.Color(theme.world.skyDay.bottom) },
+      top: { value: new THREE.Color(theme.world.space.top) },
+      mid: { value: new THREE.Color(theme.world.space.mid) },
+      bottom: { value: new THREE.Color(theme.world.space.bottom) },
       offset: { value: 0.15 },
     },
     vertexShader: `
@@ -460,28 +459,93 @@ function createSkyDome(scene, theme, skyPaper) {
   return material;
 }
 
+// Stars of different sizes and tints, denser along one faint milky band.
 function createStars(scene) {
-  const geometry = new THREE.BufferGeometry();
-  const count = 500;
-  const positions = new Float32Array(count * 3);
+  let seed = 20431;
+  const random = () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const count = 2600, distance = 250;
+  const positions = new Float32Array(count * 3), look = new Float32Array(count * 2), colors = new Float32Array(count * 3);
+  const band = new THREE.Vector3(0.42, 0.80, -0.43).normalize(), v = new THREE.Vector3(), c = new THREE.Color();
+  const tints = [0xffffff, 0xfff1d0, 0xcfe0ff, 0xffdcc8];
   for (let i = 0; i < count; i++) {
-    const radius = 250;
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(Math.random());
-    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-    positions[i * 3 + 1] = radius * Math.cos(phi);
-    positions[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+    v.set(random() * 2 - 1, random() * 2 - 1, random() * 2 - 1).normalize();
+    if (i % 3 === 0) v.addScaledVector(band, -v.dot(band) * (0.82 + random() * 0.16)).normalize();
+    v.multiplyScalar(distance).toArray(positions, i * 3);
+    const bright = Math.pow(random(), 7);
+    look[i * 2] = 1.5 + random() * 1.3 + bright * 4.2;      // size in pixels
+    look[i * 2 + 1] = random() * Math.PI * 2;               // twinkle phase
+    c.set(tints[Math.floor(random() * tints.length)]).multiplyScalar(0.60 + 0.55 * random()).toArray(colors, i * 3);
   }
+  const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const material = new THREE.PointsMaterial({
-    color: 0xfff3d6,
-    size: 1.1,
-    sizeAttenuation: true,
-    transparent: true,
-    opacity: 0.55,
-    fog: false,
+  geometry.setAttribute('look', new THREE.BufferAttribute(look, 2));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const material = new THREE.ShaderMaterial({
+    uniforms: { glow: { value: 1 }, time: { value: 0 }, pixels: { value: 1 } },
+    vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    vertexShader: `
+      attribute vec2 look;
+      uniform float time, pixels;
+      varying vec3 vColor;
+      void main(){
+        vColor = color * (0.80 + 0.20 * sin(time * 0.9 + look.y));
+        gl_PointSize = look.x * pixels;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float glow;
+      varying vec3 vColor;
+      void main(){
+        float d = length(gl_PointCoord - 0.5) * 2.0;
+        gl_FragColor = vec4(vColor * glow, smoothstep(1.0, 0.25, d));
+      }
+    `,
   });
-  scene.add(new THREE.Points(geometry, material));
+  const points = new THREE.Points(geometry, material);
+  points.name = 'stars';
+  scene.add(points);
+  return material;
+}
+
+// The planet's air: a thin glow hugging the outline, brighter towards the sun.
+function createAir(scene, radius) {
+  const thickness = 1.16;
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      tint: { value: new THREE.Color(0x9fd4ff) }, strength: { value: 0.8 },
+      sunDirection: { value: new THREE.Vector3(0, 1, 0) },
+    },
+    side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    vertexShader: `
+      varying vec3 vWorld;
+      void main(){
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vWorld = world.xyz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 tint, sunDirection;
+      uniform float strength;
+      varying vec3 vWorld;
+      void main(){
+        // How close this line of sight passes to the planet's centre.
+        vec3 ray = normalize(vWorld - cameraPosition);
+        vec3 nearest = cameraPosition + ray * max(0.0, -dot(cameraPosition, ray));
+        float height = (length(nearest) - ${radius.toFixed(3)}) / ${(radius * (thickness - 1)).toFixed(3)};
+        float haze = pow(clamp(1.0 - height, 0.0, 1.0), 2.6);
+        float lit = 0.55 + 0.45 * dot(normalize(nearest), sunDirection);
+        gl_FragColor = vec4(tint, haze * strength * lit);
+      }
+    `,
+  });
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(radius * thickness, 48, 32), material);
+  shell.name = 'air';
+  scene.add(shell);
   return material;
 }
 
@@ -493,7 +557,8 @@ function createClouds(scene, radius) {
     rain: new THREE.Color(0xb9cbd4),
   };
   const items = [];
-  const textures = Array.from({ length: 4 }, (_, index) => createCloudTexture(index));
+  const shapes = Array.from({ length: 4 }, (_, index) => foldCloud(index));
+  const material = new THREE.MeshLambertMaterial({ color: colors.day, emissive: 0x8d9bb5, emissiveIntensity: 0.30, flatShading: true, fog: false });
   // A slightly wider pool keeps cloudy weather legible around both sides of
   // the silhouette without allowing sprites across the central village.
   const poolSize = 18;
@@ -505,16 +570,8 @@ function createClouds(scene, radius) {
   };
 
   for (let i = 0; i < poolSize; i++) {
-    const material = new THREE.SpriteMaterial({
-      map: textures[i % textures.length],
-      color: colors.day,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      depthTest: true,
-      fog: false,
-    });
-    const cloud = new THREE.Sprite(material);
+    const cloud = new THREE.Mesh(shapes[i % shapes.length], material);
+    cloud.castShadow = true;
 
     const latitude = latitudeBands[i % latitudeBands.length] + (random() - 0.5) * 0.08;
     const longitude = i / poolSize * Math.PI * 2 + (random() - 0.5) * 0.55;
@@ -524,7 +581,7 @@ function createClouds(scene, radius) {
       Math.sin(latitude),
       cosLatitude * Math.sin(longitude),
     );
-    const orbitRadius = radius + 3.2 + random() * 1.8;
+    const orbitRadius = radius + 2.5 + random() * 1.1;
     cloud.position.copy(direction.multiplyScalar(orbitRadius));
     cloud.userData.orbitAxis = new THREE.Vector3(
       (random() - 0.5) * 0.08,
@@ -532,18 +589,13 @@ function createClouds(scene, radius) {
       (random() - 0.5) * 0.08,
     ).normalize();
     cloud.userData.orbitSpeed = 0.0023 + random() * 0.0030;
-    const width = 2.20 + random() * 0.82;
-    cloud.userData.baseScale = new THREE.Vector3(
-      width,
-      width * (0.43 + random() * 0.06),
-      1,
-    );
+    cloud.userData.baseScale = 0.78 + random() * 0.55;
     cloud.userData.orbitRadius = orbitRadius;
-    cloud.userData.baseRotation = (random() - 0.5) * 0.12;
-    cloud.userData.coverThreshold = 0.08 + i / (poolSize - 1) * 0.84;
+    cloud.userData.turn = random() * Math.PI * 2;
+    // A few clouds drift by even on a clear day; the rest arrive with the weather.
+    cloud.userData.coverThreshold = i % 4 === 0 ? -1 : 0.08 + i / (poolSize - 1) * 0.84;
     cloud.userData.phase = random() * Math.PI * 2;
-    cloud.userData.baseOpacity = 0.70 + random() * 0.10;
-    cloud.scale.copy(cloud.userData.baseScale).multiplyScalar(0.88);
+    cloud.scale.setScalar(cloud.userData.baseScale);
     cloud.visible = false;
     scene.add(cloud);
     items.push(cloud);
@@ -552,57 +604,31 @@ function createClouds(scene, radius) {
   return {
     items,
     colors,
-    color: new THREE.Color(),
+    color: material.color,
     radial: new THREE.Vector3(),
     cameraDirection: new THREE.Vector3(),
+    up: new THREE.Vector3(0, 1, 0),
+    spin: new THREE.Quaternion(),
   };
 }
 
-function createCloudTexture(variant = 0) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 128;
-  const context = canvas.getContext('2d');
+// One cloud: a few overlapping faceted puffs with a flat underside.
+function foldCloud(variant = 0) {
   const profiles = [
-    [[56,72,31],[91,55,39],[133,42,46],[177,58,37],[210,73,27]],
-    [[48,73,27],[82,58,37],[123,47,43],[164,39,47],[207,69,30]],
-    [[45,74,25],[77,61,33],[113,49,41],[154,54,38],[194,61,34],[221,76,22]],
-    [[52,72,29],[91,52,39],[132,57,35],[166,41,46],[207,71,29]],
+    [[-0.72, 0, 0, 0.42], [-0.18, 0.20, 0.08, 0.60], [0.46, 0.08, -0.06, 0.50], [0.98, -0.04, 0.04, 0.30]],
+    [[-0.62, 0.02, 0.10, 0.46], [0.02, 0.24, 0, 0.58], [0.60, 0.02, 0.08, 0.40]],
+    [[-0.95, -0.03, 0, 0.32], [-0.46, 0.12, 0.10, 0.48], [0.14, 0.22, -0.08, 0.56], [0.72, 0.04, 0.05, 0.42]],
+    [[-0.46, 0.04, 0.10, 0.44], [0.10, 0.20, -0.06, 0.52], [0.10, 0, 0.42, 0.34], [0.62, 0.02, 0, 0.36]],
   ];
-  const profile = profiles[variant % profiles.length];
-
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = 'rgba(184,201,211,0.82)';
-  context.beginPath();
-  context.ellipse(128, 82, 103, 29, 0, 0, Math.PI * 2);
-  context.fill();
-
-  context.fillStyle = '#ffffff';
-  context.beginPath();
-  context.ellipse(128, 72, 105, 30, 0, 0, Math.PI * 2);
-  context.fill();
-  for (const [x, y, r] of profile) {
-    context.beginPath();
-    context.arc(x, y, r, 0, Math.PI * 2);
-    context.fill();
-  }
-
-  // One cool-gray underside band gives the flat sprite a toon-shaded read
-  // without bringing back the separate rocky puffs of the old mesh clouds.
-  context.globalCompositeOperation = 'source-atop';
-  const shade = context.createLinearGradient(0, 56, 0, 104);
-  shade.addColorStop(0, 'rgba(218,230,235,0)');
-  shade.addColorStop(0.66, 'rgba(183,201,211,0.08)');
-  shade.addColorStop(1, 'rgba(158,181,193,0.36)');
-  context.fillStyle = shade;
-  context.fillRect(18, 50, 220, 62);
-  context.globalCompositeOperation = 'source-over';
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.magFilter = THREE.LinearFilter;
-  return texture;
+  const puffs = profiles[variant % profiles.length].map(([x, y, z, size]) => {
+    const puff = new THREE.IcosahedronGeometry(size, 1);
+    const at = puff.attributes.position;
+    for (let i = 0; i < at.count; i++) at.setY(i, Math.max(at.getY(i), -size * 0.34) * 0.86);
+    return puff.translate(x, y, z);
+  });
+  const cloud = mergeGeometries(puffs);
+  puffs.forEach((puff) => puff.dispose());
+  return cloud;
 }
 
 function createRain(scene, radius) {
@@ -946,50 +972,46 @@ function moonPhase01(date = new Date()) {
   return ((days % synodicMonth) + synodicMonth) % synodicMonth / synodicMonth;
 }
 
+// Polaris: a small core with four long, thin rays.
 function createStarTexture() {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 64;
+  const size = canvas.width = canvas.height = 256, middle = size / 2;
   const context = canvas.getContext('2d');
-  const gradient = context.createRadialGradient(32, 32, 1, 32, 32, 26);
-  gradient.addColorStop(0, 'rgba(255,255,255,1)');
-  gradient.addColorStop(0.16, 'rgba(245,248,255,0.88)');
-  gradient.addColorStop(0.52, 'rgba(220,230,255,0.20)');
-  gradient.addColorStop(1, 'rgba(235,240,255,0)');
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, 64, 64);
-  context.fillStyle = 'rgba(255,255,255,0.96)';
-  context.beginPath();
-  context.arc(32, 32, 1.6, 0, Math.PI * 2);
-  context.fill();
-  context.strokeStyle = 'rgba(255,248,215,0.72)';
-  context.lineWidth = 1;
-  context.beginPath();
-  context.moveTo(32, 8);
-  context.lineTo(32, 56);
-  context.moveTo(12, 32);
-  context.lineTo(52, 32);
-  context.stroke();
+  const core = context.createRadialGradient(middle, middle, 1, middle, middle, 34);
+  core.addColorStop(0, 'rgba(255,255,255,1)');
+  core.addColorStop(0.22, 'rgba(255,250,228,0.95)');
+  core.addColorStop(1, 'rgba(255,236,186,0)');
+  context.fillStyle = core;
+  context.fillRect(0, 0, size, size);
+  for (const [length, width] of [[122, 5], [84, 5]]) {
+    const vertical = length === 122;
+    const ray = vertical ? context.createLinearGradient(0, middle - length, 0, middle + length)
+      : context.createLinearGradient(middle - length, 0, middle + length, 0);
+    ray.addColorStop(0, 'rgba(255,240,200,0)');
+    ray.addColorStop(0.5, 'rgba(255,252,238,0.95)');
+    ray.addColorStop(1, 'rgba(255,240,200,0)');
+    context.fillStyle = ray;
+    context.beginPath();
+    const tip = (x, y) => context.lineTo(middle + (vertical ? x : y), middle + (vertical ? y : x));
+    tip(0, -length); tip(width, 0); tip(0, length); tip(-width, 0);
+    context.closePath();
+    context.fill();
+  }
   return new THREE.CanvasTexture(canvas);
 }
 
 function createDayNightPalette(theme) {
   return {
-    dayTop: new THREE.Color(theme.world.skyDay.top),
-    dayMid: new THREE.Color(theme.world.skyDay.mid),
-    dayBottom: new THREE.Color(theme.world.skyDay.bottom),
-    twilightTop: new THREE.Color(theme.world.skyTwilight.top),
-    twilightMid: new THREE.Color(theme.world.skyTwilight.mid),
-    twilightBottom: new THREE.Color(theme.world.skyTwilight.bottom),
-    nightTop: new THREE.Color(theme.world.skyNight.top),
-    nightMid: new THREE.Color(theme.world.skyNight.mid),
-    nightBottom: new THREE.Color(theme.world.skyNight.bottom),
-    weatherTop: new THREE.Color(0x698da6),
-    weatherMid: new THREE.Color(0x91adbb),
-    weatherBottom: new THREE.Color(0xd4e0e4),
-    dayFog: new THREE.Color(theme.world.fogDay),
-    twilightFog: new THREE.Color(theme.world.fogTwilight),
-    nightFog: new THREE.Color(theme.world.fogNight),
-    weatherFog: new THREE.Color(0xb8ccd5),
+    spaceTop: new THREE.Color(theme.world.space.top),
+    spaceMid: new THREE.Color(theme.world.space.mid),
+    spaceBottom: new THREE.Color(theme.world.space.bottom),
+    spaceTopDay: new THREE.Color(theme.world.spaceDay.top),
+    spaceMidDay: new THREE.Color(theme.world.spaceDay.mid),
+    spaceBottomDay: new THREE.Color(theme.world.spaceDay.bottom),
+    airDay: new THREE.Color(theme.world.air.day),
+    airTwilight: new THREE.Color(theme.world.air.twilight),
+    airNight: new THREE.Color(theme.world.air.night),
+    airWeather: new THREE.Color(0x9fb4c6),
     sunLight: new THREE.Color(0xfffbf2),
     twilightSun: new THREE.Color(0xfff2d6),
     moonLight: new THREE.Color(0xcdd6ff),

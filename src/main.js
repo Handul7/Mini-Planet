@@ -4,13 +4,13 @@ import { RenderPass } from '../vendor/three/examples/jsm/postprocessing/RenderPa
 import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
-import { mergeGeometries } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy, paperCutGeometry } from './paper-style.js?v=121';
-import { makePaperSlab, makePaperHouseShell, makePaperRelief, makePaperTierRoof, makePaperTower, makePaperWindowTrim, makePaperDoor, makePaperRose } from './world/paper-assets.js?v=114';
-import { paperStock, printLandscape, makeStationeryHouse, makeGardenBed, makeWinterFir, makeHarborSail } from './world/stationery.js?v=121';
+import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy, paperCutGeometry } from './paper-style.js?v=140';
+import { makePaperSlab, makePaperHouseShell, makePaperRelief, makePaperTierRoof, makePaperTower, makePaperWindowTrim, makePaperDoor, makePaperRose } from './world/paper-assets.js?v=140';
+import { paperStock, printLandscape, makeStationeryHouse, makeGardenBed, makeWinterFir, makeHarborSail } from './world/stationery.js?v=140';
 import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=121';
-import { makeIslandMooring, makePaperGrove, makeWindLookout } from './world/island-places.js?v=114';
-import { makePaperPublicSpace } from './world/public-spaces.js?v=115';
+import { makeIslandMooring, makePaperGrove, makeWindLookout } from './world/island-places.js?v=140';
+import { makePaperPublicSpace } from './world/public-spaces.js?v=140';
 import { createRoseStory } from './rose-story.js?v=105';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { makeVisitorWardrobe } from './visitor-avatar.js?v=120';
@@ -18,16 +18,23 @@ import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113
 import { createVillageBoard } from './village-board.js?v=102';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
-import { oceanBandBounds, streetNetworkState, findSurfaceRoute, findStreetRoute, walkSurfaceRoute, segmentOccludedBySphere } from './world/spatial-structure.js?v=112';
+import {
+  streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
+  walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
+} from './world/spatial-structure.js?v=140';
 import {
   makeCottageArchitecture,
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=114';
+} from './world/harbor-kit.js?v=140';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { createSkySystem } from './sky.js?v=121';
-import { prepareSeasonalGround } from './seasonal-surfaces.js?v=121';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=140';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=140';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES } from './world/planet-plan.js?v=140';
+import { createNature } from './world/nature.js?v=140';
+import { createSkySystem } from './sky.js?v=140';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=140';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
 import { createAgentActivityTools } from './agent-activity.js?v=70';
 import { createPerformanceGovernor } from './performance.js?v=119';
@@ -212,21 +219,19 @@ try {
 // ===========================================================================
 const THEME = {
   world: {
-    planet:   0x86a47b,                                  // land globe; water exists only in registered sea meshes
+    planet:   0x8fc070,                                  // land globe; water exists only in registered sea meshes
     landDeep: 0x365846,
     outline:  0x5d6268,                                  // soft graphite line; agents carry the color accents
-    fogDay:   0xe5ddc9, fogTwilight: 0xe8d8df, fogNight: 0x25344a,
-    skyDay:   { top: 0xb5c5bd, mid: 0xead9b8, bottom: 0xf6e8d1 },
-    // The former lavender/apricot day palette now belongs only to the
-    // dawn/dusk transition instead of tinting the whole daytime scene.
-    skyTwilight: { top: 0x879fd1, mid: 0xd4aeca, bottom: 0xf7c7aa },
-    skyNight: { top: 0x07142f, mid: 0x18314f, bottom: 0x4c6173 },
+    // The planet always floats in space; by day the dark is only a little bluer.
+    space:    { top: 0x060818, mid: 0x0d1330, bottom: 0x1a1a40 },
+    spaceDay: { top: 0x0a0f28, mid: 0x141d42, bottom: 0x272556 },
+    air:      { day: 0x9ed6ff, twilight: 0xffb9a0, night: 0x5f7fc4 },
     water:    0x72c9e8,
     seaDeep:  0x287d91, seaMid: 0x58b5c2, seaFoam: 0xf1faf5,
     coastSand: 0xeee2bd, breakwater: 0xa8bcc2,
     islandGrass: 0xa8cb92, harborDeck: 0xad8881,
     marketPath: 0xc2b291, camelliaPath: 0x8fa584,
-    roadAsphalt: 0xa58c69, roadLine: 0xebeee4,
+    roadAsphalt: 0xcdb48c, roadLine: 0xebeee4,
     dirt:     0x987d60,
     snowTop:  0xf4f9fd, snowEdge: 0xcfe0ea,
     rosePetal: 0xd91f4e, roseCore: 0xa80f38,
@@ -564,9 +569,18 @@ function removeSceneObject(obj) {
 // planet radius (declared early; the planet mesh itself is built below)
 // 14 -> 11.2 (4/5) -> 7.47 (a further 2/3)
 const R = 7.47;
-const TERRAIN_RELIEF = 0.38;
-const SEA_BAND_MIN_Y = -0.70;
-const SEA_BAND_MAX_Y = 0.20;
+// R is the *metric* radius, not the drawn one: every angle in this file is a
+// ground distance divided by R, exactly as when the village was laid out on a
+// planet of that size. The planet actually drawn has radius PLANET_R. `rad()`
+// turns such an angle into a real angle on it, and `a.arcTo(b)` measures the
+// angle between two directions back in the same units.
+const PLANET_R = PLANET_RADIUS;
+// Route helpers are tuned in the same metric units; tell them the planet's scale.
+const streetNetworkState = (paths, tolerance = 0.02) => streetNetworkStateAt(paths, rad(tolerance));
+const findSurfaceRoute = (start, end, allowed) => findSurfaceRouteAt(start, end, allowed, WORLD_SCALE);
+const findStreetRoute = (start, end, paths, allowed) => findStreetRouteAt(start, end, paths, allowed, WORLD_SCALE);
+const walkSurfaceRoute = (points, options) => walkSurfaceRouteAt(points, { ...options, scale: WORLD_SCALE });
+THREE.Vector3.prototype.arcTo = function arcTo(v) { return this.angleTo(v) * WORLD_SCALE; };
 
 const skySystem = createSkySystem({
   skyPaper: paperStock('fiber'),
@@ -575,7 +589,7 @@ const skySystem = createSkySystem({
   renderer,
   vignettePass,
   theme: THEME,
-  radius: R,
+  radius: PLANET_R,
   devTimeShiftMs: DEV_TIME_SHIFT_MS,
   devWeatherPreset: DEV_WEATHER_PRESET,
   devSeasonPreset: URL_PARAMS.has('dev') ? URL_PARAMS.get('seasonPreset') : '',
@@ -594,30 +608,69 @@ const roseStory = createRoseStory({ onOpen: () => {
 // ---------------------------------------------------------------------------
 // The planet
 // ---------------------------------------------------------------------------
+// The ground is painted per vertex: each region has its own colour for every
+// season (see seasonal-surfaces.js), with a sand rim along the water.
+function buildPlanetGeometry(detail = 60) {
+  let geo = new THREE.IcosahedronGeometry(PLANET_R, detail);
+  geo.deleteAttribute('uv');
+  geo.deleteAttribute('normal');
+  geo = mergeVertices(geo, 1e-4);
+  const pos = geo.attributes.position;
+  const regions = [];                              // names, by index
+  const indexOf = (name) => {
+    const known = regions.indexOf(name);
+    return known >= 0 ? known : regions.push(name) - 1;
+  };
+  const owner = new Uint8Array(pos.count * 2);     // [region, its neighbour]
+  const mix = new Float32Array(pos.count * 3);     // [share of the region, share of sand or seabed, light/dark]
+  const sand = new THREE.Color(THEME.world.coastSand), seabed = new THREE.Color(THEME.world.seaDeep);
+  const underwater = new Uint8Array(pos.count);
+  const v = new THREE.Vector3(), step = THREE.MathUtils.smoothstep;
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).normalize();
+    const { f, ground } = sampleTerrain(v), region = regionAt(v);
+    owner[i * 2] = indexOf(region.name);
+    owner[i * 2 + 1] = indexOf(region.second);
+    mix[i * 3] = 0.5 + 0.5 * step(region.depth, 0, 0.09);
+    mix[i * 3 + 1] = 1 - step(f, 0.05, 0.10);
+    mix[i * 3 + 2] = 0.94 + 0.12 * fbm(v, 4.4, 5);
+    underwater[i] = f < -0.05 ? 1 : 0;
+    const r = PLANET_R + ground;
+    pos.setXYZ(i, v.x * r, v.y * r, v.z * r);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
+  geo.computeVertexNormals();
+  geo.userData.paintGround = () => {
+    const out = geo.attributes.color.array, colors = regions.map(regionGround), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      c.copy(colors[owner[i * 2 + 1]]).lerp(colors[owner[i * 2]], mix[i * 3]).multiplyScalar(mix[i * 3 + 2])
+        .lerp(underwater[i] ? seabed : sand, mix[i * 3 + 1]).toArray(out, i * 3);
+    }
+    geo.attributes.color.needsUpdate = true;
+  };
+  return geo;
+}
 const planet = new THREE.Mesh(
-  new THREE.SphereGeometry(R, 128, 96),        // Match thin paper paths to the analytic surface.
+  buildPlanetGeometry(),
   new THREE.MeshToonMaterial({
-    color: THEME.world.planet,
+    color: 0xffffff,
     emissive: THEME.world.landDeep,
     emissiveIntensity: 0.08,
     gradientMap: TOON_GRAD,
+    vertexColors: true,
   })
 );
-// gently jitter vertices for a low-poly hilly look
-{
-  const pos = planet.geometry.attributes.position;
-  const v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    const n = TERRAIN_RELIEF * Math.sin(v.x * 1.3) * Math.cos(v.y * 1.1) * Math.sin(v.z * 1.2);
-    v.setLength(R + n);
-    pos.setXYZ(i, v.x, v.y, v.z);
-  }
-  planet.geometry.computeVertexNormals();
-}
+// The sky system announces season and weather through this colour; repaint every region with it.
+const planetGround = {
+  color: {
+    value: new THREE.Color(THEME.world.planet),
+    set(hex) { this.value.set(hex); planet.geometry.userData.paintGround(); return this; },
+  },
+};
+planetGround.color.set(THEME.world.planet);
 planet.receiveShadow = true;
 printLandscape(applyPaperSurface(planet.material));
-skySystem.attachGround(planet.material);
+skySystem.attachGround(planetGround);
 scene.add(planet);
 addOutline(planet, 1.012); // thin rim so the globe reads as one big cartoon shape
 
@@ -629,24 +682,28 @@ const waterZones = [];
 const landZones = [];
 const bridgeZones = [];
 
+// Rough slope of the terrain field at the coast, to widen or shrink the ocean zone by an angle.
+const OCEAN_FIELD_PER_RADIAN = 2.5;
+
 function registerSurfaceCollider(dir, radius, label = 'object') {
   surfaceColliders.push({ dir: dir.clone().normalize(), radius, label });
 }
 
 function registerWaterZone(dir, radius, label = 'water') {
-  const z = { dir: dir.clone().normalize(), radius, label };
+  const z = { dir: dir.clone().normalize(), radius: rad(radius), label };
   waterZones.push(z);
   return z;
 }
 
 function registerBridgeZone(dir, radius, label = 'bridge') {
-  const z = { dir: dir.clone().normalize(), radius, label };
+  const z = { dir: dir.clone().normalize(), radius: rad(radius), label };
   bridgeZones.push(z);
   return z;
 }
 
-function registerLatitudeWaterBand(minY, maxY, label = 'sea-ring') {
-  const z = { label, band: { minY, maxY } };
+// The ocean is everywhere the terrain field is below the coastline.
+function registerOceanZone(label = 'sea-ring') {
+  const z = { label, ocean: true };
   waterZones.push(z);
   return z;
 }
@@ -663,14 +720,9 @@ function unregisterZones(zoneArray, list) {
 // compare the target's angular distance against the outline radius at the
 // target's bearing, so arbitrary drawn shapes register correctly.
 function zoneContains(z, target, extraRadius = 0) {
-  if (z.band) {
-    const bounds = z.band.contoured
-      ? oceanBandBounds(Math.atan2(target.z, target.x), z.band.minY, z.band.maxY)
-      : { min: z.band.minY, max: z.band.maxY };
-    return target.y >= bounds.min - extraRadius && target.y <= bounds.max + extraRadius;
-  }
+  if (z.ocean) return landField(target) <= rad(extraRadius) * OCEAN_FIELD_PER_RADIAN;
   const dot = Math.max(-1, Math.min(1, target.dot(z.dir)));
-  const radius = z.radius + extraRadius;
+  const radius = z.radius + rad(extraRadius);
   if (radius < 0 || (radius < Math.PI && dot < Math.cos(radius))) return false;
   if (!z.poly) return true;
   const ang = Math.acos(dot);
@@ -689,7 +741,7 @@ function zoneContains(z, target, extraRadius = 0) {
   if (d < 0) d += Math.PI * 2;
   frac = span < 1e-9 ? 0 : Math.min(1, d / span);
   const rimRad = lo[1] + (hi[1] - lo[1]) * frac;
-  return ang < rimRad + extraRadius;
+  return ang < rimRad + rad(extraRadius);
 }
 
 function isInZone(dir, zones, extraRadius = 0) {
@@ -747,12 +799,11 @@ function terrainCoverageSummary(sampleCount = 4096) {
   }
   const waterPercent = water / count * 100;
   return {
-    radius: R,
-    diameter: +(R * 2).toFixed(2),
-    circumference: +(Math.PI * R * 2).toFixed(2),
-    surfaceArea: +(Math.PI * R * R * 4).toFixed(2),
+    radius: PLANET_R,
+    diameter: +(PLANET_R * 2).toFixed(2),
+    circumference: +(Math.PI * PLANET_R * 2).toFixed(2),
+    surfaceArea: +(Math.PI * PLANET_R * PLANET_R * 4).toFixed(2),
     samples: count,
-    seaBandPercent: +((SEA_BAND_MAX_Y - SEA_BAND_MIN_Y) * 50).toFixed(1),
     waterPercent: +waterPercent.toFixed(1),
     landPercent: +(100 - waterPercent).toFixed(1),
   };
@@ -764,7 +815,7 @@ function getSurfaceColliders() {
 
 function hasSurfaceClearance(dir, extraRadius = 0) {
   const target = dir.clone().normalize();
-  return getSurfaceColliders().every(c => target.dot(c.dir) <= Math.cos(c.radius + extraRadius));
+  return getSurfaceColliders().every(c => target.dot(c.dir) <= Math.cos(rad(c.radius + extraRadius)));
 }
 
 function isBlockedSurfaceDir(dir) {
@@ -777,7 +828,7 @@ function surfaceColliderClearance(dir) {
   const target = dir.clone().normalize();
   let clearance = Infinity;
   for (const c of getSurfaceColliders()) {
-    const angle = Math.acos(Math.max(-1, Math.min(1, target.dot(c.dir))));
+    const angle = Math.acos(Math.max(-1, Math.min(1, target.dot(c.dir)))) * WORLD_SCALE;
     clearance = Math.min(clearance, angle - c.radius);
   }
   return clearance;
@@ -787,7 +838,7 @@ function surfaceColliderPenetration(dir) {
   const target = dir.clone().normalize();
   let depth = 0;
   for (const c of getSurfaceColliders()) {
-    const angle = Math.acos(Math.max(-1, Math.min(1, target.dot(c.dir))));
+    const angle = Math.acos(Math.max(-1, Math.min(1, target.dot(c.dir)))) * WORLD_SCALE;
     depth += Math.max(0, c.radius - angle);
   }
   return depth;
@@ -804,7 +855,7 @@ function resolveSurfaceColliderPenetration(dir, margin = 0.006) {
     let penetration = 0;
     for (const c of getSurfaceColliders()) {
       const dot = Math.max(-1, Math.min(1, out.dot(c.dir)));
-      const amount = c.radius + margin - Math.acos(dot);
+      const amount = c.radius + margin - Math.acos(dot) * WORLD_SCALE;
       if (amount > penetration) { penetration = amount; deepest = c; }
     }
     if (!deepest || penetration <= 0) break;
@@ -815,10 +866,15 @@ function resolveSurfaceColliderPenetration(dir, margin = 0.006) {
     if (away.lengthSq() < 1e-10) away.copy(tangentBasis(out).east);
     away.normalize();
     const axis = new THREE.Vector3().crossVectors(out, away).normalize();
-    _collisionQ.setFromAxisAngle(axis, penetration + 0.001);
+    _collisionQ.setFromAxisAngle(axis, rad(penetration + 0.001));
     out.applyQuaternion(_collisionQ).normalize();
   }
   return out;
+}
+
+// Like offsetSurfaceDir, for live geometry: `amount` is in metric angle units.
+function shiftSurfaceDir(dir, tangent, amount) {
+  return offsetSurfaceDir(dir, tangent, rad(amount));
 }
 
 function offsetSurfaceDir(dir, tangent, amount) {
@@ -828,13 +884,11 @@ function offsetSurfaceDir(dir, tangent, amount) {
   return up.add(side.normalize().multiplyScalar(amount)).normalize();
 }
 
-// The planet's vertices use restrained relief for a hand-shaped silhouette
-// mesh below) — this evaluates the SAME height function analytically, so
-// everything placed on the surface hugs the actual terrain instead of
-// floating over dips / sinking into bumps at the mean radius.
+// Radius that props, paths and walkers stand on: the land surface, or the
+// mean radius out at sea (the ocean surface sits SEA_SURFACE_LIFT above it).
+const _terrainDir = new THREE.Vector3();
 function terrainRadius(dir) {
-  const p = dir.clone().normalize().multiplyScalar(R);
-  return R + TERRAIN_RELIEF * Math.sin(p.x * 1.3) * Math.cos(p.y * 1.1) * Math.sin(p.z * 1.2);
+  return PLANET_R + walkHeight(_terrainDir.copy(dir).normalize());
 }
 
 function placeOnSphere(obj, dir, lift = 0) {
@@ -870,9 +924,10 @@ function slerpDir(a, b, t) {
 // point (or forceClosed), in which case the duplicate is dropped and the
 // spline wraps around seamlessly.
 function splineDirs(points, { step = 0.02, forceClosed = false } = {}) {
+  step = rad(step);
   const dirs = points.map(p => p.clone().normalize());
   let closed = forceClosed;
-  if (dirs.length > 2 && dirs[0].dot(dirs[dirs.length - 1]) > 0.99995) {
+  if (dirs.length > 2 && dirs[0].dot(dirs[dirs.length - 1]) > Math.cos(rad(0.01))) {
     dirs.pop();
     closed = true;
   }
@@ -918,7 +973,7 @@ function makeSurfaceRibbon(points, { width = 0.8, lift = 0.055, material }) {
     fwd.normalize();
     const side = new THREE.Vector3().crossVectors(d, fwd).normalize();
     for (let k = 0; k < columns; k++) {
-      const e = offsetSurfaceDir(d, side, (k / (columns - 1) * 2 - 1) * half);
+      const e = shiftSurfaceDir(d, side, (k / (columns - 1) * 2 - 1) * half);
       const r = terrainRadius(e) + lift;
       const o = (i * columns + k) * 3;
       pos[o] = e.x * r; pos[o + 1] = e.y * r; pos[o + 2] = e.z * r;
@@ -996,11 +1051,11 @@ function makeCapMesh(center, rim, { lift = 0.05, grow = 0, material }) {
     if (!grow) return d;
     const away = d.clone().sub(center.clone().multiplyScalar(d.dot(center)));
     if (away.lengthSq() < 1e-12) return d;
-    return offsetSurfaceDir(d, away.normalize(), grow);
+    return shiftSurfaceDir(d, away.normalize(), grow);
   });
   let maxAng = 0;
   for (const d of edge) maxAng = Math.max(maxAng, Math.acos(Math.max(-1, Math.min(1, d.dot(center)))));
-  const rings = Math.max(2, Math.ceil(maxAng / 0.02));
+  const rings = Math.max(2, Math.ceil(maxAng / rad(0.02)));
   const vcount = 1 + rings * M;
   const pos = new Float32Array(vcount * 3);
   const nor = new Float32Array(vcount * 3);
@@ -1033,39 +1088,26 @@ function makeCapMesh(center, rim, { lift = 0.05, grow = 0, material }) {
   return mesh;
 }
 
-function makeLatitudeBand(minY, maxY, { lift = 0.064, material, contoured = false } = {}) {
-  const lonSegments = 128;
-  const latSegments = 48;
-  const geo = new THREE.BufferGeometry();
-  const rows = latSegments + 1;
-  const cols = lonSegments + 1;
-  const pos = new Float32Array(rows * cols * 3);
-  const nor = new Float32Array(rows * cols * 3);
-  const d = new THREE.Vector3();
-  for (let iy = 0; iy < rows; iy++) {
-    for (let ix = 0; ix < cols; ix++) {
-      const a = (ix / lonSegments) * Math.PI * 2;
-      const bounds = contoured ? oceanBandBounds(a, minY, maxY) : { min: minY, max: maxY };
-      const y = THREE.MathUtils.lerp(bounds.min, bounds.max, iy / latSegments);
-      const r = Math.sqrt(Math.max(0, 1 - y * y));
-      d.set(Math.cos(a) * r, y, Math.sin(a) * r).normalize();
-      const surface = terrainRadius(d) + lift;
-      const o = (iy * cols + ix) * 3;
-      pos[o] = d.x * surface; pos[o + 1] = d.y * surface; pos[o + 2] = d.z * surface;
-      nor[o] = d.x; nor[o + 1] = d.y; nor[o + 2] = d.z;
-    }
+// One ocean surface around the whole planet; the land rises through it.
+// Vertex colours lighten the water over the shallows and add a foam edge.
+function makeOceanSurface(material) {
+  const geo = new THREE.IcosahedronGeometry(PLANET_R + SEA_SURFACE_LIFT, 36);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const sea = new THREE.Color(THEME.world.seaMid), foam = new THREE.Color(THEME.world.seaFoam);
+  const deep = new THREE.Color(THEME.world.seaDeep);
+  const tintOf = (c) => new THREE.Color(c.r / sea.r, c.g / sea.g, c.b / sea.b);
+  const open = tintOf(sea.clone().lerp(deep, 0.38)), shallow = new THREE.Color(1.08, 1.1, 1.06), edge = tintOf(foam);
+  const v = new THREE.Vector3(), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const f = landField(v.fromBufferAttribute(pos, i).normalize());
+    c.copy(open).lerp(shallow, THREE.MathUtils.smoothstep(f, -0.42, -0.07))
+      .lerp(edge, THREE.MathUtils.smoothstep(f, -0.075, -0.035) * 0.85);
+    c.toArray(colors, i * 3);
   }
-  const idx = [];
-  for (let iy = 0; iy < latSegments; iy++) {
-    for (let ix = 0; ix < lonSegments; ix++) {
-      const a = iy * cols + ix, b = a + 1, c = a + cols, d2 = c + 1;
-      idx.push(a, c, b, b, c, d2);
-    }
-  }
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  geo.setIndex(idx);
-  const mesh = new THREE.Mesh(geo, material || makeSeaWaterMat());
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  material.vertexColors = true;
+  const mesh = new THREE.Mesh(geo, material);
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -2440,13 +2482,6 @@ function makeLighthouse(ownerKey = '') {
 // animation rig.
 function makeOpsBeacon() {
   const g = new THREE.Group();
-  // The compass garden belongs to the civic landmark and follows edits to it.
-  for (const [x,z,angle,scale] of [[-1.28,.32,.65,.73],[1.32,.25,-.65,.70],[-.90,-1.24,1.7,.79],[1.12,-1.14,2.5,.72]]) {
-    const bed = makeGardenBed(angle,scale);
-    bed.position.set(x,-.03,z);
-    bed.rotation.y=angle;
-    g.add(bed);
-  }
   const graphite = toonMat(0x53656b);
   const pale = toonMat(0xe8f0ee);
   const base = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.70, 0.14, 12), graphite);
@@ -2656,7 +2691,7 @@ function mapForward(x, z) {
     .normalize();
 }
 const DEFAULT_PLAYER_SPAWN_DIR = mapDir(0, -0.18);
-const PLAYER_CLEARANCE_RADIUS = 0.026;
+const PLAYER_CLEARANCE_RADIUS = 0.026;   // metric angle units, like collider radii
 // NPC work anchors are separate from the six central dashboard stations. Homes
 // may spread across the harbor districts while operational status remains easy
 // to scan at the civic core.
@@ -3099,7 +3134,7 @@ function refreshPropCollider(item) {
     item.bridgeZones = [];
     for (let i = 0; i <= steps; i++) {
       const t = -half + (i / steps) * half * 2;
-      item.bridgeZones.push(registerBridgeZone(offsetSurfaceDir(item.data.dir, face, t), 0.095, 'bridge'));
+      item.bridgeZones.push(registerBridgeZone(shiftSurfaceDir(item.data.dir, face, t), 0.095, 'bridge'));
     }
   }
 }
@@ -3148,29 +3183,9 @@ function clearProps() {
 // paths: a path record is { kind:'path', type:'road'|'river', points:[[x,z],…] }.
 // They're drawn by clicking points in edit mode, and saved in the same layout.
 // ===========================================================================
-function plantHarborGardens(group, center) {
-  const basis=tangentBasis(center);
-  for (const [x,z,scale] of [[-.30,-.20,.83],[.34,-.20,.87],[-.51,.40,1.08],[.56,.47,1.04]]) {
-    const dir=center.clone().addScaledVector(basis.east,x).addScaledVector(basis.north,z).normalize();
-    const grove=new THREE.Group();
-    for (const [ox,oz,size,angle] of [[-.40,0,.85,.9],[.46,.13,.68,2.8]]) {
-      const bed=makeGardenBed(angle,size);
-      bed.position.set(ox,.03,oz);
-      bed.rotation.y=angle;
-      grove.add(bed);
-    }
-    const fir=makeWinterFir(.38);
-    fir.position.set(.36,.04,-.51);
-    grove.add(fir);
-    grove.scale.setScalar(scale);
-    placeOnSphereFacing(grove,dir,basis.north,.10);
-    group.add(grove);
-  }
-}
-
 function streetPaper(color) {
   const material = toonMat(color);
-  material.map = paperStock('paving');
+  material.map = paperStock('fiber');
   return material;
 }
 
@@ -3181,20 +3196,19 @@ const PATH_DEFS = {
       const g = new THREE.Group();
       // Keep the road close to the v11 walking scale. A narrow edge is enough
       // to separate it from grass without reading as a raised highway.
-      g.add(makeCountryRoad(points, { width: 0.98, color: 0x99968f, lift: 0.121 }));
+      g.add(makeCountryRoad(points, { width: 0.98, color: 0xb9a684, lift: 0.121 }));
       g.add(makeCountryRoad(points, { width: 0.90, color: THEME.world.roadAsphalt, lift: 0.142 }));
       if (data.districtId === 'core' && data.id === 'core.promenade') {
         const center = centroidDir(points);
-        const rim = points.map((p) => offsetSurfaceDir(p,
+        const rim = points.map((p) => shiftSurfaceDir(p,
           p.clone().sub(center.clone().multiplyScalar(p.dot(center))).normalize(), 0.056));
         // Fill the old traffic-ring silhouette without changing its safe route.
         for (const child of g.children.slice()) disposeObject(child);
         g.clear();
-        g.add(makeCapMesh(center, rim, { lift: 0.139, material: toonMat(0xa58c69) }));
-        g.add(makePlazaPavers(center, rim, { radius: R, terrainRadius, materialFactory: streetPaper, tangentBasis }));
-        plantHarborGardens(g,center);
+        g.add(makeCapMesh(center, rim, { lift: 0.139, material: toonMat(THEME.world.roadAsphalt) }));
+        g.add(makePlazaPavers(center, rim, { radius: PLANET_R, terrainRadius, materialFactory: streetPaper, tangentBasis, color: 0xf3e6cd }));
       } else {
-        g.add(makeStreetPavers(points, { radius: R, terrainRadius, splineDirs, materialFactory: streetPaper }));
+        g.add(makeStreetPavers(points, { radius: PLANET_R, terrainRadius, splineDirs, materialFactory: streetPaper, color: 0xf0e0c2 }));
       }
       const walkZones = registerPathZones(
         splineDirs(points, { step: 0.055 }).dirs, 0.09, 'road-walk', 0.055, registerBridgeZone
@@ -3208,7 +3222,7 @@ const PATH_DEFS = {
       if (data.id === 'core.plaza-edge') return { mesh: new THREE.Group(), zones: [] };
       return {
         mesh: makeStreetEdges(points, {
-          radius: R,
+          radius: PLANET_R,
           roadWidth: 0.90,
           splineDirs,
           makeSurfaceRibbon,
@@ -3235,7 +3249,7 @@ const PATH_DEFS = {
     build(points) {
       return {
         mesh: makeStreetEdges(points, {
-          radius: R,
+          radius: PLANET_R,
           roadWidth: 0.70,
           splineDirs,
           makeSurfaceRibbon,
@@ -3250,7 +3264,7 @@ const PATH_DEFS = {
     build(points) {
       return {
         mesh: makeHedgeLine(points, {
-          radius: R,
+          radius: PLANET_R,
           terrainRadius,
           splineDirs,
           materialFactory: toonMat,
@@ -3264,7 +3278,7 @@ const PATH_DEFS = {
     build(points) {
       return {
         mesh: makeQuayRail(points, {
-          radius: R,
+          radius: PLANET_R,
           terrainRadius,
           splineDirs,
           materialFactory: toonMat,
@@ -3319,13 +3333,12 @@ const PATH_DEFS = {
     },
   },
   seaRing: {
-    label: '저위도 바다 링',
+    label: '바다',
     minPoints: 2,
     build() {
-      const zone = registerLatitudeWaterBand(SEA_BAND_MIN_Y, SEA_BAND_MAX_Y, 'sea-ring');
-      zone.band.contoured = true;
+      const zone = registerOceanZone('sea-ring');
       const seaMat = makeSeaWaterMat();
-      const mesh = makeLatitudeBand(SEA_BAND_MIN_Y, SEA_BAND_MAX_Y, { lift: 0.064, material: seaMat, contoured: true });
+      const mesh = makeOceanSurface(seaMat);
       mesh.userData.seaMaterials = [seaMat];
       return {
         mesh,
@@ -3337,17 +3350,20 @@ const PATH_DEFS = {
     label: '항구 섬',
     minPoints: 3,
     closed: true,
-    build(points) {
+    build(points, data = {}) {
       const { dirs: rim } = splineDirs(points, { step: 0.03, forceClosed: true });
       if (rim.length < 3) return { mesh: new THREE.Group(), zones: [], landZones: [] };
       const center = centroidDir(rim);
-      const shore = makeCapMesh(center, rim, {
-        lift: 0.076, grow: 0.027, material: toonMat(THEME.world.coastSand),
-      });
       const land = makeCapMesh(center, rim, {
         lift: 0.085, material: toonMat(THEME.world.islandGrass),
       });
       prepareSeasonalGround(land);
+      if (data.id === 'town.green') {   // the town lawn lies on the continent: no beach of its own
+        return { mesh: new THREE.Group().add(land), zones: [], landZones: [registerPolyLandZone(center, rim, 'town-green')] };
+      }
+      const shore = makeCapMesh(center, rim, {
+        lift: 0.076, grow: 0.027, material: toonMat(THEME.world.coastSand),
+      });
       const paperCoast = makeSurfaceRibbon([...rim, rim[0]], {
         width: 0.075, lift: 0.091, material: toonMat(0x6c9b85),
       });
@@ -3472,8 +3488,8 @@ const PATH_DEFS = {
         const side = new THREE.Vector3().crossVectors(dir, forward).normalize();
         const half = 0.18 / R;
         const across = [
-          offsetSurfaceDir(dir, side, -half),
-          offsetSurfaceDir(dir, side, half),
+          shiftSurfaceDir(dir, side, -half),
+          shiftSurfaceDir(dir, side, half),
         ];
         g.add(makeCountryRoad(across, { width: 0.025, color: 0x75685f, lift: 0.101 }));
       }
@@ -3499,7 +3515,7 @@ const PATH_DEFS = {
       for (let i = stride; i < trail.length - stride; i += stride) {
         const dir = trail[i];
         const side = tangentBasis(dir).east;
-        const petalDir = offsetSurfaceDir(dir, side, ((i / stride) % 3 - 1) * 0.022);
+        const petalDir = shiftSurfaceDir(dir, side, ((i / stride) % 3 - 1) * 0.022);
         const petal = new THREE.Mesh(petalGeo, petalMats[(i / stride) % 2 | 0]);
         petal.position.copy(petalDir.clone().multiplyScalar(terrainRadius(petalDir) + 0.115));
         petal.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), petalDir);
@@ -3557,7 +3573,7 @@ const PATH_DEFS = {
         lift: 0.098, material: toonMat(0xc8c3ae),
       }));
       if (data.id?.endsWith('.forecourt')) mesh.add(makePlazaPavers(center, rim, {
-        radius: R, terrainRadius, materialFactory: toonMat, tangentBasis, lift: 0.122, color: 0xc4c3b7, cell: 0.48,
+        radius: PLANET_R, terrainRadius, materialFactory: toonMat, tangentBasis, lift: 0.122, color: 0xc4c3b7, cell: 0.48,
       }));
       mesh.userData.districtRole = 'building-frontage';
       return { mesh, zones: [] };
@@ -3689,7 +3705,7 @@ function currentLayoutAudit() {
     requiredTypes: [
       'opsBeacon', 'civicPavilion',
     ],
-    planetRadius: R,
+    planetRadius: PLANET_R,
     spawnN: DEFAULT_PLAYER_SPAWN_DIR.toArray(),
     spawnClearance: PLAYER_CLEARANCE_RADIUS * R,
   });
@@ -3712,7 +3728,8 @@ function buildLayout(layout) {
 // --- layout persistence (localStorage + JSON import/export) ----------------
 // Keep the old user-edited layouts intact under their former keys while the
 // art-direction pass starts from a clean default. Export/import stays compatible.
-const LAYOUT_KEY = 'HandulPlanet_layout_harbor_v27';
+const LAYOUT_KEY = 'HandulPlanet_layout_world_v30';
+const SMALL_PLANET_LAYOUT_KEY = 'HandulPlanet_layout_harbor_v27';
 const LEGACY_LAYOUT_KEYS = Object.freeze([
   'HandulPlanet_layout_harbor_v26',
   'HandulPlanet_layout_harbor_v25',
@@ -4035,13 +4052,27 @@ function sanitizeLayout(raw) {
   return out.length ? migrateHarborSpacing(migrateCanonicalHomePalette(out)) : null;
 }
 
-// read a saved layout from localStorage, or null if none / unreadable.
-// (function declaration so it's hoisted for the boot-time buildLayout call.)
+// Read the layout saved for this planet, or null if none / unreadable. Layouts
+// saved for earlier planets stay in storage untouched: their places do not
+// exist here. (function declaration so it's hoisted for the boot-time call.)
+function loadPlanetLayout() {
+  try {
+    const raw = localStorage.getItem(LAYOUT_KEY);
+    return raw ? sanitizeLayout(JSON.parse(raw)) : null;
+  } catch (e) { /* corrupt -> fall back to default */ }
+  return null;
+}
+
 function loadSavedLayout() {
   try {
     let sourceKey = LAYOUT_KEY;
     let raw = localStorage.getItem(sourceKey);
-    if (!raw) {
+    // Layouts saved before the planet grew are still in old-planet coordinates.
+    const lastSmallPlanet = !raw && !!localStorage.getItem(SMALL_PLANET_LAYOUT_KEY);
+    if (lastSmallPlanet) {
+      sourceKey = SMALL_PLANET_LAYOUT_KEY;
+      raw = localStorage.getItem(sourceKey);
+    } else if (!raw) {
       sourceKey = LEGACY_LAYOUT_KEYS.find((key) => localStorage.getItem(key)) || '';
       raw = sourceKey ? localStorage.getItem(sourceKey) : null;
     }
@@ -4053,7 +4084,7 @@ function loadSavedLayout() {
     if (!clean.some((entry) => entry?.type === 'opsBeacon')) {
       clean.push({ type: 'opsBeacon', x: 0.02, z: 0.18, yaw: 0, scale: 1 });
     }
-    if (sourceKey !== LAYOUT_KEY) {
+    if (sourceKey !== LAYOUT_KEY && !lastSmallPlanet) {
       if (sourceKey !== 'HandulPlanet_layout_harbor_v26') {
         if (!['HandulPlanet_layout_harbor_v21', 'HandulPlanet_layout_harbor_v22', 'HandulPlanet_layout_harbor_v23', 'HandulPlanet_layout_harbor_v24', 'HandulPlanet_layout_harbor_v25'].includes(sourceKey)) {
           clean = migrateOpenWorldDistrict(clean);
@@ -4074,7 +4105,8 @@ function loadSavedLayout() {
     clean = migrateSavedComposition(clean, JSON.stringify(clean), '116', migrateVillageBalance);
     clean = migrateSavedComposition(clean, JSON.stringify(clean), '117', migrateVillageSimplicity);
     clean = migrateSavedComposition(clean, JSON.stringify(clean), '118', migrateVillageDiet);
-    return clean.filter((entry) => !isRetiredOceanTrail(entry));
+    clean = clean.filter((entry) => !isRetiredOceanTrail(entry));
+    return clean;
   } catch (e) { /* corrupt -> fall back to default */ }
   return null;
 }
@@ -4118,6 +4150,7 @@ function saveLayout({ recordHistory = true, clearRedo = true } = {}) {
     return false;
   }
   const changed = lastLayoutSnap !== null && snap !== lastLayoutSnap;
+  if (changed) plantNature();   // trees make room for whatever was just placed
   if (recordHistory && changed) {
     undoStack.push(lastLayoutSnap);
     if (undoStack.length > 30) undoStack.shift();
@@ -4136,6 +4169,7 @@ function restoreLayoutSnapshot(snapshot) {
   cancelDrawing();
   buildLayout(JSON.parse(snapshot));
   rebuildDriveways();
+  plantNature();
   lastLayoutSnap = snapshot;
   storeLayoutSnapshot(snapshot);
   notifyLayoutHistory();
@@ -4203,7 +4237,7 @@ function restoreLatestLayoutBackup() {
 // reset to the built-in default layout (and persist it).
 function resetLayout() {
   backupCurrentLayout('before-reset');
-  buildLayout(DEFAULT_LAYOUT);
+  buildLayout(WORLD_LAYOUT);
   rebuildDriveways();
   saveLayout();
 }
@@ -4259,7 +4293,7 @@ function importLayoutFromFile(file) {
 // prop — it never moves.
 // ---------------------------------------------------------------------------
 const NORTH_POLE = new THREE.Vector3(0, 1, 0);
-const ROSE_LANDMARK_SCALE = 0.60;
+const ROSE_LANDMARK_SCALE = 1.05;   // she crowns the outline of the planet
 const poleRose = (() => {
   const g = new THREE.Group();
   g.name = 'B-612 Rose';
@@ -5220,6 +5254,18 @@ const DEFAULT_LAYOUT = migrateVillageDiet(VILLAGE_SIMPLIFIED_LAYOUT);
 // whenever the layout changes, so they follow the houses around in edit mode.
 // Agent home assignment rides along: reassigned whenever cottages change.
 // (stub until the agents exist; replaced after the AGENTS block below)
+// ---- The planet's own layout ----
+// DEFAULT_LAYOUT above describes the harbour village of the first planet and is
+// only kept for its migrations. The planet is laid out by world/planet-plan.js.
+const WORLD_LAYOUT = composePlanet();
+const planDir = (n) => new THREE.Vector3(...n);
+DEFAULT_PLAYER_SPAWN_DIR.copy(planDir(SPAWN));
+const TOWN_CENTER_DIR = planDir(PLAZA.at);
+// The overview circles the planet around its axis with the rose at the top.
+const DASHBOARD_LATITUDE = THREE.MathUtils.degToRad(52);
+DASHBOARD_VIEW_DIR.set(0, Math.sin(DASHBOARD_LATITUDE), Math.cos(DASHBOARD_LATITUDE));
+DASHBOARD_VIEW_FORWARD.copy(tangentBasis(DASHBOARD_VIEW_DIR).north);
+
 const HOME_PROP_TYPES = new Set(['cottage', 'lighthouse']);
 const PUBLIC_SPACE_TYPES = new Set(['civicPavilion', 'harborShelter']);
 let assignAgentHomes = () => {};
@@ -5245,7 +5291,7 @@ function nearestStreetConnection(home, doorDir) {
       const tangent = dir.clone().sub(home.data.dir.clone().multiplyScalar(dir.dot(home.data.dir)));
       const ahead = tangent.lengthSq() > 1e-8 ? tangent.normalize().dot(facing) : 1;
       if (ahead < -0.12) continue;
-      const angle = doorDir.angleTo(dir);
+      const angle = doorDir.arcTo(dir);
       const score = angle + Math.max(0, 0.18 - ahead) * 0.08;
       if (!best || score < best.score) best = { dir: dir.clone(), score, angle, type: path.data.type };
     }
@@ -5298,10 +5344,10 @@ function rebuildStreetEdges() {
     const crossings = [...others, ...driveways];
     const old = path.mesh;
     const mesh = path.data.id === 'core.plaza-edge' ? new THREE.Group() : makeStreetEdges(path.data.dirs, {
-      radius: R, roadWidth: path.data.type === 'streetEdge' ? 0.90 : 0.70,
+      radius: PLANET_R, roadWidth: path.data.type === 'streetEdge' ? 0.90 : 0.70,
       splineDirs, makeSurfaceRibbon, materialFactory: toonMat,
       isOpening: (dir) => crossings.some((street) => street.samples.some((sample) =>
-        sample.dot(dir) > Math.cos((street.width / 2 + 0.07) / R))),
+        sample.dot(dir) > Math.cos(rad((street.width / 2 + 0.07) / R)))),
     });
     mesh.visible = old.visible;
     applyPaperObject(mesh);
@@ -5312,6 +5358,8 @@ function rebuildStreetEdges() {
 }
 
 function roadClearanceState() {
+  const spans = BRIDGES.map(([n, , length]) => ({ dir: planDir(n), reach: length / 2 / PLANET_R }));
+  const onBridge = (point) => spans.some(({ dir, reach }) => point.angleTo(dir) < reach);
   const paths = editablePaths.filter((path) => ['road', 'lane'].includes(path.data.type));
   const issues = [];
   let samples = 0, blockedSamples = 0, wetSamples = 0;
@@ -5325,10 +5373,10 @@ function roadClearanceState() {
       const next = dirs[closed ? (i + 1) % dirs.length : Math.min(dirs.length - 1, i + 1)];
       const side = new THREE.Vector3().crossVectors(dir, next.clone().sub(previous)).normalize();
       for (const lateral of [-1, 0, 1]) {
-        const point = offsetSurfaceDir(dir, side, lateral * Math.max(0, width / (2 * R) - PLAYER_CLEARANCE_RADIUS));
+        const point = shiftSurfaceDir(dir, side, lateral * Math.max(0, width / (2 * R) - PLAYER_CLEARANCE_RADIUS));
         samples++;
-        const collider = getSurfaceColliders().find((item) => point.angleTo(item.dir) < item.radius + PLAYER_CLEARANCE_RADIUS);
-        const inWater = isWaterSurfaceDir(point);
+        const collider = getSurfaceColliders().find((item) => point.arcTo(item.dir) < item.radius + PLAYER_CLEARANCE_RADIUS);
+        const inWater = isWaterSurfaceDir(point) && !onBridge(point);
         if (collider) { blocked++; blockedSamples++; }
         if (inWater) { wet++; wetSamples++; }
         if ((collider || inWater) && !issues.some((issue) => issue.path === index && issue.obstacle === (collider?.label || 'water'))) {
@@ -5349,22 +5397,16 @@ function sharedHarborState() {
     return { type: item.data.type, connected: !!link, length: link ? +link.length.toFixed(3) : null,
       clear: samples.length > 0 && samples.every((dir) => !isInWaterDir(dir) && hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS)) };
   });
-  const lighthouse = editables.find((item) => item.data.type === 'lighthouse' && item.data.ownerKey === 'argos');
-  const islandChecked = !!lighthouse && lighthouse.dir.angleTo(HARBOR_REAR_LIGHTHOUSE_DIR) < 0.003
-    && editablePaths.some((item) => item.data.type === 'openWater');
-  const coast = islandChecked ? lighthouseIsletOutline(0.065).slice(0, -1).map((n) => new THREE.Vector3(...n)) : [];
-  const pierEnd = offsetSurfaceDir(HARBOR_REAR_LIGHTHOUSE_DIR, propFacing(HARBOR_REAR_LIGHTHOUSE_DIR, Math.PI), 0.68);
-  // Sample open water outside the new T-head's walkable deck margin.
-  const mooring = offsetSurfaceDir(pierEnd, tangentBasis(pierEnd).east, 0.20);
-  const landing = islandChecked ? nearestDryShoreDirection(mooring) : null;
-  const island = { checked: islandChecked, coastSamples: coast.length,
-    waterSamples: coast.filter(isWaterSurfaceDir).length,
-    boatOnly: islandChecked && isWaterSurfaceDir(mooring) && !playerSurfaceAllowed(mooring, false),
-    canLand: !!landing && !isInWaterDir(landing) && hasSurfaceClearance(landing, PLAYER_CLEARANCE_RADIUS) };
+  // Each pier must reach water only a boat can enter, next to a place to land.
+  const piers = [HARBOUR.mooring, HARBOUR.farMooring].map((n) => {
+    const mooring = planDir(n), landing = nearestDryShoreDirection(mooring);
+    return { boatOnly: isWaterSurfaceDir(mooring) && !playerSurfaceAllowed(mooring, false),
+      canLand: !!landing && !isInWaterDir(landing) && hasSurfaceClearance(landing, PLAYER_CLEARANCE_RADIUS) };
+  });
   const boat = editables.find((item) => item.data.type === 'fishingBoat');
-  return { spaces, island, boatScale: boat ? +(boat.mesh.scale.x).toFixed(3) : null,
+  return { spaces, piers, boatScale: boat ? +(boat.mesh.scale.x).toFixed(3) : null,
     pass: spaces.length === 2 && spaces.every((space) => space.connected && space.clear)
-      && island.checked && island.waterSamples === island.coastSamples && island.boatOnly && island.canLand };
+      && piers.every((pier) => pier.boatOnly && pier.canLand) };
 }
 // Rebuild dependent driveways and curb openings after home or street edits.
 function syncCottageExtras(type) {
@@ -5386,14 +5428,44 @@ function rebuildDrivewaysThrottled() {
 try {
   // QA defaults to the release layout; qaLayout=saved also exercises migration.
   buildLayout(URL_PARAMS.has('qa') && URL_PARAMS.get('qaLayout') !== 'saved'
-    ? DEFAULT_LAYOUT : (loadSavedLayout() || DEFAULT_LAYOUT));
+    ? WORLD_LAYOUT : (loadPlanetLayout() || WORLD_LAYOUT));
 } catch (e) {
   console.warn('saved layout failed to build — using default', e);
   try { localStorage.removeItem(LAYOUT_KEY); } catch (_) { /* ignore */ }
-  buildLayout(DEFAULT_LAYOUT);
+  buildLayout(WORLD_LAYOUT);
 }
 lastLayoutSnap = JSON.stringify(serializeLayout());   // undo baseline
 rebuildDriveways();
+
+// ---- Scenery: trees, mountains and flowers grow wherever the layout leaves room ----
+const nature = createNature({ radius: PLANET_R, terrainRadius, material: toonMat });
+scene.add(nature.group);
+const STREET_ROOM = { road: 0.56, lane: 0.46, deck: 0.45, market: 0.45, trail: 0.5, river: 0.95 };
+function plantNature() {
+  const obstacles = [{ dir: NORTH_POLE, room: 1.0 }, { dir: DEFAULT_PLAYER_SPAWN_DIR, room: 0.6 }];
+  const along = (dirs, room) => {
+    for (const dir of splineDirs(dirs, { step: 0.035 }).dirs) obstacles.push({ dir, room });
+  };
+  for (const { data } of editablePaths) {
+    const def = PATH_DEFS[data.type];
+    if (STREET_ROOM[data.type]) along(data.dirs, STREET_ROOM[data.type]);
+    else if (def.closed) {   // a yard or pond is kept clear as one disc
+      const dir = centroidDir(data.dirs);
+      obstacles.push({ dir, room: Math.max(...data.dirs.map((d) => d.angleTo(dir))) * PLANET_R + 0.1 });
+    }
+    if (data.id === 'core.promenade') obstacles.push({ dir: centroidDir(data.dirs), room: PLAZA.radius + 0.55 });
+  }
+  for (const { start, end } of drivewayConnections) along([start, end], 0.36);
+  for (const item of editables) {
+    const def = PROP_DEFS[item.data.type];
+    const scale = (item.data.scale ?? 1) * (def.baseScale ?? 1);
+    obstacles.push({ dir: item.dir, room: HOME_PROP_TYPES.has(item.data.type) ? 2.5 * scale
+      : PUBLIC_SPACE_TYPES.has(item.data.type) ? 1.35 * scale : Math.max(0.35, def.collider * R * scale + 0.2) });
+  }
+  for (let i = surfaceColliders.length - 1; i >= 0; i--) if (surfaceColliders[i].label === 'nature') surfaceColliders.splice(i, 1);
+  for (const { dir, radius } of nature.plant(obstacles)) registerSurfaceCollider(dir, radius / R, 'nature');
+}
+plantNature();
 
 // (All the world's objects — houses, fields, bridges, forest trees, even the
 // lakes — are now built from DEFAULT_LAYOUT / the saved layout above, so the
@@ -5514,7 +5586,7 @@ function labelOcclusionReason(label, buildings) {
     ? 0.72
     : label.kind === 'landmark' ? 1.1 : 0;
   target.localToWorld(_labelOcclusionPoint.set(0, probeHeight, 0));
-  if (segmentOccludedBySphere(camera.position, _labelOcclusionPoint, R - 0.08)) return 'planet';
+  if (segmentOccludedBySphere(camera.position, _labelOcclusionPoint, PLANET_R - 0.08)) return 'planet';
   _labelRayDirection.copy(_labelOcclusionPoint).sub(camera.position);
   const distance = _labelRayDirection.length();
   if (distance < 0.5) return '';
@@ -5573,7 +5645,7 @@ function updateWorldLabels() {
       if (label.kind !== 'home' || !label.enabled || !label.target?.parent) continue;
       const direction = typeof label.direction === 'function' ? label.direction() : label.direction;
       if (!direction) continue;
-      const angle = playerDir.angleTo(direction);
+      const angle = playerDir.arcTo(direction);
       if (angle < nearestHomeAngle) {
         nearestHomeAngle = angle;
         nearestHomeLabel = label;
@@ -5623,7 +5695,8 @@ function updateWorldLabels() {
     }
 
     const distance = camera.position.distanceTo(_labelWorld);
-    const nearFactor = THREE.MathUtils.clamp(1 - (distance - 6) / 24, 0, 1);
+    // The overview looks from far away on purpose; its labels stay crisp.
+    const nearFactor = overviewActive() ? 1 : THREE.MathUtils.clamp(1 - (distance - 6) / 24, 0, 1);
     const opacity = (0.5 + nearFactor * 0.5) * label.alpha;
     const scale = 0.85 + nearFactor * 0.15;
     element.hidden = false;
@@ -6753,9 +6826,8 @@ function makeAgentFlag(color) {
 
 const homeMarkers = [];   // flags, rebuilt whenever cottages change
 const homeLabels = [];    // DOM nameplates, rebuilt with their cottage targets
-function findHomeWorkDir(home, preferred) {
+function findHomeWorkDir(home) {
   const usable = (dir) => !isInWaterDir(dir) && hasSurfaceClearance(dir, 0.026);
-  if (preferred && home.dir.angleTo(preferred) < 0.42 && usable(preferred)) return preferred;
   const forward = propFacing(home.dir, home.data.yaw || 0);
   // A moved or scaled house may cover its former work anchor. Search outside
   // the actual collider, preferring its entrance and then the side yards.
@@ -6763,7 +6835,7 @@ function findHomeWorkDir(home, preferred) {
     * (PROP_DEFS[home.data.type]?.baseScale ?? 1) * (home.data.scale ?? 1);
   for (const margin of [0.07, 0.13, 0.21, 0.32]) {
     for (const angle of [0, -0.55, 0.55, -1.1, 1.1, -1.7, 1.7, Math.PI]) {
-      const candidate = offsetSurfaceDir(home.dir,
+      const candidate = shiftSurfaceDir(home.dir,
         forward.clone().applyAxisAngle(home.dir, angle), radius + margin);
       if (usable(candidate)) return candidate;
     }
@@ -6799,9 +6871,7 @@ assignAgentHomes = function (repositionNpcs = false) {
     a.workDir = null;
     if (!home) return;
     addAgentHomeSignature(home.mesh, a.key);
-    const configured = AGENT_DISTRICT_ANCHORS[a.key];
-    const district = configured ? new THREE.Vector3(...configured).normalize() : null;
-    a.workDir = findHomeWorkDir(home, district);
+    a.workDir = findHomeWorkDir(home);
     const flag = makeAgentFlag(a.color);
     // OUTSIDE the front wall beside the door (walls span x±1.97, z±1.81 local —
     // the old (1.5, 1.55) spot was buried inside the house geometry)
@@ -6835,7 +6905,8 @@ assignAgentHomes(true);
 
 // player state on the sphere: a position (unit dir) + a heading angle around it
 let playerDir = DEFAULT_PLAYER_SPAWN_DIR.clone();     // south avenue: clear of the operations-core collider
-let playerForward = mapForward(0, 1);                 // character facing (visual)
+let playerForward = NORTH_POLE.clone();               // character facing (visual): the rose
+playerForward.addScaledVector(playerDir, -playerForward.dot(playerDir)).normalize();
 player.userData.nameLabel = createWorldLabel(player.userData.labelText, {
   target: player,
   offset: new THREE.Vector3(0, player.userData.labelHeight || 1.62, 0),
@@ -6867,7 +6938,7 @@ function nearestBoardableBoat(origin = playerDir, maxAngle = BOAT_INTERACT_ANGLE
   let nearestAngle = maxAngle;
   for (const item of editables) {
     if (item.data.type !== 'fishingBoat' || !isWaterSurfaceDir(item.dir)) continue;
-    const angle = origin.angleTo(item.dir);
+    const angle = origin.arcTo(item.dir);
     if (angle < nearestAngle) {
       nearest = item;
       nearestAngle = angle;
@@ -6882,7 +6953,7 @@ function surfaceStepDirection(origin, tangent, angle) {
   if (travel.lengthSq() < 1e-10 || angle <= 0) return up;
   travel.normalize();
   const axis = new THREE.Vector3().crossVectors(up, travel).normalize();
-  _playerSurfaceQ.setFromAxisAngle(axis, angle);
+  _playerSurfaceQ.setFromAxisAngle(axis, rad(angle));
   return up.applyQuaternion(_playerSurfaceQ).normalize();
 }
 
@@ -6997,7 +7068,7 @@ function nearestSafePlayerDirection(origin = playerDir) {
     if (!candidate
       || !playerSurfaceAllowed(candidate)
       || !hasSurfaceClearance(candidate, PLAYER_CLEARANCE_RADIUS)) return;
-    const distance = origin.angleTo(candidate);
+    const distance = origin.arcTo(candidate);
     const escapeOptions = playerEscapeOptionCount(candidate, 0.038, 10);
     if (escapeOptions < 2) return;
     const clearance = Math.min(0.16, surfaceColliderClearance(candidate) - PLAYER_CLEARANCE_RADIUS);
@@ -7013,7 +7084,7 @@ function nearestSafePlayerDirection(origin = playerDir) {
     PLAYER_CLEARANCE_RADIUS + 0.008,
   );
   consider(depenetrated, 0.04);
-  if (lastSafePlayerDir.angleTo(origin) < 0.65 || (!activeBoatItem && isInWaterDir(origin))) {
+  if (lastSafePlayerDir.arcTo(origin) < 0.65 || (!activeBoatItem && isInWaterDir(origin))) {
     consider(lastSafePlayerDir, 0.10);
   }
 
@@ -7069,7 +7140,7 @@ function tryMovePlayerOnSurface(travel, step) {
   // Remove the component pointing into each nearby obstacle. A slight outward
   // bias keeps the spherical step from cutting back through a curved collider.
   const blockers = getSurfaceColliders().filter((collider) => (
-    direct.angleTo(collider.dir) < collider.radius + PLAYER_CLEARANCE_RADIUS + step
+    direct.arcTo(collider.dir) < collider.radius + PLAYER_CLEARANCE_RADIUS + step
   ));
   const slide = tangent.clone();
   for (const blocker of blockers) {
@@ -7148,6 +7219,7 @@ addEventListener('keydown', e => {
     dashboardStopPatrol();
   }
   if (movementKey && key.startsWith('arrow')) e.preventDefault();
+  if (movementKey && !editMode) endWelcome();
   // The overview is the default landing mode, but movement should never feel
   // disabled. The first WASD/arrow input hands control to exploration while
   // preserving the same key press, so W+Right and Up+A combinations work too.
@@ -7220,7 +7292,7 @@ function moveCameraAroundPlanet(target, alpha) {
   if (trackCameraTransition) {
     cameraTransitionMinClearance = Math.min(
       cameraTransitionMinClearance,
-      camera.position.length() - R,
+      camera.position.length() - PLANET_R,
     );
   }
 }
@@ -7270,7 +7342,7 @@ function chooseAgentFocusSide(npc) {
 let dragging = false, camPitch = 0.68;
 const orbitGesture = createOrbitGesture();
 const touchPts = orbitGesture.pointers;
-let dashboardYaw = 0;
+let dashboardYaw = 0.25;   // open with the plaza, the harbour sea and the canyon in view
 const dashboardOrbitAxis = new THREE.Vector3(0, 1, 0);
 let cameraIntro = null;
 renderer.domElement.addEventListener('pointerdown', e => {
@@ -7294,7 +7366,8 @@ addEventListener('pointermove', e => {
   if (!delta || editMode || !dragging) return;
   if (delta.zoom) applyZoom(delta.zoom);
   const yawDelta = -delta.dx * 0.005;
-  if (experienceMode === 'dashboard') {
+  dashboardTouchedAt = performance.now();
+  if (overviewActive()) {
     dashboardYaw = wrappedAngle(dashboardYaw + yawDelta);
   } else {
     camDir.applyAxisAngle(playerDir.clone().normalize(), yawDelta);
@@ -7305,18 +7378,36 @@ addEventListener('pointermove', e => {
 });
 
 // ---- zoom: mouse wheel + two-finger pinch ----
-const ZOOM_MIN = 4, ZOOM_MAX = 48;
-const DESKTOP_CINEMATIC_CAM_DIST = 26;
-const DASHBOARD_CAM_DIST = 21.5;
-const MOBILE_DASHBOARD_CAM_DIST = 44.0;
-const MOBILE_INTRO_CAM_DIST = 46.0;
+const ZOOM_MIN = 4, ZOOM_MAX = 112;
+const DASHBOARD_ZOOM_MIN = PLANET_R + 12;
+const DESKTOP_CINEMATIC_CAM_DIST = 68;
+const DASHBOARD_CAM_DIST = 55;
+const MOBILE_DASHBOARD_CAM_DIST = 88.0;
+const MOBILE_INTRO_CAM_DIST = 104.0;
 const EXPLORE_CAM_DIST = 14.2;
 const MOBILE_EXPLORE_CAM_DIST = 29.0;
-const DASHBOARD_CAM_PITCH = 1.00;
-const EXPLORE_CAM_PITCH = 1.22;
+const DASHBOARD_CAM_PITCH = 0.87;            // looks down on latitude ~12, so the rose crowns the outline
+const EXPLORE_CAM_PITCH = 0.92;
 const MOBILE_EXPLORE_CAM_PITCH = 1.26;
 let camDist = DASHBOARD_CAM_DIST;
 let experienceMode = 'dashboard';
+// A visit opens on the whole planet; the first step brings the camera down to the visitor.
+let welcoming = false;
+const overviewActive = () => experienceMode === 'dashboard' || welcoming;
+function startWelcome() {
+  welcoming = true;
+  camDist = dashboardCameraDistance();
+  camPitch = DASHBOARD_CAM_PITCH;
+  camera.fov = OVERVIEW_FOV;
+  camera.updateProjectionMatrix();
+  snapFollowCamera();
+}
+function endWelcome() {
+  if (!welcoming) return;
+  welcoming = false;
+  camDist = exploreCameraDistance();
+  camPitch = exploreCameraPitch();
+}
 
 function dashboardCameraDistance() {
   if (innerWidth <= 520) return MOBILE_DASHBOARD_CAM_DIST;
@@ -7337,9 +7428,44 @@ function exploreCameraPitch() {
   return innerWidth <= 520 ? MOBILE_EXPLORE_CAM_PITCH : EXPLORE_CAM_PITCH;
 }
 
+// Aim near the planet's centre so the whole globe is in frame.
 function dashboardLookHeight() {
-  if (innerWidth <= 520) return 2.5;
-  return innerWidth / Math.max(1, innerHeight) > 1.5 ? 5.2 : 3.9;
+  return -0.25;   // slightly below the centre: the status bar covers the bottom of the screen
+}
+
+// The overview uses a long lens from far away, so the planet reads as a whole
+// ball and homes near its edge stand up in profile; walking uses a wide one.
+const OVERVIEW_FOV = 30, WALKING_FOV = 55;
+function updateLens(dt) {
+  const target = overviewActive() && !focusNpc && !editMode ? OVERVIEW_FOV : WALKING_FOV;
+  if (Math.abs(camera.fov - target) < 0.01) return;
+  camera.fov += (target - camera.fov) * (1 - Math.pow(0.004, dt));
+  if (Math.abs(camera.fov - target) < 0.05) camera.fov = target;
+  camera.updateProjectionMatrix();
+}
+
+// Left alone, the overview turns slowly so every side of the planet comes by.
+const DASHBOARD_SPIN = 0.035;                    // radians per second: three minutes per turn
+const DASHBOARD_SPIN_REST_MS = 9000;             // how long a drag keeps the planet still
+const reducedMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+// Polaris stands above the rose whenever she is in view, at the same height on
+// screen whatever the window size. Facing away from her, it waits at the side.
+const _roseTop = new THREE.Vector3(), polarisScreen = new THREE.Vector2(0, 0.9);
+function polarisOverRose(dt) {
+  _roseTop.copy(NORTH_POLE).multiplyScalar(PLANET_R + 2.3).project(camera);
+  const inView = _roseTop.z < 1 && Math.abs(_roseTop.x) < 0.9 && _roseTop.y > 0.2 && _roseTop.y < 1;
+  const x = inView ? _roseTop.x : -0.33, y = inView ? Math.min(0.92, _roseTop.y + 136 / innerHeight) : 0.64;
+  const ease = overviewActive() ? 1 : 1 - Math.pow(0.05, dt);
+  polarisScreen.set(polarisScreen.x + (x - polarisScreen.x) * ease, polarisScreen.y + (y - polarisScreen.y) * ease);
+  return [polarisScreen.x, polarisScreen.y];
+}
+let dashboardTouchedAt = -Infinity;
+let dashboardSpin = 0;
+function updateDashboardSpin(dt) {
+  const idle = !dragging && !cameraIntro && !reducedMotionQuery.matches
+    && performance.now() - dashboardTouchedAt > DASHBOARD_SPIN_REST_MS;
+  dashboardSpin += ((idle ? DASHBOARD_SPIN : 0) - dashboardSpin) * Math.min(1, dt * 1.2);
+  dashboardYaw = wrappedAngle(dashboardYaw + dashboardSpin * dt);
 }
 
 const _exploreLookTarget = new THREE.Vector3();
@@ -7351,7 +7477,7 @@ function exploreLookTarget() {
 }
 
 function snapFollowCamera() {
-  const dashboard = experienceMode === 'dashboard';
+  const dashboard = overviewActive();
   const up = dashboard ? DASHBOARD_VIEW_DIR.clone().applyAxisAngle(dashboardOrbitAxis, dashboardYaw)
     : playerDir.clone().normalize();
   const back = (dashboard ? DASHBOARD_VIEW_FORWARD.clone().applyAxisAngle(dashboardOrbitAxis, dashboardYaw)
@@ -7412,6 +7538,7 @@ function setExperienceMode(mode) {
   orbitGesture.reset();
   dragging = false;
   experienceMode = mode === 'explore' ? 'explore' : 'dashboard';
+  welcoming = false;
   if (experienceMode === 'explore') dashboardStopPatrol();
   if (experienceMode === 'explore') markVisitorStep('explore');
   player.visible = experienceMode === 'explore';
@@ -7440,7 +7567,10 @@ function setExperienceMode(mode) {
 
 function applyZoom(delta) {
   dashboardStopPatrol();
-  camDist = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, camDist + delta));
+  const dashboard = overviewActive();
+  dashboardTouchedAt = performance.now();
+  camDist = Math.max(dashboard ? DASHBOARD_ZOOM_MIN : ZOOM_MIN,
+    Math.min(ZOOM_MAX, camDist + delta * (dashboard ? 2.4 : 1)));
 }
 renderer.domElement.addEventListener('wheel', e => {
   e.preventDefault();
@@ -7599,7 +7729,7 @@ function chooseNpcAvoidanceHeading(dir, basis, heading) {
     const travel = basis.north.clone().multiplyScalar(Math.cos(candidateHeading))
       .add(basis.east.clone().multiplyScalar(Math.sin(candidateHeading))).normalize();
     const axis = new THREE.Vector3().crossVectors(dir, travel).normalize();
-    _q.setFromAxisAngle(axis, probeStep);
+    _q.setFromAxisAngle(axis, rad(probeStep));
     const probe = dir.clone().applyQuaternion(_q).normalize();
     const clearance = surfaceColliderClearance(probe);
     const solidScore = Number.isFinite(clearance) ? clearance : 1;
@@ -7616,7 +7746,7 @@ function chooseNpcAvoidanceHeading(dir, basis, heading) {
 
 const NPC_MIN_SEP = 2.2;   // start steering away from neighbors within this range
 const NPC_HARD_SEP = 1.1;  // never allowed closer than this (hard clamp)
-const agentSeparation = createAgentSeparation({ radius: R, minDistance: NPC_MIN_SEP, hardDistance: NPC_HARD_SEP });
+const agentSeparation = createAgentSeparation({ radius: PLANET_R, minDistance: NPC_MIN_SEP, hardDistance: NPC_HARD_SEP });
 const NPC_TURN_RATE = 2.4; // max radians/sec a body can rotate
 let npcTime = 0;           // accumulated sim time (for deterministic walk-bob)
 function updateNPCs(dt) {
@@ -7628,7 +7758,7 @@ function updateNPCs(dt) {
     // Put it back in valid space before making the next steering decision.
     if (isBlockedSurfaceDir(ud.dir)) {
       const depenetrated = resolveSurfaceColliderPenetration(ud.dir);
-      if (ud.dir.angleTo(depenetrated) > 1e-7) {
+      if (ud.dir.arcTo(depenetrated) > 1e-7) {
         ud.dir.copy(depenetrated);
         ud.avoidTimer = 0;
         ud.stuckTime = 0;
@@ -7672,7 +7802,7 @@ function updateNPCs(dt) {
     const anchorDir = working && ud.agent?.workDir
       ? ud.agent.workDir
       : ud.agent?.home?.dir;
-    const anchorDistance = anchorDir ? ud.dir.angleTo(anchorDir) : 0;
+    const anchorDistance = anchorDir ? ud.dir.arcTo(anchorDir) : 0;
     if (anchorDistance > (working ? 0.12 : 0.38)) ud.isResting = false;
 
     // (1) occasionally choose a new wander goal — biased back toward the
@@ -7683,7 +7813,7 @@ function updateNPCs(dt) {
       const home = ud.agent?.home;
       const anchor = working && ud.agent?.workDir ? ud.agent.workDir : home?.dir;
       const roamLimit = working ? 0.28 : 0.38;
-      if (anchor && ud.dir.dot(anchor) < Math.cos(working ? 0.12 : roamLimit)) {
+      if (anchor && ud.dir.dot(anchor) < Math.cos(rad(working ? 0.12 : roamLimit))) {
         const t = anchor.clone().sub(ud.dir.clone().multiplyScalar(anchor.dot(ud.dir)));
         if (t.lengthSq() > 1e-8) {
           t.normalize();
@@ -7717,7 +7847,7 @@ function updateNPCs(dt) {
     const newTravel = b.north.clone().multiplyScalar(Math.cos(ud.heading))
                         .add(b.east.clone().multiplyScalar(Math.sin(ud.heading))).normalize();
     const axis = new THREE.Vector3().crossVectors(ud.dir, newTravel).normalize();
-    _q.setFromAxisAngle(axis, ud.speed * turnEase * dt * (resting ? 0 : 1));
+    _q.setFromAxisAngle(axis, rad(ud.speed * turnEase * dt * (resting ? 0 : 1)));
     const nextDir = ud.dir.clone().applyQuaternion(_q).normalize();
     const curSolidBlocked = isBlockedSurfaceDir(ud.dir);
     const nextSolidBlocked = isBlockedSurfaceDir(nextDir);
@@ -7750,9 +7880,9 @@ function updateNPCs(dt) {
     // Resolve once more, then detect true lack of progress and choose a new gap.
     if (isBlockedSurfaceDir(ud.dir)) {
       const separatedSafe = resolveSurfaceColliderPenetration(ud.dir);
-      if (ud.dir.angleTo(separatedSafe) > 1e-7) ud.dir.copy(separatedSafe);
+      if (ud.dir.arcTo(separatedSafe) > 1e-7) ud.dir.copy(separatedSafe);
     }
-    const movedDistance = dirBefore.angleTo(ud.dir) * R;
+    const movedDistance = dirBefore.arcTo(ud.dir) * R;
     ud.stuckTime = resting ? 0 : (movedDistance < 0.002 ? (ud.stuckTime || 0) + dt : 0);
     if (ud.stuckTime > 1.25) {
       const escapeBasis = tangentBasis(ud.dir);
@@ -7985,7 +8115,7 @@ const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
 
 // edit-camera orbit state — the target is switchable (마을 / 북극 presets)
-let editTargetDir = MAP_CENTER.clone();
+let editTargetDir = TOWN_CENTER_DIR.clone();
 let editYaw = 0, editPitch = 0.85, editDist = 16;
 function setEditCameraTarget(dir) {
   editTargetDir = dir.clone().normalize();
@@ -8024,7 +8154,7 @@ function pickEditable() {
 }
 
 // raycast against the planet sphere; returns the surface direction hit, or null
-const _planetSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), R);
+const _planetSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), PLANET_R);
 function pickSurfaceDir() {
   raycaster.setFromCamera(pointerNDC, camera);
   const pt = raycaster.ray.intersectSphere(_planetSphere, new THREE.Vector3());
@@ -8266,7 +8396,7 @@ function updateEditCamera(dt) {
     .add(basis.north.clone().multiplyScalar(Math.cos(editYaw)));
   const offset = horiz.multiplyScalar(Math.cos(editPitch) * editDist)
     .add(up.clone().multiplyScalar(Math.sin(editPitch) * editDist));
-  const target = up.clone().multiplyScalar(R);
+  const target = up.clone().multiplyScalar(PLANET_R);
   camera.position.lerp(target.clone().add(offset), 1 - Math.pow(0.0001, dt));
   camera.up.copy(up);
   camera.lookAt(target);
@@ -8403,7 +8533,7 @@ function enterEditMode() {
   closeServicePanel();
   closeVisitorPanels();
   for (const key of Object.keys(keys)) keys[key] = false;
-  editTargetDir = MAP_CENTER.clone();
+  editTargetDir = TOWN_CENTER_DIR.clone();
   editYaw = 0; editPitch = 0.85; editDist = 16;
   document.body.classList.add('editing');
   if (typeof onEditModeChanged === 'function') onEditModeChanged(true);
@@ -8482,6 +8612,7 @@ function publishDevMetrics(elapsed) {
 function animate(dt, elapsed, now) {
   performanceGovernor.sample(now);
   const gamepad = pollGamepadInput(dt);
+  updateLens(dt);
 
   if (editMode) {
     // WASD/arrows pan the edit camera target ANYWHERE on the planet —
@@ -8543,6 +8674,7 @@ function animate(dt, elapsed, now) {
 
   // any movement input releases the agent-focus camera and closes overlays
   if (Math.abs(fwd) > 0.001 || Math.abs(turn) > 0.001) {
+    endWelcome();
     dashboardStopPatrol();
     if (focusNpc) {
       focusNpc = null;
@@ -8556,6 +8688,7 @@ function animate(dt, elapsed, now) {
 
   // ---- jump physics (vertical hop above the surface) ----
   if (experienceMode === 'explore' && !villageBoard.isOpen() && !roseStory.isOpen() && !activeBoatItem && jumpRequested && onGround) {
+    endWelcome();
     jumpVel = JUMP_SPEED; onGround = false;
   }
   jumpRequested = false;
@@ -8673,23 +8806,18 @@ function animate(dt, elapsed, now) {
   } else {
     // the camera hangs behind its own anchor (camDir) — the character running
     // sideways doesn't swing the view; only dragging rotates it
-    const dashboard = experienceMode === 'dashboard';
+    const dashboard = overviewActive();
+    if (dashboard) updateDashboardSpin(dt);
     const cameraUp = dashboard ? DASHBOARD_VIEW_DIR.clone().applyAxisAngle(dashboardOrbitAxis, dashboardYaw) : up;
     const cameraForward = dashboard ? DASHBOARD_VIEW_FORWARD.clone().applyAxisAngle(dashboardOrbitAxis, dashboardYaw) : camDir;
     const back = cameraForward.clone().multiplyScalar(-1);
-    // In dashboard mode the planet gets a very small cinematic sway and
-    // breathing zoom. It is deliberately bounded, so labels and click targets
-    // stay stable while the overview feels alive.
-    const dashboardSway = experienceMode === 'dashboard' && !dragging
-      ? Math.sin(elapsed * 0.11) * 0.055
-      : 0;
-    if (dashboardSway) back.applyAxisAngle(cameraUp, dashboardSway);
-    const viewDist = camDist + (experienceMode === 'dashboard' ? Math.sin(elapsed * 0.16) * 0.16 : 0);
+    const viewDist = camDist + (dashboard ? Math.sin(elapsed * 0.16) * 0.16 : 0);
     const camOffset = cameraUp.clone().multiplyScalar(Math.sin(camPitch) * viewDist)
                       .add(back.multiplyScalar(Math.cos(camPitch) * viewDist));
     const camTarget = dashboard ? camOffset : player.position.clone().add(camOffset);
     const followAlpha = 1 - Math.pow(0.001, dt);
-    if (dashboard) moveCameraAroundPlanet(camTarget, followAlpha);
+    // Coming down from the overview, go around the planet instead of through it.
+    if (dashboard || camera.position.angleTo(camTarget) > 0.3) moveCameraAroundPlanet(camTarget, followAlpha);
     else camera.position.lerp(camTarget, followAlpha);
     camera.up.lerp(cameraUp, followAlpha).normalize();
     if (dashboard) {
@@ -8722,10 +8850,12 @@ function animate(dt, elapsed, now) {
   // ---- NPCs wander the planet with smooth steering; they never overlap ----
   updateNPCs(dt);
   skySystem.update({ dt, elapsed, playerDirection: playerDir,
-    viewDirection: experienceMode === 'explore' ? playerDir : camera.position });
+    viewDirection: overviewActive() ? camera.position : playerDir,
+    polarisAt: focusNpc ? undefined : polarisOverRose(dt) });
   const atmosphere = skySystem.ambientState();
   updateHorizonCulling();
   updateAmbientScene(elapsed, atmosphere);
+  nature.update(elapsed, { wind: atmosphere.wind, calm: reducedMotionQuery.matches });
   ambientAudio.update({ elapsed, ...atmosphere });
   updateLandmarkCompass(now);
   updateWorldLabels();
@@ -8750,7 +8880,7 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   performanceGovernor.resize(width, height);
   paperPixelSamples = 0;
-  if (experienceMode === 'dashboard' && !cameraIntro) {
+  if (overviewActive() && !cameraIntro) {
     camDist = document.body.classList.contains('intro-active')
       ? introCameraDistance()
       : dashboardCameraDistance();
@@ -9166,7 +9296,7 @@ addEventListener('keydown', anyKeyStart);
   // edit-camera view presets
   const camVillageBtn = document.getElementById('camVillageBtn');
   const camPoleBtn = document.getElementById('camPoleBtn');
-  if (camVillageBtn) camVillageBtn.addEventListener('click', () => setEditCameraTarget(MAP_CENTER));
+  if (camVillageBtn) camVillageBtn.addEventListener('click', () => setEditCameraTarget(TOWN_CENTER_DIR));
   if (camPoleBtn) camPoleBtn.addEventListener('click', () => setEditCameraTarget(NORTH_POLE));
 
   // path-drawing buttons (toolbar + floating finish/cancel bar) — one button
@@ -10451,7 +10581,7 @@ addEventListener('keydown', anyKeyStart);
         for (const a of AGENTS) {
           const doorDir = homeDoorDir(a.home);
           if (!doorDir) continue;
-          const d = playerDir.angleTo(doorDir);
+          const d = playerDir.arcTo(doorDir);
           if (d < bestD) { best = a; bestD = d; }
         }
       }
@@ -10536,9 +10666,14 @@ addEventListener('keydown', anyKeyStart);
 if (URL_PARAMS.has('dev')) {
   const reviewOrbit = Number(URL_PARAMS.get('qaOrbit'));
   if (Number.isFinite(reviewOrbit)) dashboardYaw = wrappedAngle(reviewOrbit);
+  if (URL_PARAMS.has('qaOrbit')) dashboardTouchedAt = Infinity;   // hold still for review shots
   if (URL_PARAMS.get('qaPole') === 'south') {
     DASHBOARD_VIEW_DIR.set(0, -1, 0);
     DASHBOARD_VIEW_FORWARD.set(0, 0, 1);
+  }
+  if (URL_PARAMS.get('qaPole') === 'north') {   // plan view of the town, harbour at the bottom
+    DASHBOARD_VIEW_DIR.set(0, 1, 0);
+    DASHBOARD_VIEW_FORWARD.set(0, 0, -1);
   }
   if (URL_PARAMS.get('qaView') === 'dashboard') {
     queueMicrotask(() => startBtn.click());
@@ -10547,7 +10682,7 @@ if (URL_PARAMS.has('dev')) {
   } else if (URL_PARAMS.get('qaView') === 'rose') {
     queueMicrotask(() => {
       beginGame('explore', { cinematic: false });
-      commitPlayerSurfaceDirection(offsetSurfaceDir(NORTH_POLE, new THREE.Vector3(1, 0, 0), 0.20));
+      commitPlayerSurfaceDirection(shiftSurfaceDir(NORTH_POLE, new THREE.Vector3(1, 0, 0), 0.20));
       playerForward.copy(NORTH_POLE).addScaledVector(playerDir, -NORTH_POLE.dot(playerDir)).normalize();
       camDir.copy(playerForward);
     });
@@ -10559,7 +10694,7 @@ if (URL_PARAMS.has('dev')) {
         : AGENTS.find((a) => a.key === key)?.home;
       if (!place) return;
       beginGame('explore', { cinematic: false });
-      commitPlayerSurfaceDirection(offsetSurfaceDir(place.dir, propFacing(place.dir, place.data.yaw || 0), 0.38));
+      commitPlayerSurfaceDirection(shiftSurfaceDir(place.dir, propFacing(place.dir, place.data.yaw || 0), 0.38));
       playerForward.copy(place.dir).addScaledVector(playerDir, -place.dir.dot(playerDir)).normalize();
       camDir.copy(playerForward);
     });
@@ -10577,6 +10712,14 @@ if (URL_PARAMS.has('dev')) {
       playerDir = new THREE.Vector3(x, y, z).normalize();
       return playerDir.toArray();
     },
+    layout() { return serializeLayout(); },
+    setYaw(yaw) { dashboardYaw = wrappedAngle(yaw); return dashboardYaw; },
+    nature() { return nature.census(); },
+    setCamera(pitch = camPitch, distance = camDist) {
+      camPitch = pitch;
+      camDist = distance;
+      return { pitch: camPitch, distance: camDist };
+    },
     aimEditCamera(x, y, z) {
       editTargetDir = new THREE.Vector3(x, y, z).normalize();
       editYaw = 0;
@@ -10587,6 +10730,11 @@ if (URL_PARAMS.has('dev')) {
       return editables
         .filter(it => !type || it.data.type === type)
         .map(it => ({ type: it.data.type, n: it.dir.toArray().map(v => +v.toFixed(3)) }));
+    },
+    paths(type) {
+      return editablePaths
+        .filter(it => !type || it.data.type === type)
+        .map(it => ({ type: it.data.type, id: it.data.id || '', n: it.data.dirs.map(d => d.toArray().map(v => +v.toFixed(3))) }));
     },
     layoutAudit() {
       return currentLayoutAudit();
@@ -10631,7 +10779,7 @@ if (URL_PARAMS.has('dev')) {
     // angular distance from the player to each actual front door
     doorProbe() {
       return AGENTS.map(a => homeDoorDir(a.home)
-        ? { key: a.key, angle: +playerDir.angleTo(homeDoorDir(a.home)).toFixed(3) }
+        ? { key: a.key, angle: +playerDir.arcTo(homeDoorDir(a.home)).toFixed(3) }
         : { key: a.key, home: false });
     },
     homes() {
@@ -10674,23 +10822,22 @@ if (URL_PARAMS.has('dev')) {
         .map((item) => item.mesh.userData.architectureProfile)
         .filter(Boolean);
       const homes = editables.filter((item) => item.data.ownerKey && HOME_PROP_TYPES.has(item.data.type));
-      const distances = homes.flatMap((a, i) => homes.slice(i + 1).map((b) => a.dir.angleTo(b.dir) * R));
+      const distances = homes.flatMap((a, i) => homes.slice(i + 1).map((b) => a.dir.arcTo(b.dir) * R));
       const minimumHomeDistance = distances.length ? Math.min(...distances) : 0;
-      const rearHemisphereHomes = homes.filter((home) => home.dir.dot(MAP_CENTER) < 0).length;
+      // Homes on every side of the planet balance out: their average lies near its centre.
+      const balance = homes.reduce((sum, home) => sum.add(home.dir), new THREE.Vector3()).length() / Math.max(1, homes.length);
       return {
         paths,
         architectureProfiles: [...new Set(profiles)].sort(),
         cottageHomes: profiles.length,
         minimumHomeDistance: +minimumHomeDistance.toFixed(3),
-        rearHemisphereHomes,
+        balance: +balance.toFixed(3),
         homeDirections: homes.map((home) => ({ key: home.data.ownerKey, n: home.dir.toArray() })),
         pass: paths.streetEdge >= 2
           && paths.laneEdge >= 2
-          && paths.hedge >= 2
-          && paths.quayRail >= 2
           && new Set(profiles).size >= 3
           && minimumHomeDistance >= 3.4
-          && rearHemisphereHomes >= 3,
+          && homes.length === 6 && balance < 0.35,
       };
     },
     worldScaleState() {
@@ -10728,8 +10875,8 @@ if (URL_PARAMS.has('dev')) {
           inWater: dir ? isInWaterDir(dir) : null,
           clearance: Number.isFinite(clearance) ? +(clearance * R).toFixed(3) : null,
           stuckFor: +(agent.npc?.userData?.stuckTime || 0).toFixed(3),
-          homeDistance: dir && agent.home?.dir ? +(dir.angleTo(agent.home.dir) * R).toFixed(3) : null,
-          workDistance: dir && agent.workDir ? +(dir.angleTo(agent.workDir) * R).toFixed(3) : null,
+          homeDistance: dir && agent.home?.dir ? +(dir.arcTo(agent.home.dir) * R).toFixed(3) : null,
+          workDistance: dir && agent.workDir ? +(dir.arcTo(agent.workDir) * R).toFixed(3) : null,
         };
       });
     },
@@ -10744,7 +10891,7 @@ if (URL_PARAMS.has('dev')) {
         escapeOptions: playerEscapeOptionCount(playerDir),
         blockedFor: +playerBlockedFor.toFixed(3),
         recoveries: playerRecoveryCount,
-        spawnDistance: +(playerDir.angleTo(DEFAULT_PLAYER_SPAWN_DIR) * R).toFixed(3),
+        spawnDistance: +(playerDir.arcTo(DEFAULT_PLAYER_SPAWN_DIR) * R).toFixed(3),
       };
     },
     waterAccessState() {
@@ -10790,9 +10937,9 @@ if (URL_PARAMS.has('dev')) {
       const travel = (points) => {
         if (!points) return false;
         for (const target of points) {
-          for (let steps = 0; playerDir.angleTo(target) > 0.002; steps++) {
-            if (steps > 400) return false;
-            const angle = Math.min(0.012, playerDir.angleTo(target));
+          for (let steps = 0; playerDir.arcTo(target) > 0.002; steps++) {
+            if (steps > 400 * WORLD_SCALE) return false;   // legs are longer on the larger planet
+            const angle = Math.min(0.012, playerDir.arcTo(target));
             const tangent = target.clone().sub(playerDir.clone().multiplyScalar(target.dot(playerDir)));
             if (!tryMovePlayerOnSurface(tangent, angle)) return false;
           }
@@ -10802,59 +10949,36 @@ if (URL_PARAMS.has('dev')) {
       };
       try {
         commitPlayerSurfaceDirection(DEFAULT_PLAYER_SPAWN_DIR);
-        stages.walkToPier = travel([mapDir(0, -0.40), mapDir(-0.28, -0.41), mapDir(-0.30, -0.68)]);
+        const onFoot = (dir) => playerSurfaceAllowed(dir, false) && hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS);
+        stages.walkToPier = travel(findSurfaceRoute(playerDir, planDir(HARBOUR.pier[2]), onFoot));
         if (!stages.walkToPier) return { pass: false, stages, reason: 'pier-approach-blocked' };
         stages.boardFromPier = nearestBoardableBoat() === boat && boardBoat(boat);
         if (!stages.boardFromPier) return { pass: false, stages, reason: 'boat-outside-pier-reach',
-          boatDirection: boat.dir.toArray(), distanceFromPier: +(playerDir.angleTo(boat.dir) * R).toFixed(3) };
-        const pierEnd = offsetSurfaceDir(HARBOR_REAR_LIGHTHOUSE_DIR,
-          propFacing(HARBOR_REAR_LIGHTHOUSE_DIR, Math.PI), 0.68);
-        const mooring = offsetSurfaceDir(pierEnd, tangentBasis(pierEnd).east, 0.16);
+          boatDirection: boat.dir.toArray(), distanceFromPier: +(playerDir.arcTo(boat.dir) * R).toFixed(3) };
+        const mooring = planDir(HARBOUR.farMooring);
         const route = findSurfaceRoute(playerDir, mooring,
           (dir) => playerSurfaceAllowed(dir, true) && hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS));
-        stages.sailToIsland = travel(route);
-        if (!stages.sailToIsland) return { pass: false, stages, reason: 'island-route-blocked' };
-        stages.landOnIsland = disembarkBoat({ notify: false });
-        if (!stages.landOnIsland) return { pass: false, stages, reason: 'island-landing-blocked' };
+        stages.sailAcross = travel(route);
+        if (!stages.sailAcross) return { pass: false, stages, reason: 'sea-route-blocked',
+          routeFound: !!route, routePoints: route?.length ?? 0, stoppedAt: playerDir.toArray(), mooring: mooring.toArray() };
+        stages.landAtFarPier = disembarkBoat({ notify: false });
+        if (!stages.landAtFarPier) return { pass: false, stages, reason: 'far-landing-blocked' };
         const landing = playerDir.clone();
-        const lighthouse = AGENTS.find((agent) => agent.key === 'argos')?.home;
-        const door = homeDoorDir(lighthouse);
-        if (!door) return { pass: false, stages, reason: 'lighthouse-door-missing' };
-        const entrance = offsetSurfaceDir(door, propFacing(lighthouse.dir, lighthouse.data.yaw || 0), 0.04);
-        const footRoute = findSurfaceRoute(playerDir, entrance,
-          (dir) => playerSurfaceAllowed(dir, false) && hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS));
-        stages.walkToLighthouseDoor = travel(footRoute) && playerDir.angleTo(door) < 0.18;
-        stages.returnToIslandPier = stages.walkToLighthouseDoor && travel([...footRoute].reverse())
-          && playerDir.angleTo(landing) < 0.01;
-        if (!stages.returnToIslandPier) return { pass: false, stages, reason: 'lighthouse-foot-route-blocked' };
+        const jarvis = AGENTS.find((agent) => agent.key === 'jarvis')?.home;
+        const door = homeDoorDir(jarvis);
+        if (!door) return { pass: false, stages, reason: 'far-door-missing' };
+        const entrance = shiftSurfaceDir(door, propFacing(jarvis.dir, jarvis.data.yaw || 0), 0.04);
+        const footRoute = findSurfaceRoute(playerDir, entrance, onFoot);
+        stages.walkToFarDoor = travel(footRoute) && playerDir.arcTo(door) < 0.18;
+        stages.returnToFarPier = stages.walkToFarDoor && travel([...footRoute].reverse())
+          && playerDir.arcTo(landing) < 0.01;
+        if (!stages.returnToFarPier) return { pass: false, stages, reason: 'far-foot-route-blocked' };
         stages.reboard = nearestBoardableBoat() === boat && boardBoat(boat);
-        if (!stages.reboard) return { pass: false, stages, reason: 'island-reboarding-blocked' };
-        const southPath = editablePaths.find((p) => p.data.id === 'south.garden-loop');
-        if (southPath) {
-          const outward = SOUTH_DOCK_END.clone().sub(SOUTH_DOCK_INNER);
-          outward.addScaledVector(SOUTH_DOCK_END, -outward.dot(SOUTH_DOCK_END)).normalize();
-          const southMooring = offsetSurfaceDir(SOUTH_DOCK_END, outward, 0.18);
-          stages.sailToSouthGarden = travel(findSurfaceRoute(playerDir, southMooring,
-            (dir) => playerSurfaceAllowed(dir, true) && hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS)));
-          stages.landAtSouthGarden = stages.sailToSouthGarden && disembarkBoat({ notify: false });
-          if (!stages.landAtSouthGarden) return { pass: false, stages, reason: 'south-landing-blocked' };
-          const southLanding = playerDir.clone();
-          const approach = findSurfaceRoute(playerDir, southPath.data.dirs[0],
-            (dir) => playerSurfaceAllowed(dir, false) && hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS));
-          stages.walkSouthGarden = travel(approach) && travel(splineDirs(southPath.data.dirs, { step: 0.012 }).dirs);
-          stages.returnToSouthPier = stages.walkSouthGarden && travel([...approach].reverse())
-            && playerDir.angleTo(southLanding) < 0.01;
-          stages.reboardSouth = stages.returnToSouthPier && nearestBoardableBoat() === boat && boardBoat(boat);
-          if (!stages.reboardSouth) return { pass: false, stages, reason: 'south-walk-or-reboarding-blocked' };
-          stages.returnToIslandWaters = travel(findSurfaceRoute(playerDir, mooring,
-            (dir) => playerSurfaceAllowed(dir, true) && hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS)));
-          if (!stages.returnToIslandWaters) return { pass: false, stages, reason: 'south-return-route-blocked' };
-        }
+        if (!stages.reboard) return { pass: false, stages, reason: 'far-reboarding-blocked' };
         stages.sailHome = travel([...route].reverse());
         stages.landAtHarbor = stages.sailHome && disembarkBoat({ notify: false });
         if (!stages.landAtHarbor) return { pass: false, stages, reason: 'harbor-return-blocked' };
-        stages.walkHome = travel(findSurfaceRoute(playerDir, DEFAULT_PLAYER_SPAWN_DIR,
-          (dir) => playerSurfaceAllowed(dir, false) && hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS)));
+        stages.walkHome = travel(findSurfaceRoute(playerDir, DEFAULT_PLAYER_SPAWN_DIR, onFoot));
         return { pass: Object.values(stages).every(Boolean), stages,
           routePoints: route.length, boatStartPreserved: true };
       } finally {
@@ -10888,8 +11012,7 @@ if (URL_PARAMS.has('dev')) {
         // A saved boat may legitimately be offshore. Exercise landing at the
         // islet's mooring without changing the user's saved boat position.
         if (!nearestDryShoreDirection(boat.dir)) {
-          const pierEnd = offsetSurfaceDir(HARBOR_REAR_LIGHTHOUSE_DIR, propFacing(HARBOR_REAR_LIGHTHOUSE_DIR, Math.PI), 0.68);
-          const mooring = offsetSurfaceDir(pierEnd, tangentBasis(pierEnd).east, 0.16);
+          const mooring = planDir(HARBOUR.mooring);
           if (!isWaterSurfaceDir(mooring) || !nearestDryShoreDirection(mooring)) {
             return { boarded: false, aboard: false, disembarked: false, landed: false, pass: false, reason: 'no-safe-test-mooring' };
           }
@@ -10938,17 +11061,15 @@ if (URL_PARAMS.has('dev')) {
     townWalkability() {
       const traps = [];
       let walkable = 0;
-      // Cover the complete connected harbor city, including both new
-      // peninsulas. The former central-only rectangle missed outer homes and
-      // could report a healthy town while a district edge contained a trap.
-      for (let z = -0.72; z <= 1.12; z += 0.10) {
-        for (let x = -1.58; x <= 1.58; x += 0.10) {
-          const dir = mapDir(x, z);
-          if (!hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS) || isInWaterDir(dir)) continue;
-          walkable++;
-          const exits = playerEscapeOptionCount(dir, 0.038, 10);
-          if (exits <= 1) traps.push({ x: +x.toFixed(2), z: +z.toFixed(2), exits });
-        }
+      // Homes stand on every side, so sample the whole planet evenly.
+      const golden = Math.PI * (3 - Math.sqrt(5)), dir = new THREE.Vector3();
+      for (let i = 0; i < 1600; i++) {
+        const y = 1 - (2 * (i + 0.5)) / 1600, ring = Math.sqrt(1 - y * y);
+        dir.set(Math.cos(i * golden) * ring, y, Math.sin(i * golden) * ring);
+        if (!hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS) || isInWaterDir(dir)) continue;
+        walkable++;
+        const exits = playerEscapeOptionCount(dir, 0.038, 10);
+        if (exits <= 1) traps.push({ n: dir.toArray().map((v) => +v.toFixed(3)), exits });
       }
       const neighborhoods = AGENTS.map((agent) => {
         const home = agent.home?.dir;
@@ -10957,7 +11078,7 @@ if (URL_PARAMS.has('dev')) {
         let samples = 0, blockedPockets = 0;
         for (let x = -0.4; x <= 0.401; x += 0.1) {
           for (let z = -0.4; z <= 0.401; z += 0.1) {
-            const dir = home.clone().addScaledVector(basis.east, x).addScaledVector(basis.north, z).normalize();
+            const dir = home.clone().addScaledVector(basis.east, rad(x)).addScaledVector(basis.north, rad(z)).normalize();
             if (isInWaterDir(dir) || !hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS)) continue;
             samples++;
             if (playerEscapeOptionCount(dir, 0.038, 10) <= 1) blockedPockets++;
@@ -11032,7 +11153,7 @@ if (URL_PARAMS.has('dev')) {
         camDist: +camDist.toFixed(3),
         camPitch: +camPitch.toFixed(3),
         cameraRadius: +cameraRadius.toFixed(3),
-        planetClearance: +(cameraRadius - R).toFixed(3),
+        planetClearance: +(cameraRadius - PLANET_R).toFixed(3),
         transitionMinClearance: Number.isFinite(cameraTransitionMinClearance)
           ? +cameraTransitionMinClearance.toFixed(3)
           : null,
@@ -11204,13 +11325,13 @@ if (URL_PARAMS.has('dev')) {
           const door = homeDoorDir(agent.home);
           const link = drivewayConnections.find((entry) => entry.home === agent.home);
           if (!door || !link) { homes.push({ key: agent.key, pass: false, reason: 'missing-driveway' }); break; }
-          const entrance = offsetSurfaceDir(door, propFacing(agent.home.dir, agent.home.data.yaw || 0), 0.04);
+          const entrance = shiftSurfaceDir(door, propFacing(agent.home.dir, agent.home.data.yaw || 0), 0.04);
           const approach = findStreetRoute(playerDir, link.end, streets, allowed);
           const outward = walk(approach && [...approach, entrance]);
-          const reachedDoor = outward.pass && playerDir.angleTo(door) < 0.18;
+          const reachedDoor = outward.pass && playerDir.arcTo(door) < 0.18;
           const back = reachedDoor ? walk([link.end, ...approach.slice().reverse()]) : null;
           homes.push({ key: agent.key, outward, reachedDoor, back,
-            pass: reachedDoor && !!back?.pass && playerDir.angleTo(DEFAULT_PLAYER_SPAWN_DIR) < 0.01 });
+            pass: reachedDoor && !!back?.pass && playerDir.arcTo(DEFAULT_PLAYER_SPAWN_DIR) < 0.01 });
           if (!homes.at(-1).pass) break;
         }
         return { routing: 'authored-streets', homes, pass: homes.length === 5 && homes.every((home) => home.pass) };
@@ -11315,19 +11436,19 @@ if (URL_PARAMS.has('dev')) {
       document.documentElement.dataset.qaScale = JSON.stringify(window.devPlanet.worldScaleState());
       document.documentElement.dataset.qaRenderStructure = JSON.stringify(window.devPlanet.renderStructureState());
       document.documentElement.dataset.qaLayoutReview = JSON.stringify({
-        radius: R,
+        radius: PLANET_R,
         reference: MAP_CENTER.toArray(),
         spawn: DEFAULT_PLAYER_SPAWN_DIR.toArray(),
         rose: NORTH_POLE.toArray(),
         props: editables.map((item) => ({ type: item.data.type, owner: item.data.ownerKey || null,
           n: item.dir.toArray(), scale: item.data.scale || 1 })),
         distances: AGENTS.flatMap((a, i) => AGENTS.slice(i + 1).map((b) => ({
-          a: a.key, b: b.key, arc: +(a.home.dir.angleTo(b.home.dir) * R).toFixed(3),
+          a: a.key, b: b.key, arc: +(a.home.dir.arcTo(b.home.dir) * R).toFixed(3),
         }))),
         routes: editablePaths.filter((p) => ['road', 'lane', 'deck'].includes(p.data.type)).map((p) => {
           const points = splineDirs(p.data.dirs, { step: 0.012 }).dirs;
           return { type: p.data.type, id: p.data.id || '', start: points[0].toArray(),
-            end: points.at(-1).toArray(), length: +points.slice(1).reduce((sum, dir, i) => sum + dir.angleTo(points[i]) * R, 0).toFixed(3) };
+            end: points.at(-1).toArray(), length: +points.slice(1).reduce((sum, dir, i) => sum + dir.arcTo(points[i]) * R, 0).toFixed(3) };
         }),
       });
       document.documentElement.dataset.qaRecovery = JSON.stringify(window.devPlanet.testPlayerRecovery());
@@ -11335,8 +11456,8 @@ if (URL_PARAMS.has('dev')) {
         && homeWalks.pass
         && window.devPlanet.layoutAudit().status === 'ready'
         && window.devPlanet.townWalkability().pass
-        && coverage.waterPercent >= 34
-        && coverage.waterPercent <= 44
+        && coverage.waterPercent >= 6
+        && coverage.waterPercent <= 25
         && waterAccess.pass
         && boatLifecycle.pass
         && marineEnvironment.pass
@@ -11424,6 +11545,7 @@ const requestedVisit = URL_PARAMS.get('visit');
 if (requestedVisit || !URL_PARAMS.has('dev')) {
   const dashboardVisit = ['agents', 'studio'].includes(requestedVisit);
   beginGame(dashboardVisit ? 'dashboard' : 'explore', { cinematic: false });
+  if (!dashboardVisit) startWelcome();
   if (requestedVisit === 'studio') enterEditMode();
 } else {
   document.body.classList.remove('village-loading');

@@ -83,7 +83,7 @@ test('art-direction props remain code-native and editable', () => {
   ]) {
     assert.match(mainSource, new RegExp(`function ${factory}\\(`));
   }
-  assert.match(mainSource, /const LAYOUT_KEY = 'HandulPlanet_layout_harbor_v27'/);
+  assert.match(mainSource, /const LAYOUT_KEY = 'HandulPlanet_layout_world_v30'/);
   assert.match(mainSource, /'HandulPlanet_layout_harbor_v21'/);
   assert.match(mainSource, /'HandulPlanet_layout_harbor_v20'/);
   assert.match(mainSource, /'HandulPlanet_layout_harbor_v19'/);
@@ -158,7 +158,7 @@ test('agent focus camera follows the globe instead of crossing its center', () =
 });
 
 test('release roads and homes keep a human-readable scale hierarchy', () => {
-  assert.match(mainSource, /width: 0\.98, color: 0x99968f/);
+  assert.match(mainSource, /width: 0\.98, color: 0xb9a684/);
   assert.match(mainSource, /width: 0\.90, color: THEME\.world\.roadAsphalt/);
   assert.match(mainSource, /width: 0\.78, color: 0x9ca18e/);
   assert.match(mainSource, /width: 0\.70, color: 0xc5c8b0/);
@@ -191,12 +191,11 @@ test('home approaches connect actual doors to the nearest street', () => {
 
 test('planet scale and ocean coverage stay within the compact release target', () => {
   assert.match(mainSource, /const R = 7\.47/);
-  assert.match(mainSource, /const SEA_BAND_MIN_Y = -0\.70/);
-  assert.match(mainSource, /const SEA_BAND_MAX_Y = 0\.20/);
+  assert.match(mainSource, /import \{ sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT \} from '\.\/world\/terrain\.js\?v=\d+'/);
   assert.match(mainSource, /function terrainCoverageSummary\(sampleCount = 4096\)/);
-  assert.match(mainSource, /coverage\.waterPercent >= 34/);
-  assert.match(mainSource, /coverage\.waterPercent <= 44/);
-  assert.match(mainSource, /planet:\s+0x86a47b/);
+  assert.match(mainSource, /coverage\.waterPercent >= 6/);
+  assert.match(mainSource, /coverage\.waterPercent <= 25/);
+  assert.match(mainSource, /planet:\s+0x8fc070/);
   assert.match(mainSource, /emissive: THEME\.world\.landDeep/);
 });
 

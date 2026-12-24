@@ -39,7 +39,7 @@ test('door projection tracks edited parents without updating decorative descenda
 test('one clearance scan preserves the former recovery predicates', () => {
   const colliders = [{ dir: new THREE.Vector3(0, 1, 0), radius: 0.17 },
     { dir: new THREE.Vector3(1, 0, 0), radius: 0.08 }];
-  const ctx = vm.createContext({ getSurfaceColliders: () => colliders });
+  const ctx = vm.createContext({ getSurfaceColliders: () => colliders, rad: (angle) => angle, WORLD_SCALE: 1 });
   vm.runInContext(extract('hasSurfaceClearance') + '\n' + extract('surfaceColliderClearance'), ctx);
   for (let i = 0; i < 1000; i++) {
     const dir = new THREE.Vector3(Math.sin(i * 0.7), Math.cos(i * 0.43), Math.sin(i * 0.17)).normalize();

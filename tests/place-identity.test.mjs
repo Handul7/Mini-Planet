@@ -138,7 +138,7 @@ test('village migration preserves edited homes, streets, lots and occupied sites
 });
 
 test('rose scale and collision footprint shrink together while north remains fixed', () => {
-  assert.match(source, /const ROSE_LANDMARK_SCALE = 0\.60;/);
+  assert.match(source, /const ROSE_LANDMARK_SCALE = 1\.05;/);
   assert.match(source, /g\.scale\.setScalar\(ROSE_LANDMARK_SCALE\)/);
   assert.match(source, /registerSurfaceCollider\(NORTH_POLE, 0\.78 \* ROSE_LANDMARK_SCALE \/ R/);
   assert.match(source, /placeOnSphere\(g, NORTH_POLE, 0\)/);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.min.js';
-import { prepareSeasonalFoliage, prepareSeasonalGround, setSurfaceSeason } from '../src/seasonal-surfaces.js';
+import { prepareSeasonalFoliage, prepareSeasonalGround, setSurfaceSeason, setSurfaceWeather, SEASON_SURFACES } from '../src/seasonal-surfaces.js';
 import { createSnow } from '../src/snow.js';
 
 test('seasonal foliage changes green faces once, preserves paper edges, and restores summer exactly', () => {
@@ -40,6 +40,34 @@ test('ground changes without altering geometry, existing hooks, or unrelated roo
   assert.deepEqual(material.color, original);
   assert.equal(hooks, 2);
   geometry.dispose(); material.dispose(); roof.dispose();
+});
+
+test('weather shows on the ground: snow whitens it, rain darkens it, clear weather restores the season', () => {
+  const brightness = (c) => c.r + c.g + c.b;
+  const material = new THREE.MeshBasicMaterial({ color: 0x77aa77 });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(), material);
+  prepareSeasonalGround(mesh);
+  const planet = { color: new THREE.Color() };
+  setSurfaceSeason('summer', planet); mesh.onBeforeRender();
+  const summer = material.color.clone();
+  assert.equal(planet.color.getHex(), SEASON_SURFACES.summer.ground);
+
+  setSurfaceWeather('snow', planet); mesh.onBeforeRender();
+  assert.ok(brightness(material.color) > brightness(summer) * 1.5, 'snow settles on yards');
+  assert.ok(brightness(planet.color) > brightness(new THREE.Color(SEASON_SURFACES.summer.ground)) * 1.5, 'snow settles on the planet');
+  setSurfaceWeather('rain', planet); mesh.onBeforeRender();
+  assert.ok(brightness(material.color) < brightness(summer), 'rain darkens');
+  setSurfaceWeather('cloudy', planet); mesh.onBeforeRender();
+  assert.deepEqual(material.color, summer);
+  assert.equal(planet.color.getHex(), SEASON_SURFACES.summer.ground);
+
+  // The four seasons are told apart at a glance.
+  const grounds = Object.values(SEASON_SURFACES).map((s) => new THREE.Color(s.ground));
+  for (let i = 0; i < grounds.length; i++) for (let j = i + 1; j < grounds.length; j++) {
+    const d = Math.hypot(grounds[i].r - grounds[j].r, grounds[i].g - grounds[j].g, grounds[i].b - grounds[j].b);
+    assert.ok(d > 0.08, 'season ground colours differ');
+  }
+  mesh.geometry.dispose(); material.dispose();
 });
 
 test('snow remains one bounded draw pool, moves finite vertices, and rebases on the opposite side', () => {

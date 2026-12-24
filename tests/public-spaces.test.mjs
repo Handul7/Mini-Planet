@@ -5,6 +5,9 @@ import vm from 'node:vm';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 import { makePaperPublicSpace } from '../src/world/public-spaces.js';
 
+// The app measures angles in old-planet units; at scale 1 they are plain angles.
+THREE.Vector3.prototype.arcTo ??= THREE.Vector3.prototype.angleTo;
+
 const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 function fn(name) {
   const start = source.indexOf(`function ${name}(`);
@@ -105,7 +108,7 @@ test('boat grows by twelve percent without rewriting per-item user scale', () =>
 
 test('public entrances may connect to a pier while private homes keep street connections', () => {
   const p = api.mapDir(0, 0), end = api.mapDir(0, 0.15);
-  const local = vm.createContext({ THREE, PUBLIC_SPACE_TYPES: new Set(['harborShelter']),
+  const local = vm.createContext({ THREE, rad: (angle) => angle, WORLD_SCALE: 1, PUBLIC_SPACE_TYPES: new Set(['harborShelter']),
     propFacing: () => end.clone().sub(p),
     editablePaths: [{ data: { type: 'deck', dirs: [p, end] } }],
     splineDirs: (dirs) => ({ dirs }),

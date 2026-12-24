@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import * as THREE from '../vendor/three/build/three.module.min.js';
-import { oceanBandBounds, streetNetworkState, findSurfaceRoute } from '../src/world/spatial-structure.js';
+import { streetNetworkState, findSurfaceRoute } from '../src/world/spatial-structure.js';
+import { landField, regionAt, sampleTerrain, walkHeight, oceanPercent, SEA_SURFACE_LIFT } from '../src/world/terrain.js';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from '../src/world/world-scale.js';
+import {
+  composePlanet, place, HOMES, PLAZA, STREETS, BRIDGES, HARBOUR, SEAS, PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL,
+} from '../src/world/planet-plan.js';
 
 const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const fn = (name) => {
@@ -63,31 +68,112 @@ test('path IDs are constrained and survive serialization without exposing arbitr
   assert.deepEqual(plain(context.serializeLayout()), [{ kind: 'path', type: 'road', id: 'core.promenade', districtId: 'core', n: [[0, 1, 0]] }]);
 });
 
-test('shoreline is periodic, bounded and retains its mean ocean coverage', () => {
-  let width = 0;
-  for (let i = 0; i < 512; i++) {
-    const angle = i / 512 * Math.PI * 2;
-    const a = oceanBandBounds(angle), b = oceanBandBounds(angle + Math.PI * 2);
-    assert.ok(Math.abs(a.min - b.min) < 1e-12 && Math.abs(a.max - b.max) < 1e-12);
-    assert.ok(a.min > -0.76 && a.min < -0.64 && a.max > 0.13 && a.max < 0.27);
-    width += a.max - a.min;
-  }
-  assert.ok(Math.abs(width / 512 - 0.90) < 1e-10);
+const vec = (n) => ({ x: n[0], y: n[1], z: n[2] });
+const arc = (a, b) => Math.acos(Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * PLANET_RADIUS;
+const slerp = (a, b, count = 16) => Array.from({ length: count + 1 }, (_, i) => {
+  const p = a.map((x, k) => x + (b[k] - x) * i / count), l = Math.hypot(...p);
+  return p.map((x) => x / l);
+});
+const streetPoints = STREETS.flatMap(([, n]) => n.slice(1).flatMap((b, i) => slerp(n[i], b)));
+
+test('the rose stands exactly on the north pole and the plaza road leads to her', () => {
+  const garden = composePlanet().find((entry) => entry.id === 'rose.quiet-garden');
+  const center = garden.n.slice(0, -1).reduce((sum, n) => sum.map((v, k) => v + n[k]), [0, 0, 0]);
+  assert.ok(Math.hypot(center[0], center[2]) / center[1] < 1e-9, 'her garden is centred on the pole');
+  const road = composePlanet().find((entry) => entry.id === 'planet.rose-road').n;
+  assert.ok(arc(road[0], [0, 1, 0]) < 1.7, 'the road starts at her garden');
+  assert.ok(Math.abs(arc(road.at(-1), PLAZA.at) - PLAZA.radius) < 1e-6, 'and ends on the plaza edge');
 });
 
-test('water mesh edge and zone classification use the same contoured boundary', () => {
-  const local = vm.createContext({ THREE, oceanBandBounds, terrainRadius: () => 7.47 });
-  vm.runInContext([fn('makeLatitudeBand'), fn('zoneContains')].join('\n'), local);
-  const mesh = local.makeLatitudeBand(-0.70, 0.20, { contoured: true, material: new THREE.MeshBasicMaterial() });
-  const positions = mesh.geometry.getAttribute('position');
-  for (const row of [0, 48]) for (let i = 0; i <= 128; i++) {
-    const dir = new THREE.Vector3().fromBufferAttribute(positions, row * 129 + i).normalize();
-    const bounds = oceanBandBounds(Math.atan2(dir.z, dir.x));
-    assert.ok(Math.abs(dir.y - (row ? bounds.max : bounds.min)) < 1e-6);
-    const center = new THREE.Vector3(dir.x, (bounds.min + bounds.max) / 2, dir.z).normalize();
-    assert.equal(local.zoneContains({ band: { minY: -0.70, maxY: 0.20, contoured: true } }, center), true);
+test('homes stand on every side of the planet, each in its own region and near a street', () => {
+  const homes = Object.entries(HOMES);
+  assert.equal(homes.length, 6);
+  const balance = homes.reduce((sum, [, home]) => sum.map((v, k) => v + home.at[k] / 6), [0, 0, 0]);
+  assert.ok(Math.hypot(...balance) < 0.35, 'homes do not gather on one side');
+  homes.forEach(([key, home], i) => {
+    assert.ok(landField(vec(home.at)) > 0.1, `${key} stands on dry land`);
+    assert.ok(Math.min(...streetPoints.map((p) => arc(p, home.at))) < 3.2, `${key} is near a street`);
+    for (const [other, { at }] of homes.slice(i + 1)) assert.ok(arc(home.at, at) > 6, `${key} and ${other} have room`);
+  });
+  const region = (key) => regionAt(vec(HOMES[key].at)).name;
+  assert.deepEqual(['rodi', 'jarvis', 'yul', 'ludwig', 'anne'].map(region), ['meadow', 'canyon', 'forest', 'snow', 'blossom']);
+});
+
+test('streets stay dry except where a bridge carries them over a stream', () => {
+  for (const point of streetPoints) {
+    if (landField(vec(point)) > 0) continue;
+    assert.ok(BRIDGES.some(([at, , length]) => arc(at, point) < length / 2), `street in the water at ${point}`);
   }
-  mesh.geometry.dispose(); mesh.material.dispose();
+  for (const [at] of BRIDGES) assert.ok(landField(vec(at)) < 0, 'a bridge spans water');
+});
+
+test('scenery landmarks leave the streets, the homes and each other alone', () => {
+  const things = [
+    ...PEAKS.map(([at, , r]) => ['peak', at, r]), ...MESAS.map(([at, , r]) => ['mesa', at, r]),
+    ...VOLCANOES.map(({ at, radius }) => ['volcano', at, radius]), ...BAOBABS.map(([at, height]) => ['baobab', at, height * 0.33]),
+    ['windmill', WINDMILL.at, 0.75],
+  ];
+  things.forEach(([name, at, room], i) => {
+    assert.ok(landField(vec(at)) > 0, `${name} stands on land`);
+    assert.ok(Math.min(...streetPoints.map((p) => arc(p, at))) > room + 0.45, `${name} keeps off the street`);
+    for (const [key, home] of Object.entries(HOMES)) assert.ok(arc(home.at, at) > room + 1, `${name} keeps clear of ${key}`);
+    for (const [other, there, reach] of things.slice(i + 1)) {
+      if (name !== 'peak' || other !== 'peak') assert.ok(arc(at, there) > (room + reach) * 0.95, `${name} and ${other}`);
+    }
+  });
+});
+
+test('three volcanoes, one of them asleep, and the baobabs recall the planet of the little prince', () => {
+  assert.equal(VOLCANOES.length, 3);
+  assert.equal(VOLCANOES.filter(({ awake }) => awake).length, 2);
+  assert.ok(BAOBABS.length >= 1);
+});
+
+test('piers start on land, reach the sea, and the boat waits beside them', () => {
+  for (const pier of [HARBOUR.pier, HARBOUR.farPier]) {
+    assert.ok(landField(vec(pier[0])) > 0);
+    assert.ok(landField(vec(pier.at(-1))) < -0.15);
+  }
+  for (const spot of [HARBOUR.boat, HARBOUR.mooring, HARBOUR.farMooring]) assert.ok(landField(vec(spot)) < -0.2);
+});
+
+test('water stays an accent: a harbour sea, a lake and a pond instead of empty ocean', () => {
+  const ocean = oceanPercent();
+  assert.ok(ocean > 6 && ocean < 25, `water covers ${ocean.toFixed(1)}%`);
+  for (const [at] of SEAS) assert.ok(landField(vec(at)) < 0);
+});
+
+test('land stands above the ocean surface and the seabed falls below it', () => {
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < 3000; i++) {
+    const y = 1 - (2 * (i + 0.5)) / 3000, ring = Math.sqrt(1 - y * y);
+    const d = { x: Math.cos(i * golden) * ring, y, z: Math.sin(i * golden) * ring };
+    const s = sampleTerrain(d);
+    assert.equal(s.walk, walkHeight(d));
+    if (s.f > 0) {
+      assert.ok(s.ground > SEA_SURFACE_LIFT, 'land is dry');
+      assert.equal(s.walk, s.ground);
+    } else {
+      assert.ok(s.walk >= 0 && s.walk <= s.ground + 0.5, 'boats and piers sit at sea level');
+      if (s.f < -0.06) assert.ok(s.ground < SEA_SURFACE_LIFT, 'seabed is under water');
+    }
+  }
+});
+
+test('ocean zone and terrain height both come from the terrain field', () => {
+  assert.match(source, /if \(z\.ocean\) return landField\(target\) <= rad\(extraRadius\) \* OCEAN_FIELD_PER_RADIAN;/);
+  assert.match(source, /return PLANET_R \+ walkHeight\(_terrainDir\.copy\(dir\)\.normalize\(\)\);/);
+  assert.match(source, /const zone = registerOceanZone\('sea-ring'\);/);
+  assert.doesNotMatch(source, /makeLatitudeBand|SEA_BAND_/);
+});
+
+test('the planet size is one number and ground distances follow it', () => {
+  assert.ok(PLANET_RADIUS > 7 && PLANET_RADIUS < 10);
+  assert.ok(Math.abs(rad(0.27) * WORLD_SCALE - 0.27) < 1e-12);
+  assert.deepEqual(place(90, 0).map((v) => +v.toFixed(12)), [0, 1, 0]);
+  assert.match(source, /const WORLD_LAYOUT = composePlanet\(\);/);
+  assert.match(source, /const R = 7\.47;/);
+  assert.match(source, /const PLANET_R = PLANET_RADIUS;/);
 });
 
 test('street graph detects disconnected saved streets, not only blocked road samples', () => {
