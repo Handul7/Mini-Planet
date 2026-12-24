@@ -9,7 +9,7 @@ export function characterFixture(source) {
   const names = ['makeToonGradient', 'toonMat', 'addOutline', 'characterTone',
     'makeCharacterContactShadow', 'makeCharacter', 'makeBronzeOwlVessel',
     'addAgentAccessories', 'animateCharacterWalk', 'collectRuntimeReferences',
-    'materialBatchKey', 'geometryBatchKey', 'batchStaticMeshTree'];
+    'materialBatchKey', 'geometryBatchKey', 'isPlainPaper', 'bakePaperColor', 'batchStaticMeshTree'];
   const functions = names.map(name => {
     const start = source.indexOf(`function ${name}(`);
     if (start < 0) throw new Error(`Missing production factory: ${name}`);

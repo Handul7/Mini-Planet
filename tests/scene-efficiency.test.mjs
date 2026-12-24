@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import * as THREE from '../vendor/three/build/three.module.min.js';
+import { characterFixture } from './character-fixture.mjs';
+import { createNature } from '../src/world/nature.js';
+import { walkHeight } from '../src/world/terrain.js';
+import { PLANET_RADIUS } from '../src/world/world-scale.js';
 
 const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const extract = (name) => {
@@ -56,4 +60,49 @@ test('label obstacles reuse DOM references and hidden decoration skips visual wo
   assert.match(ambient, /if \(!marker.parent\?\.visible\) continue/);
   assert.match(ambient, /if \(poleRose.visible\)/);
   assert.match(source, /updateNPCs\(dt\);/);
+});
+
+test('parts that differ only in colour become one batch, while moving, glowing and hooked parts stay apart', () => {
+  const { batchStaticMeshTree, makeCharacter } = characterFixture(source);
+  let paper;
+  makeCharacter(0xff0000, 0xffffff, 'x', {}).traverse((part) => { if (!paper && part.isMesh && part.material.isMeshToonMaterial) paper = part.material; });
+  const part = (color, x) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), paper.clone());
+    mesh.material.gradientMap = paper.gradientMap;
+    mesh.material.color.set(color);
+    mesh.position.x = x;
+    mesh.castShadow = true;
+    return mesh;
+  };
+  const root = new THREE.Group(), wing = new THREE.Group(), sail = new THREE.Group();
+  const lamp = part(0xffffff, 6), hooked = part(0x00ff00, 7);
+  lamp.material.emissive.set(0xffaa00);
+  hooked.onBeforeRender = () => {};
+  wing.position.y = 2;
+  wing.add(part(0x0000ff, 1));
+  sail.add(part(0x00ffff, 3), part(0xffff00, 4));
+  root.userData.sail = sail;
+  root.add(part(0xff0000, 0), wing, sail, lamp, hooked);
+  const before = new THREE.Box3().setFromObject(root);
+  batchStaticMeshTree(root, { flatten: true });
+  assert.ok(new THREE.Box3().setFromObject(root).equals(before), 'nothing moves');
+  assert.equal(root.children.filter((child) => child.isMesh).length, 3, 'one batch, the lamp and the hooked part');
+  assert.equal(sail.children.length, 1);
+  const batch = root.children.find((child) => child.name === 'district-static-batch');
+  const colors = batch.geometry.attributes.color;
+  assert.equal(batch.geometry.index.count, 72);
+  assert.equal(batch.castShadow, true);
+  assert.deepEqual([colors.getX(0), colors.getY(0), colors.getZ(0)], [1, 0, 0]);
+  assert.deepEqual([colors.getX(24), colors.getY(24), colors.getZ(24)], [0, 0, 1]);
+});
+
+test('all still scenery is one mesh and plants are instanced', () => {
+  const nature = createNature({ radius: PLANET_RADIUS, terrainRadius: (dir) => PLANET_RADIUS + walkHeight(dir),
+    material: (color) => new THREE.MeshToonMaterial({ color }) });
+  nature.plant();
+  let plain = 0;
+  nature.group.traverse((part) => { if (part.isMesh && !part.isInstancedMesh && !part.material.transparent) plain++; });
+  assert.ok(plain <= 3, 'landmarks, lava and the turning sails');
+  const { sky, position } = nature.group.getObjectByName('landmarks').geometry.attributes;
+  assert.equal(sky.count, position.count, 'snow still knows which facets faced the sky');
 });

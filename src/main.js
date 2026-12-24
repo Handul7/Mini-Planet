@@ -5,12 +5,12 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy, paperCutGeometry } from './paper-style.js?v=141';
-import { makePaperSlab, makePaperHouseShell, makePaperRelief, makePaperTierRoof, makePaperTower, makePaperWindowTrim, makePaperDoor, makePaperRose } from './world/paper-assets.js?v=141';
-import { paperStock, printLandscape, makeStationeryHouse, makeGardenBed, makeHarborSail } from './world/stationery.js?v=141';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy, paperCutGeometry } from './paper-style.js?v=143';
+import { makePaperSlab, makePaperHouseShell, makePaperRelief, makePaperTierRoof, makePaperTower, makePaperWindowTrim, makePaperDoor, makePaperRose } from './world/paper-assets.js?v=143';
+import { paperStock, printLandscape, makeStationeryHouse, makeGardenBed, makeHarborSail } from './world/stationery.js?v=143';
 import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=121';
-import { makeIslandMooring, makePaperGrove, makeWindLookout } from './world/island-places.js?v=141';
-import { makePaperPublicSpace } from './world/public-spaces.js?v=141';
+import { makeIslandMooring, makePaperGrove, makeWindLookout } from './world/island-places.js?v=143';
+import { makePaperPublicSpace } from './world/public-spaces.js?v=143';
 import { createRoseStory } from './rose-story.js?v=105';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { makeVisitorWardrobe } from './visitor-avatar.js?v=120';
@@ -21,20 +21,20 @@ import { createVisibilityLoop, createElementSizeCache } from './render-efficienc
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=141';
+} from './world/spatial-structure.js?v=143';
 import {
   makeCottageArchitecture,
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=141';
+} from './world/harbor-kit.js?v=143';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=141';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=141';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES } from './world/planet-plan.js?v=141';
-import { createNature } from './world/nature.js?v=141';
-import { createSkySystem } from './sky.js?v=141';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=141';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=143';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=143';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES } from './world/planet-plan.js?v=143';
+import { createNature } from './world/nature.js?v=143';
+import { createSkySystem } from './sky.js?v=143';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=143';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
 import { createAgentActivityTools } from './agent-activity.js?v=70';
 import { createPerformanceGovernor } from './performance.js?v=119';
@@ -488,10 +488,38 @@ function geometryBatchKey(geometry) {
   return `${geometry.index ? 'indexed' : 'plain'}|${attributes}`;
 }
 
-// Merge only leaf meshes that share one static parent. Parent groups remain
-// intact, so character limbs, home signals, boat motion and editor transforms
-// keep their existing anchors while repeated visual fragments cost one batch.
-function batchStaticMeshTree(root) {
+// Plain toon parts differ only in colour. With that colour baked into the
+// vertices, one white sheet of paper draws them all.
+function isPlainPaper(mesh, runtimeMaterials) {
+  const { material, geometry } = mesh;
+  return material.isMeshToonMaterial && !runtimeMaterials.has(material)
+    && !material.map && !material.emissive.getHex() && !material.flatShading
+    && material.gradientMap === TOON_GRAD && material.side === THREE.FrontSide && material.opacity === 1
+    && !!geometry.attributes.normal && (!geometry.attributes.color || (material.vertexColors && geometry.attributes.color.itemSize === 3));
+}
+
+function bakePaperColor(geometry, tint) {
+  const count = geometry.attributes.position.count, ink = geometry.attributes.color;
+  const colors = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    colors[i * 3] = tint.r * (ink ? ink.getX(i) : 1);
+    colors[i * 3 + 1] = tint.g * (ink ? ink.getY(i) : 1);
+    colors[i * 3 + 2] = tint.b * (ink ? ink.getZ(i) : 1);
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  for (const name of Object.keys(geometry.attributes)) {
+    if (!['position', 'normal', 'color'].includes(name)) geometry.deleteAttribute(name);
+  }
+  if (!geometry.index) geometry.setIndex(Array.from({ length: count }, (_, i) => i));
+  geometry.clearGroups();
+  return geometry;
+}
+
+// Merge leaf meshes that share a static anchor, so repeated visual fragments
+// cost one batch. Parent groups remain intact by default: character limbs keep
+// their own anchors. `flatten` also merges across nested groups, except those
+// referenced from userData, because these are the ones that move.
+function batchStaticMeshTree(root, { flatten = false } = {}) {
   if (!root || root.userData.sharedModelResources) return root;
   stabilizePaperShadows(root);
   const preservedObjects = new Set();
@@ -499,43 +527,55 @@ function batchStaticMeshTree(root) {
   root.traverse((object) => {
     collectRuntimeReferences(object.userData, preservedObjects, runtimeMaterials);
   });
+  const staticLeaf = (mesh) => !(mesh.isInstancedMesh || mesh.isSkinnedMesh || mesh.children.length
+    || preservedObjects.has(mesh) || Array.isArray(mesh.material) || mesh.material?.transparent
+    || mesh.morphTargetInfluences || !mesh.geometry || !mesh.visible
+    || mesh.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender);
 
-  const visit = (parent) => {
-    for (const child of [...parent.children]) {
-      if (!child.isMesh) visit(child);
-    }
+  const visit = (anchor) => {
     const groups = new Map();
-    for (const child of parent.children) {
-      if (!child.isMesh || child.isInstancedMesh || child.isSkinnedMesh
-          || child.children.length || preservedObjects.has(child)
-          || Array.isArray(child.material) || child.material?.transparent
-          || child.morphTargetInfluences || !child.geometry) continue;
-      const key = [
-        materialBatchKey(child.material), geometryBatchKey(child.geometry),
-        child.renderOrder, child.castShadow ? 1 : 0, child.receiveShadow ? 1 : 0,
-      ].join('::');
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(child);
-    }
+    const collect = (parent, matrix) => {
+      for (const child of [...parent.children]) {
+        if (!child.isMesh) {
+          if (flatten && child.isGroup && child.visible && !preservedObjects.has(child)) {
+            child.updateMatrix();
+            collect(child, matrix.clone().multiply(child.matrix));
+          } else visit(child);
+          continue;
+        }
+        if (!staticLeaf(child)) continue;
+        const plain = isPlainPaper(child, runtimeMaterials);
+        const key = [
+          plain ? 'paper' : materialBatchKey(child.material), plain ? '' : geometryBatchKey(child.geometry),
+          child.renderOrder, child.castShadow ? 1 : 0, child.receiveShadow ? 1 : 0,
+        ].join('::');
+        if (!groups.has(key)) groups.set(key, { plain, parts: [] });
+        child.updateMatrix();
+        groups.get(key).parts.push({ mesh: child, matrix: matrix.clone().multiply(child.matrix) });
+      }
+    };
+    collect(anchor, new THREE.Matrix4());
 
-    for (const siblings of groups.values()) {
-      if (siblings.length < 2) continue;
-      const geometries = siblings.map((mesh) => {
-        mesh.updateMatrix();
-        return mesh.geometry.clone().applyMatrix4(mesh.matrix);
+    for (const { plain, parts } of groups.values()) {
+      if (parts.length < 2) continue;
+      const geometries = parts.map(({ mesh, matrix }) => {
+        const geometry = mesh.geometry.clone().applyMatrix4(matrix);
+        return plain ? bakePaperColor(geometry, mesh.material.color) : geometry;
       });
       const geometry = mergeGeometries(geometries, false);
       geometries.forEach((item) => item.dispose());
       if (!geometry) continue;
-      const material = siblings.find((mesh) => runtimeMaterials.has(mesh.material))?.material
-        || siblings[0].material;
+      const first = parts[0].mesh;
+      const material = plain ? toonMat(0xffffff)
+        : parts.find(({ mesh }) => runtimeMaterials.has(mesh.material))?.mesh.material || first.material;
+      if (plain) material.vertexColors = true;
       const mesh = new THREE.Mesh(geometry, material);
       mesh.name = 'district-static-batch';
-      mesh.castShadow = siblings[0].castShadow;
-      mesh.receiveShadow = siblings[0].receiveShadow;
-      mesh.renderOrder = siblings[0].renderOrder;
-      siblings.forEach((item) => parent.remove(item));
-      parent.add(mesh);
+      mesh.castShadow = first.castShadow;
+      mesh.receiveShadow = first.receiveShadow;
+      mesh.renderOrder = first.renderOrder;
+      parts.forEach((part) => part.mesh.removeFromParent());
+      anchor.add(mesh);
     }
   };
   visit(root);
@@ -1088,24 +1128,26 @@ function makeCapMesh(center, rim, { lift = 0.05, grow = 0, material }) {
   return mesh;
 }
 
-// One ocean surface around the whole planet; the land rises through it.
-// Vertex colours lighten the water over the shallows and add a foam edge.
+// The water surface, only where the ground dips below it: faces buried in the
+// land are left out. Vertex colours lighten the shallows and add a foam edge.
 function makeOceanSurface(material) {
-  const geo = new THREE.IcosahedronGeometry(PLANET_R + SEA_SURFACE_LIFT, 36);
-  const pos = geo.attributes.position;
-  const colors = new Float32Array(pos.count * 3);
+  const sphere = new THREE.IcosahedronGeometry(PLANET_R + SEA_SURFACE_LIFT, 36);
+  const v = new THREE.Vector3(), c = new THREE.Color();
+  const depth = Array.from({ length: sphere.attributes.position.count },
+    (_, i) => landField(v.fromBufferAttribute(sphere.attributes.position, i).normalize()));
+  const wet = depth.flatMap((_, i) => (i % 3 === 0 && Math.min(depth[i], depth[i + 1], depth[i + 2]) < 0.12 ? [i, i + 1, i + 2] : []));
+  const geo = new THREE.BufferGeometry();
+  for (const [name, { array, itemSize }] of Object.entries(sphere.attributes)) {
+    geo.setAttribute(name, new THREE.Float32BufferAttribute(wet.flatMap((i) => [...array.subarray(i * itemSize, (i + 1) * itemSize)]), itemSize));
+  }
+  sphere.dispose();
   const sea = new THREE.Color(THEME.world.seaMid), foam = new THREE.Color(THEME.world.seaFoam);
   const deep = new THREE.Color(THEME.world.seaDeep);
-  const tintOf = (c) => new THREE.Color(c.r / sea.r, c.g / sea.g, c.b / sea.b);
+  const tintOf = (tone) => new THREE.Color(tone.r / sea.r, tone.g / sea.g, tone.b / sea.b);
   const open = tintOf(sea.clone().lerp(deep, 0.38)), shallow = new THREE.Color(1.08, 1.1, 1.06), edge = tintOf(foam);
-  const v = new THREE.Vector3(), c = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    const f = landField(v.fromBufferAttribute(pos, i).normalize());
-    c.copy(open).lerp(shallow, THREE.MathUtils.smoothstep(f, -0.42, -0.07))
-      .lerp(edge, THREE.MathUtils.smoothstep(f, -0.075, -0.035) * 0.85);
-    c.toArray(colors, i * 3);
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(wet.flatMap((i) => c.copy(open)
+    .lerp(shallow, THREE.MathUtils.smoothstep(depth[i], -0.42, -0.07))
+    .lerp(edge, THREE.MathUtils.smoothstep(depth[i], -0.075, -0.035) * 0.85).toArray()), 3));
   material.vertexColors = true;
   const mesh = new THREE.Mesh(geo, material);
   mesh.receiveShadow = true;
@@ -3107,7 +3149,7 @@ function spawnProp(data) {
   if (!def) { console.warn('unknown prop type', data.type); return null; }
   const item = { data: normalizePropData(data), mesh: null, dir: null, collider: null };
   item.mesh = def.make(item.data);
-  batchStaticMeshTree(item.mesh);
+  batchStaticMeshTree(item.mesh, { flatten: true });
   applyPaperObject(item.mesh);
   // Apply user scale × the def's baseScale on top of the factory's own baked
   // scale — unless the factory already consumed them (cottages) or it's a flat
@@ -3556,6 +3598,7 @@ function spawnPath(data) {
   const dirs = normalizePathDirs(data);
   if (dirs.length < (def.minPoints || 2)) return null;
   const { mesh, zones = [], landZones: itemLandZones = [], walkZones = [] } = def.build(dirs, data);
+  batchStaticMeshTree(mesh, { flatten: true });
   applyPaperObject(mesh);
   scene.add(mesh);
   const item = {

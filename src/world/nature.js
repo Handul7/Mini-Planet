@@ -7,9 +7,9 @@
 // nothing is planted on roads, yards, water or props.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
 import { mergeGeometries } from '../../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS } from './planet-plan.js?v=141';
-import { landField, regionAt, fbm } from './terrain.js?v=141';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=141';
+import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS } from './planet-plan.js?v=143';
+import { landField, regionAt, fbm } from './terrain.js?v=143';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=143';
 
 // ---- Folding ---------------------------------------------------------------
 // Deterministic random numbers, so the planet is the same on every visit.
@@ -267,7 +267,7 @@ const LEAF_SEASON = {
 const AUTUMN = [0xe39a48, 0xd9703f, 0xe8b95a].map((hex) => new THREE.Color(hex));
 /** Recolour one species for the season and the weather; the folds stay as they are. */
 function paintSpecies(geometry, original, season, weather) {
-  const color = geometry.attributes.color, normal = geometry.attributes.normal, role = geometry.attributes.role;
+  const { color, normal, role, sky } = geometry.attributes;
   const leaf = LEAF_SEASON[season], tint = new THREE.Color(leaf.tint), snow = new THREE.Color(0xf7fafc), c = new THREE.Color();
   const cover = weather === 'snow' ? 0.95 : season === 'winter' ? 0.80 : 0;
   for (let i = 0; i < color.count; i++) {
@@ -277,7 +277,7 @@ function paintSpecies(geometry, original, season, weather) {
     else if (kind === ROLE.evergreen && season === 'spring') c.lerp(tint, 0.12);
     // Snow lies on the facets that face the sky.
     if (cover && kind !== ROLE.fixed) {
-      const up = normal.getY(i);
+      const up = sky ? sky.getX(i) : normal.getY(i);
       const amount = kind === ROLE.bloom ? 0.35 : Math.min(1, Math.max(0, (up - 0.05) / 0.35)) * (kind === ROLE.stone ? 0.75 : 1);
       c.lerp(snow, amount * cover);
     }
@@ -359,19 +359,32 @@ export function createNature({ radius, terrainRadius, material }) {
     const original = geometry.attributes.color.array.slice();
     onSurfaceChange((season, weather) => paintSpecies(geometry, original, season, weather));
   };
+  // Everything that never moves is built in place and drawn as a single mesh.
+  const still = [], lavas = [];
+  const settle = (list, geometry, { quaternion: turn, position: at }, size = 1) => {
+    // Snow asks which facets faced the sky before the piece was put on the globe.
+    geometry.setAttribute('sky', new THREE.BufferAttribute(Float32Array.from(
+      { length: geometry.attributes.normal.count }, (_, i) => geometry.attributes.normal.getY(i)), 1));
+    list.push(geometry.applyMatrix4(matrix.compose(at, turn, scale.setScalar(size))));
+  };
   const stand = (object, dir, yaw = 0) => {
     object.quaternion.setFromUnitVectors(up, dir).multiply(spin.setFromAxisAngle(up, yaw));
     object.position.copy(dir).multiplyScalar(terrainRadius(dir));
-    group.add(object);
     return object;
   };
-  const landmark = (geometry, n, room, yaw, own = paper) => {
-    const dir = new THREE.Vector3(...n), mesh = new THREE.Mesh(geometry, own);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+  // Turn a scenery object so its front (local z) looks along the ground towards a point.
+  const face = (object, n, towards) => {
+    const dir = new THREE.Vector3(...n), front = new THREE.Vector3(...towards);
+    front.addScaledVector(dir, -front.dot(dir)).normalize();
+    object.quaternion.setFromRotationMatrix(matrix.makeBasis(new THREE.Vector3().crossVectors(dir, front), dir, front));
+    object.position.copy(dir).multiplyScalar(terrainRadius(dir));
+    return object;
+  };
+  const landmark = (geometry, n, room, yaw) => {
+    const dir = new THREE.Vector3(...n), spot = stand(new THREE.Group(), dir, yaw);
     landmarks.push({ dir, room });
-    if (own === paper) seasonal(geometry);
-    return stand(mesh, dir, yaw);
+    settle(still, geometry, spot);
+    return spot;
   };
 
   PEAKS.forEach(([n, height, base], i) => landmark(peak(height, base, i + 2), n, base * 0.94, i * 1.3));
@@ -382,33 +395,28 @@ export function createNature({ radius, terrainRadius, material }) {
   const smokeMaterial = new THREE.MeshBasicMaterial({ color: 0xe9e3ea, transparent: true, opacity: 0.55, depthWrite: false });
   VOLCANOES.forEach((spec, i) => {
     const { rock, lava } = volcano(spec, i + 7);
-    const mountain = landmark(rock, spec.at, spec.radius * 0.96, i * 1.1);
+    const crater = landmark(rock, spec.at, spec.radius * 0.96, i * 1.1);
     if (!lava) return;
-    mountain.add(new THREE.Mesh(lava, glow));
+    settle(lavas, lava, crater);
+    group.add(crater);
     for (let k = 0; k < 5; k++) {
       const puff = new THREE.Mesh(ball(1), smokeMaterial.clone());
       puff.userData = { phase: (k + i * 0.4) / 5, height: spec.height, size: spec.radius / 1.75 };
-      mountain.add(puff);
+      crater.add(puff);
       smoke.push(puff);
     }
   });
-  // Turn a scenery object so its front (local z) looks along the ground towards a point.
-  const face = (object, n, towards) => {
-    const dir = new THREE.Vector3(...n), front = new THREE.Vector3(...towards);
-    front.addScaledVector(dir, -front.dot(dir)).normalize();
-    object.quaternion.setFromRotationMatrix(matrix.makeBasis(new THREE.Vector3().crossVectors(dir, front), dir, front));
-    object.position.copy(dir).multiplyScalar(terrainRadius(dir));
-    group.add(object);
-  };
-  for (const [n, towards, length] of BRIDGES) {
-    const geometry = bridge(length), span = new THREE.Mesh(geometry, paper);
-    span.castShadow = span.receiveShadow = true;
-    seasonal(geometry);
-    face(span, n, towards);
-  }
-  const mill = makeWindmill(paper, seasonal);
+  for (const [n, towards, length] of BRIDGES) settle(still, bridge(length), face(new THREE.Group(), n, towards));
+  const mill = makeWindmill(paper);
   landmarks.push({ dir: new THREE.Vector3(...WINDMILL.at), room: 0.75 });
-  face(mill.root, WINDMILL.at, WINDMILL.faces);
+  group.add(face(mill.root, WINDMILL.at, WINDMILL.faces));
+  settle(still, mill.body, mill.root, mill.root.scale.x);
+
+  const scenery = new THREE.Mesh(join(still), paper);
+  scenery.name = 'landmarks';
+  scenery.castShadow = scenery.receiveShadow = true;
+  seasonal(scenery.geometry);
+  group.add(scenery, new THREE.Mesh(join(lavas), glow));
 
   function plant(obstacles = []) {
     const placed = new Map(Object.keys(SPECIES).map((name) => [name, []]));
@@ -507,7 +515,7 @@ function bridge(length) {
   return join(pieces);
 }
 
-function makeWindmill(paper, seasonal) {
+function makeWindmill(paper) {
   const body = join([
     fold(drum(0.36, 0.56, 8), 0xf4ead8, { at: [0, 0.62, 0], size: [1, 1.3, 1], tone: 0.05, seed: 3 }),
     fold(drum(0.60, 0.63, 8), 0xb9a184, { at: [0, 0.05, 0], size: [1, 0.16, 1], role: 'stone', seed: 4 }),
@@ -517,17 +525,16 @@ function makeWindmill(paper, seasonal) {
     fold(new THREE.BoxGeometry(1, 1, 1), 0x7fb3c4, { at: [0, 0.92, 0.43], rot: [-0.12, 0, 0], size: [0.17, 0.19, 0.05] }),
     fold(drum(0.055, 0.055, 6), 0x7a5a48, { at: [0, 1.30, 0.48], rot: [Math.PI / 2, 0, 0], size: [1, 0.30, 1] }),
   ]);
-  seasonal(body);
   const blades = [fold(ball(0), 0xe7b857, { size: [0.09, 0.09, 0.07] })];
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2 + 0.4, turn = (x, y) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), 0];
     blades.push(fold(new THREE.BoxGeometry(1, 1, 1), 0x8a6246, { at: turn(0, 0.46), rot: [0, 0, a], size: [0.045, 0.92, 0.035] }));
     blades.push(fold(new THREE.BoxGeometry(1, 1, 1), 0xfff8ea, { at: turn(0.12, 0.55), rot: [0, 0, a], size: [0.21, 0.66, 0.02], tone: 0.04, seed: i }));
   }
-  const root = new THREE.Group(), sails = new THREE.Mesh(join(blades), paper), tower = new THREE.Mesh(body, paper);
+  const root = new THREE.Group(), sails = new THREE.Mesh(join(blades), paper);
   sails.position.set(0, 1.30, 0.62);
-  for (const mesh of [tower, sails]) { mesh.castShadow = true; mesh.receiveShadow = true; }
-  root.add(tower, sails);
+  sails.castShadow = sails.receiveShadow = true;
+  root.add(sails);
   root.scale.setScalar(1.15);
-  return { root, sails };
+  return { root, sails, body };
 }

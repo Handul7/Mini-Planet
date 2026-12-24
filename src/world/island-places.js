@@ -1,6 +1,6 @@
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { makePaperCanopy } from '../paper-style.js?v=141';
-import { makePaperSlab } from './paper-assets.js?v=141';
+import { makePaperCanopy } from '../paper-style.js?v=143';
+import { makePaperSlab } from './paper-assets.js?v=143';
 
 export function makeIslandMooring(materialFactory) {
   const group = new THREE.Group();

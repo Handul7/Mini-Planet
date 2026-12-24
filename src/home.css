@@ -36,7 +36,7 @@
 .map-ludwig { left:58%; top:12%; }
 .rodi-plate figcaption { position:absolute; bottom:-12px; left:5%; display:flex; align-items:center; gap:9px; background:#f6e6c9; color:#433b2e; padding:4px 13px 4px 5px; transform:rotate(-3deg); box-shadow:2px 3px 0 #a89b7e; pointer-events:none; font-size:11px; }
 .rodi-plate figcaption b { display:block; font-size:13px; }
-.rodi-portrait { width:39px; height:42px; background:url('../assets/home/rodi-paper.jpg') 19% 0 / 475% auto no-repeat; border-radius:50% 50% 3px 3px; }
+.rodi-portrait { width:39px; height:42px; background:url('../assets/home/rodi-paper.webp') 19% 0 / 475% auto no-repeat; border-radius:50% 50% 3px 3px; }
 .service-directory { border-top:1px solid #a7aa95; padding:24px 0 28px; scroll-margin-top:20px; }
 .service-directory h2 { font-size:clamp(21px,2vw,28px); letter-spacing:-.05em; margin:0 0 15px; }
 .service-doors { display:grid; grid-template-columns:1fr 1fr; gap:0 32px; }
