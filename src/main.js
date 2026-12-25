@@ -5,42 +5,42 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=156';
-import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=156';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=156';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=156';
-import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=156';
-import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=156';
-import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=156';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=156';
-import { createStoryDialog } from './story-dialog.js?v=156';
-import { PLACE_STORIES, agentStory } from './stories.js?v=156';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=157';
+import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=157';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=157';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=157';
+import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=157';
+import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=157';
+import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=157';
+import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=157';
+import { createStoryDialog } from './story-dialog.js?v=157';
+import { PLACE_STORIES, agentStory } from './stories.js?v=157';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=156';
+import { createVillageBoard } from './village-board.js?v=157';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=156';
+} from './world/spatial-structure.js?v=157';
 import {
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=156';
+} from './world/harbor-kit.js?v=157';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=156';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=156';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=156';
-import { createNature } from './world/nature.js?v=156';
-import { createSkySystem } from './sky.js?v=156';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=156';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=157';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=157';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=157';
+import { createNature } from './world/nature.js?v=157';
+import { createSkySystem } from './sky.js?v=157';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=157';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=156';
-import { createPerformanceGovernor } from './performance.js?v=119';
+import { createAgentActivityTools } from './agent-activity.js?v=157';
+import { createPerformanceGovernor } from './performance.js?v=157';
 import { createAgentSeparation } from './agent-separation.js?v=115';
-import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=156';
+import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=157';
 import {
   cleanPublicText,
   evaluateSnapshotFreshness,
@@ -49,7 +49,7 @@ import {
   normalizePublicDashboardView,
   selectPublicResultProjection,
 } from './public-dashboard.js?v=70';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=156';
+import { auditLayout, summarizeFleet } from './release-quality.js?v=157';
 import {
   formatResultDate,
   mergePublicResults,
@@ -353,7 +353,8 @@ const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 1000);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// Only finished pictures reach the canvas; the scene is smoothed in its own target (render-stability.js).
+const renderer = new THREE.WebGLRenderer({ antialias: false });
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(1); // the performance governor selects the real DPR before frame one
 renderer.shadowMap.enabled = true;

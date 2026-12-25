@@ -1,8 +1,8 @@
 // The homes. Each companion's home is one paper model with windows that show
 // their status, a roof that gathers snow and one part that moves.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { makePaperModel, foldedPaper, litPaper } from './paper-models.js?v=156';
-import { signatureForAgent } from '../agent-signatures.js?v=156';
+import { makePaperModel, foldedPaper, litPaper } from './paper-models.js?v=157';
+import { signatureForAgent } from '../agent-signatures.js?v=157';
 
 const octagon = (x, z, cut) => [[-x + cut, z], [x - cut, z], [x, z - cut], [x, -z + cut], [x - cut, -z], [-x + cut, -z], [-x, -z + cut], [-x, z - cut]];
 const oval = (rx, rz, n) => Array.from({ length: n }, (_, i) => [Math.sin(i / n * Math.PI * 2) * rx, Math.cos(i / n * Math.PI * 2) * rz]);
@@ -13,7 +13,7 @@ const HOMES = {
   jarvis: { ...COTTAGE, door: 2.05, label: 6.60 },
   yul: { ...COTTAGE, door: 1.92, label: 6.10 },
   ludwig: { ...COTTAGE, door: 1.98, label: 5.85 },
-  anne: { ...COTTAGE, door: 1.90, label: 5.20, ground: oval(1.73, 1.61, 14) },
+  anne: { ...COTTAGE, door: 1.88, label: 5.55 },
   argos: { ...COTTAGE, door: 1.70, label: 6.05, ground: oval(1.23, 1.23, 10), arrive: 1.28, flag: [1.15, 0, 1.15], solid: 0.17 },
   cottage: COTTAGE,
 };

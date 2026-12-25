@@ -4,7 +4,7 @@
 // number to change to make the planet smaller or larger.
 
 export const LEGACY_RADIUS = 7.47;
-export const PLANET_RADIUS = 8.2;
+export const PLANET_RADIUS = 7.6;
 export const WORLD_SCALE = PLANET_RADIUS / LEGACY_RADIUS;
 
 /** Convert an angle tuned on the old radius to the same ground distance now. */

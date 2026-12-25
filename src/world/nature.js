@@ -6,12 +6,12 @@
 // Where things grow comes from the plan: each region has its own mix, and
 // nothing is planted on roads, yards, water or props.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=156';
-import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=156';
-import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=156';
-import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=156';
-import { landField, regionAt, fbm } from './terrain.js?v=156';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=156';
+import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=157';
+import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=157';
+import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=157';
+import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=157';
+import { landField, regionAt, fbm } from './terrain.js?v=157';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=157';
 
 /**
  * One species from the model pack, ready for instancing. Facets are taken apart so
@@ -349,9 +349,10 @@ export function createNature({ radius, terrainRadius }) {
       if (trunk) colliders.push({ dir: spot.dir, radius: trunk * size });
     };
     const trees = [];
-    for (const spot of spots(1500, 41)) grow(spot, 'tall', taken, trees);
+    const area = radius * radius;   // as many tries for each patch of ground, whatever the size of the planet
+    for (const spot of spots(Math.round(22.3 * area), 41)) grow(spot, 'tall', taken, trees);
     const ground = trees.map(({ dir }) => ({ dir, room: 0.12 }));
-    for (const spot of spots(2400, 97)) grow(spot, 'low', taken, ground);
+    for (const spot of spots(Math.round(35.7 * area), 97)) grow(spot, 'low', taken, ground);
 
     for (const [name, list] of placed) {
       const definition = SPECIES[name];

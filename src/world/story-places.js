@@ -5,7 +5,7 @@
 // A builder returns `still` (matte paper that takes snow and seasons) and/or
 // `glow` (paper that keeps its own light at night). Fronts look along local z.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { fold, join, ball, cone, drum, randomFrom } from './folding.js?v=156';
+import { fold, join, ball, cone, drum, randomFrom } from './folding.js?v=157';
 
 const box = () => new THREE.BoxGeometry(1, 1, 1);
 const gem = () => new THREE.OctahedronGeometry(1, 0);

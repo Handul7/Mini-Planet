@@ -9,7 +9,7 @@
 //
 // Longitude 0 faces the opening camera and longitude grows to the right (east).
 // Everything here is plain data so terrain, nature and layout agree with each other.
-import { PLANET_RADIUS } from './world-scale.js?v=156';
+import { PLANET_RADIUS } from './world-scale.js?v=157';
 
 const DEG = Math.PI / 180;
 const unit = ([x, y, z]) => {
@@ -97,18 +97,18 @@ export const BRIDGES = Object.freeze([[place(10, 27), place(11, 38), 1.7]]);
 // [place, height, base radius] in world units
 export const PEAKS = Object.freeze([
   // None stands straight behind the rose as the planet is first seen, so she keeps the sky to herself.
-  [place(58, 150), 3.9, 1.85], [place(42, -166), 2, 1], [place(45, 135), 2.6, 1.4],
+  [place(58, 150), 3.9, 1.85], [place(42, -167), 2, 1], [place(45, 135), 2.6, 1.4],
   [place(31, 137), 1.9, 1.05],
 ]);
 export const MESAS = Object.freeze([
-  [place(47, 80), 2.3, 1.0], [place(33, 90), 2.8, 1.05], [place(45, 62), 1.35, 0.8],
+  [place(47, 80), 2.3, 1.0], [place(33, 90), 2.8, 1.05], [place(46, 60), 1.35, 0.8],
   [place(9, 90), 1.6, 0.6], [place(37, 106), 1.6, 0.85],
 ]);
 // The rose's planet in "The Little Prince" has three volcanoes, two awake and
 // one asleep, and baobabs that must not be left to grow.
 export const VOLCANOES = Object.freeze([
   { at: place(-55, -42), height: 2.5, radius: 1.75, awake: true },
-  { at: place(-70, -68), height: 1.5, radius: 1.05, awake: true },
+  { at: place(-69.5, -77), height: 1.5, radius: 1.05, awake: true },
   { at: place(-46, -70), height: 1.2, radius: 0.95, awake: false },
 ]);
 export const BAOBABS = Object.freeze([
@@ -123,7 +123,7 @@ export const WINDMILL = Object.freeze({ at: place(62, -52), faces: place(40, -14
 // `room` is the ground a place takes, `reach` how near its story can be opened.
 export const STORY_PLACES = Object.freeze({
   gate: { at: place(-84, -90), faces: place(-72, -146), room: 1.5, reach: 1.9 },
-  machine: { at: place(6, 75), faces: place(16, 72), room: 0.80, reach: 1.9 },       // canyon
+  machine: { at: place(5, 75.5), faces: place(16, 72), room: 0.80, reach: 1.9 },       // canyon
   crystals: { at: place(-1, -75), faces: place(9, -74), room: 0.70, reach: 1.9 },    // forest
   moonstone: { at: place(29, -177), faces: place(17, -178), room: 0.70, reach: 1.9 }, // snow
   avenue: { at: place(1, -140), faces: place(1, -131), room: 0, reach: 1.3 },        // blossom

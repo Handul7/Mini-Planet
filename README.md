@@ -310,10 +310,11 @@ npx serve .
 python3 -m http.server 4173
 ```
 
-Retina laptops start in the visually close `balanced` render tier: bloom renders at a
-lower internal pixel ratio, shadows refresh at 30 fps, and rain keeps its 60 fps motion
-with a smaller active pool. The governor steps down only after sustained frame loss and
-uses long recovery hysteresis so quality does not flicker. For deterministic visual QA,
+The first quality is chosen by the graphics chip: a graphics card starts at `high`, a chip built
+into the processor at `balanced`, an older one at `performance`. Each tier also limits how many
+pixels it draws, so a 4K screen costs no more than a 2560×1440 one. The governor steps down within
+two seconds of sustained frame loss and climbs back only after a long smooth stretch, so quality
+does not flicker. For deterministic visual QA,
 open `?dev=1&quality=high|balanced|performance`; combine it with
 `&weatherPreset=storm`. `devPlanet.performanceState()` reports the active pixel ratio,
 frame-time average, shadow cadence, rain budget, and draw statistics.

@@ -5,12 +5,12 @@ import vm from 'node:vm';
 
 const source = await readFile(new URL('../src/performance.js', import.meta.url), 'utf8');
 
-function setup(qualityOverride = '', { dpr = 2, width = 1280, cores = 8, memory = 0, coarse = false } = {}) {
-  let now = 0, size = [width, 800], ratio = 1, resets = 0;
+function setup(qualityOverride = '', { dpr = 2, width = 1280, cores = 8, memory = 0, coarse = false, height = 800, chip = '' } = {}) {
+  let now = 0, size = [width, height], ratio = 1, resets = 0;
   const listeners = {};
   const ctx = vm.createContext({
     window: { devicePixelRatio: dpr, matchMedia: () => ({ matches: coarse }) },
-    navigator: { hardwareConcurrency: cores, deviceMemory: memory }, innerWidth: width,
+    navigator: { hardwareConcurrency: cores, deviceMemory: memory }, innerWidth: width, innerHeight: height,
     document: { body: { dataset: {} }, hidden: false, addEventListener: (name, fn) => { listeners[name] = fn; } },
     performance: { now: () => now },
   });
@@ -18,6 +18,7 @@ function setup(qualityOverride = '', { dpr = 2, width = 1280, cores = 8, memory 
   const bloom = { enabled: true, strength: 0.1, sizes: [], setSize(w, h) { this.sizes.push([w, h]); } };
   const renderer = {
     info: { render: { calls: 10, triangles: 100 }, reset() { resets++; } }, shadowMap: {},
+    getContext: () => ({ RENDERER: 1, getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 2 }), getParameter: (name) => (name === 2 ? chip : 'WebKit WebGL') }),
     setPixelRatio(value) { this.pixelRatio = value; }, setSize(w, h) { this.size = [w, h]; },
   };
   const composer = {
@@ -83,9 +84,9 @@ test('invalid quality names cannot resolve Object prototype entries', () => {
 
 test('automatic quality reduces sustained load, recovers slowly, and honors manual locks', () => {
   const auto = setup('', { dpr: 1, cores: 16 });
-  auto.advance(30, 350);
+  auto.advance(30, 67);     // two seconds
   assert.equal(auto.governor.state().tier, 'balanced');
-  auto.advance(30, 300);
+  auto.advance(30, 67);
   assert.equal(auto.governor.state().tier, 'performance');
   auto.advance(16.67, 400);
   assert.equal(auto.governor.state().tier, 'performance');
@@ -112,4 +113,56 @@ test('resizing across screens and hidden tabs keeps shadow and sampling budgets 
   state.listeners.visibilitychange();
   state.advance(30, 1000);
   assert.equal(state.governor.state().samples, samples);
+});
+
+test('the graphics chip decides where the quality starts and how far it may climb', () => {
+  const start = (chip, more = {}) => { const { tier, best } = setup('', { dpr: 1.25, cores: 16, memory: 8, chip, ...more }).governor.state(); return `${tier}/${best}`; };
+  const angle = (vendor, name) => `ANGLE (${vendor}, ${name} (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)`;
+  assert.equal(start(angle('Intel', 'Intel(R) UHD Graphics 620')), 'performance/balanced');
+  assert.equal(start(angle('Intel', 'Intel(R) Iris(R) Xe Graphics')), 'balanced/balanced');
+  assert.equal(start(angle('Intel', 'Intel(R) Arc(TM) Graphics')), 'balanced/balanced');
+  assert.equal(start(angle('AMD', 'AMD Radeon(TM) Graphics')), 'balanced/balanced');
+  assert.equal(start(angle('Qualcomm', 'Qualcomm(R) Adreno(TM) X1-85 GPU')), 'balanced/balanced');
+  assert.equal(start(angle('NVIDIA', 'NVIDIA GeForce RTX 3060')), 'high/high');
+  assert.equal(start(angle('AMD', 'AMD Radeon RX 6600')), 'high/high');
+  assert.equal(start(angle('Intel', 'Intel(R) Arc(TM) A770 Graphics')), 'high/high');
+  assert.equal(start(angle('Microsoft', 'Microsoft Basic Render Driver')), 'performance/performance');
+  assert.equal(start('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)'), 'performance/performance');
+  assert.equal(start('ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)', { dpr: 1 }), 'high/high');
+  assert.equal(start(''), 'high/high');
+});
+
+test('a large screen is not drawn pixel for pixel, an ordinary one is', () => {
+  const drawn = (quality, dpr, width, height) => { const { governor } = setup(quality, { dpr, width, height, cores: 16 }); return governor.state().pixelRatio ** 2 * width * height / 1e6; };
+  assert.ok(drawn('high', 1.5, 2560, 1300) < 4.1);
+  assert.ok(drawn('balanced', 1.5, 2560, 1300) < 2.5);
+  assert.ok(drawn('performance', 1, 2560, 1300) < 1.6);
+  assert.equal(setup('high', { dpr: 1, width: 1920, height: 950 }).governor.state().pixelRatio, 1);
+  assert.equal(setup('balanced', { dpr: 2, width: 1440, height: 790 }).governor.state().pixelRatio, 1.35);
+  const grown = setup('high', { dpr: 1, width: 1280, height: 700 });
+  grown.governor.resize(3840, 2000);
+  assert.ok(grown.renderer.pixelRatio < 0.75);
+  grown.governor.resize(1280, 700);
+  assert.equal(grown.renderer.pixelRatio, 1);
+});
+
+test('very slow drawing goes straight to the lightest quality, and a short hitch changes nothing', () => {
+  const crawl = setup('', { dpr: 1, cores: 16 });
+  crawl.advance(60, 34);    // two seconds at 16 FPS
+  assert.equal(crawl.governor.state().tier, 'performance');
+  const hitch = setup('', { dpr: 1, cores: 16 });
+  hitch.advance(90, 8); hitch.advance(16.67, 200); hitch.advance(90, 4); hitch.advance(16.67, 200);
+  assert.equal(hitch.governor.state().tier, 'high');
+});
+
+test('a quality that failed twice is not tried a third time', () => {
+  const pc = setup('', { dpr: 1, cores: 16 });
+  for (let turn = 0; turn < 2; turn++) {
+    pc.advance(30, 67);
+    assert.equal(pc.governor.state().tier, 'balanced');
+    pc.advance(16.67, 950);
+  }
+  assert.equal(pc.governor.state().best, 'balanced');
+  pc.advance(16.67, 4000);
+  assert.equal(pc.governor.state().tier, 'balanced');
 });
