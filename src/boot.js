@@ -41,7 +41,9 @@ if (ownerPage) {
 if (worldPage) {
   document.body.classList.remove('home-active');
   document.getElementById('planetHome').hidden = true;
-  import(`./main.js?${dev ? `dev=${Date.now()}` : 'v=154'}`).catch((error) => {
+  // A start that never finishes still leaves a way out. Once the cover is gone this shows nothing.
+  setTimeout(() => { document.getElementById('loadingHelp').hidden = false; }, 12000);
+  import(`./main.js?${dev ? `dev=${Date.now()}` : 'v=155'}`).catch((error) => {
     console.error('Mini Planet boot failed', error);
     showDirectory();
     const notice = document.createElement('p');

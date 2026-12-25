@@ -6,12 +6,12 @@
 // Where things grow comes from the plan: each region has its own mix, and
 // nothing is planted on roads, yards, water or props.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=154';
-import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=154';
-import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=154';
-import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=154';
-import { landField, regionAt, fbm } from './terrain.js?v=154';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=154';
+import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=155';
+import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=155';
+import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=155';
+import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=155';
+import { landField, regionAt, fbm } from './terrain.js?v=155';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=155';
 
 /**
  * One species from the model pack, ready for instancing. Facets are taken apart so
@@ -380,6 +380,7 @@ export function createNature({ radius, terrainRadius }) {
       mesh.count = list.length;
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      mesh.boundingSphere = null;   // a ray measures the new places
     }
     return colliders;
   }
@@ -400,8 +401,10 @@ export function createNature({ radius, terrainRadius }) {
       puff.material.opacity = 0.6 * Math.min(1, life * 6) * (1 - life);
     }
   }
+  /** What hides the things behind it: landmarks, trees and rocks, but not flowers or grass. */
+  const solids = () => [scenery, lights, mill, ...[...planted].filter(([name]) => SPECIES[name].trunk).map(([, mesh]) => mesh)];
   const census = () => Object.fromEntries([...planted].map(([name, mesh]) => [name, mesh.count]));
-  return { group, plant, update, colliders, census, gate, storyMeshes: [scenery, lights, night] };
+  return { group, plant, update, colliders, census, solids, gate, storyMeshes: [scenery, lights, night] };
 }
 
 /** Stone parapets on both sides of a street, rising to the middle of the span. */

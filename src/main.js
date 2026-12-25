@@ -5,42 +5,42 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=154';
-import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=154';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=154';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=154';
-import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=154';
-import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=154';
-import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=154';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=154';
-import { createStoryDialog } from './story-dialog.js?v=154';
-import { PLACE_STORIES, agentStory } from './stories.js?v=154';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=155';
+import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=155';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=155';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=155';
+import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=155';
+import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=155';
+import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=155';
+import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=155';
+import { createStoryDialog } from './story-dialog.js?v=155';
+import { PLACE_STORIES, agentStory } from './stories.js?v=155';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=154';
+import { createVillageBoard } from './village-board.js?v=155';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=154';
+} from './world/spatial-structure.js?v=155';
 import {
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=154';
+} from './world/harbor-kit.js?v=155';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=154';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=154';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=154';
-import { createNature } from './world/nature.js?v=154';
-import { createSkySystem } from './sky.js?v=154';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=154';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=155';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=155';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=155';
+import { createNature } from './world/nature.js?v=155';
+import { createSkySystem } from './sky.js?v=155';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=155';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=154';
+import { createAgentActivityTools } from './agent-activity.js?v=155';
 import { createPerformanceGovernor } from './performance.js?v=119';
 import { createAgentSeparation } from './agent-separation.js?v=115';
-import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=119';
+import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=155';
 import {
   cleanPublicText,
   evaluateSnapshotFreshness,
@@ -49,7 +49,7 @@ import {
   normalizePublicDashboardView,
   selectPublicResultProjection,
 } from './public-dashboard.js?v=70';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=154';
+import { auditLayout, summarizeFleet } from './release-quality.js?v=155';
 import {
   formatResultDate,
   mergePublicResults,
@@ -368,6 +368,8 @@ let webglContextLost = false;
 renderer.domElement.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
   webglContextLost = true;
+  document.body.classList.remove('village-loading');   // no frame will come to lift the cover off this notice
+  renderer.domElement.style.visibility = 'hidden';     // a lost canvas turns white; the night behind it is dark
   showAppNotice('그래픽 연결이 잠시 중단되었습니다.', {
     actionLabel: '다시 불러오기',
     onAction: () => location.reload(),
@@ -376,6 +378,7 @@ renderer.domElement.addEventListener('webglcontextlost', (event) => {
 });
 renderer.domElement.addEventListener('webglcontextrestored', () => {
   webglContextLost = false;
+  renderer.domElement.style.visibility = '';
   showAppNotice('그래픽 연결이 복구되었습니다.');
 });
 
@@ -648,6 +651,9 @@ const storyDialog = createStoryDialog({ onOpen: () => {
   ambientAudio.playEffect('open');
   document.dispatchEvent(new Event('story-open'));
 } });
+
+// While a story or the notice board is open, keys and sticks belong to it.
+const dialogOpen = () => villageBoard.isOpen() || storyDialog.isOpen();
 
 // ---------------------------------------------------------------------------
 // The planet
@@ -2811,11 +2817,12 @@ function buildLayout(layout) {
 }
 
 // --- layout persistence (localStorage + JSON import/export) ----------------
-// Keep the old user-edited layouts intact under their former keys while the
-// art-direction pass starts from a clean default. Export/import stays compatible.
+// Layouts and backups of earlier planets stay in storage under their former keys.
+// Raise all three together when the planet changes shape: old places do not exist
+// on a new one, so a file or backup with another version is refused.
 const LAYOUT_KEY = 'HandulPlanet_layout_world_v30';
-const LAYOUT_BACKUP_KEY = 'HandulPlanet_layout_backups_v1';
-const LAYOUT_SCHEMA_VERSION = 2;
+const LAYOUT_BACKUP_KEY = 'HandulPlanet_layout_backups_v2';
+const LAYOUT_SCHEMA_VERSION = 3;
 
 function wrappedAngle(value) {
   return Math.atan2(Math.sin(value), Math.cos(value));
@@ -2859,6 +2866,7 @@ function sanitizeLayout(raw) {
       for (const k of ['wall', 'roof', 'color', 'accent', 'len']) {
         if (typeof e[k] === 'number' && isFinite(e[k])) d[k] = e[k];
       }
+      if (PROP_DEFS[e.type].variants?.some((variant) => variant.kind && variant.kind === e.kind)) d.kind = e.kind;
       if (typeof e.ownerKey === 'string' && /^[a-z0-9_-]{1,32}$/i.test(e.ownerKey)) {
         d.ownerKey = e.ownerKey;
       }
@@ -2873,6 +2881,11 @@ function sanitizeLayout(raw) {
     }
   }
   return out.length ? out : null;
+}
+
+// The layout inside a backup or an exported file, or null if it is from another planet.
+function layoutOfThisPlanet(saved) {
+  return saved?.schemaVersion === LAYOUT_SCHEMA_VERSION ? sanitizeLayout(saved.layout) : null;
 }
 
 // Read the layout saved for this planet, or null if none / unreadable. Layouts
@@ -2984,7 +2997,7 @@ function restoreLatestLayoutBackup() {
   try {
     const backups = JSON.parse(localStorage.getItem(LAYOUT_BACKUP_KEY) || '[]');
     const latest = Array.isArray(backups) ? backups[backups.length - 1] : null;
-    const clean = sanitizeLayout(latest?.layout);
+    const clean = layoutOfThisPlanet(latest);
     if (!clean) return false;
     backupCurrentLayout('before-backup-restore');
     buildLayout(clean);
@@ -3032,8 +3045,8 @@ function importLayoutFromFile(file) {
   reader.onload = () => {
     try {
       const parsed = JSON.parse(reader.result);
-      const rawLayout = Array.isArray(parsed) ? parsed : parsed?.layout;
-      const clean = sanitizeLayout(rawLayout);
+      if (parsed?.schemaVersion !== LAYOUT_SCHEMA_VERSION) throw new Error('이전 행성에서 만든 배치라 이 행성에는 맞지 않습니다');
+      const clean = layoutOfThisPlanet(parsed);
       if (!clean) throw new Error('사용할 수 있는 오브젝트가 없습니다');
       backupCurrentLayout('before-import');
       buildLayout(clean);
@@ -3754,7 +3767,7 @@ function closeVisitorPanels(exceptId = '') {
       });
     });
   }
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVisitorPanels(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dialogOpen()) closeVisitorPanels(); });
   updateVisitorGuide();
 })();
 
@@ -4347,7 +4360,7 @@ document.addEventListener('story-open', () => resetTransientControls());
 const MOVEMENT_KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
 let jumpRequested = false;
 addEventListener('keydown', e => {
-  if (villageBoard.isOpen() || storyDialog.isOpen()) return;
+  if (dialogOpen()) return;
   const key = e.key.toLowerCase();
   const movementKey = MOVEMENT_KEYS.has(key);
   const quickAgentIndex = Number(key) - 1;
@@ -4467,9 +4480,9 @@ function chooseAgentFocusSide(npc) {
   if (base.lengthSq() < 1e-5) base.copy(tangentBasis(up).north);
   base.normalize();
 
-  const occluders = editables
+  const occluders = [...nature.solids(), ...editables
     .filter((item) => !item.isPath && !FOCUS_NON_OCCLUDERS.has(item.data.type) && item.mesh?.visible)
-    .map((item) => item.mesh);
+    .map((item) => item.mesh)];
   const lookAt = npc.position.clone().add(up.clone().multiplyScalar(0.82));
   const frontage = home?.dir ? propFacing(home.dir, home.data.yaw || 0) : base;
   const angles = [0, 0.34, -0.34, 0.68, -0.68, 1.05, -1.05, 1.57, -1.57, Math.PI];
@@ -4487,8 +4500,7 @@ function chooseAgentFocusSide(npc) {
     _focusRaycaster.set(candidate, _focusRayDirection);
     _focusRaycaster.near = 0.1;
     _focusRaycaster.far = Math.max(0.1, distance - 0.35);
-    const blocked = occluders.length > 0
-      && _focusRaycaster.intersectObjects(occluders, true).length > 0;
+    const blocked = _focusRaycaster.intersectObjects(occluders, true).length > 0;
     const score = base.dot(side) + frontage.dot(side) * 1.6 - Math.abs(angle) * 0.08 - (blocked ? 10 : 0);
     if (score > bestScore) {
       bestScore = score;
@@ -4772,7 +4784,7 @@ const joystickControls = bindVirtualJoystick({
   stick: document.getElementById('stick'), knob: document.getElementById('knob'), vector: stickVec,
   enabled: () => !editMode && experienceMode === 'explore'
     && !document.body.matches('.agent-detail-open, .service-detail-open, .team-overview-open')
-    && !villageBoard.isOpen() && !storyDialog.isOpen(),
+    && !dialogOpen(),
 });
 function resetTransientControls() {
   for (const key of Object.keys(keys)) keys[key] = false;
@@ -4798,6 +4810,7 @@ document.getElementById('mobileInteractBtn')?.addEventListener('click', () => {
 let gamepadSnapshot = readGamepadControls([]);
 let gamepadJumpHeld = false;
 let gamepadInteractHeld = false;
+let gamepadBackHeld = false;
 function pollGamepadInput(dt) {
   const next = readGamepadControls(
     typeof navigator.getGamepads === 'function' ? navigator.getGamepads() : [],
@@ -4805,12 +4818,16 @@ function pollGamepadInput(dt) {
   if (!next.connected) {
     gamepadJumpHeld = false;
     gamepadInteractHeld = false;
+    gamepadBackHeld = false;
     gamepadSnapshot = next;
     return next;
   }
-  if (villageBoard.isOpen() || storyDialog.isOpen()) {
+  if (dialogOpen()) {   // the button that opened a story turns its pages, B puts it away
+    if (next.back && !gamepadBackHeld) storyDialog.close();
+    else if ((next.interact && !gamepadInteractHeld) || (next.jump && !gamepadJumpHeld)) storyDialog.next();
     gamepadJumpHeld = next.jump;
     gamepadInteractHeld = next.interact;
+    gamepadBackHeld = next.back;
     gamepadSnapshot = next;
     return { ...next, forward: 0, turn: 0, lookX: 0, lookY: 0, jump: false, interact: false };
   }
@@ -4836,6 +4853,7 @@ function pollGamepadInput(dt) {
 
   gamepadJumpHeld = next.jump;
   gamepadInteractHeld = next.interact;
+  gamepadBackHeld = next.back;
   gamepadSnapshot = next;
   return next;
 }
@@ -5242,35 +5260,37 @@ function updateAmbientScene(t, atmosphere = {}) {
 
 // Three.js frustum culling cannot know that the opaque planet hides the far
 // hemisphere, so it would submit every cottage, prop, and character anyway.
-// Keep a generous 16-degree horizon margin for tall silhouettes, then hide
-// only groups that are safely behind the sphere. This becomes increasingly
-// valuable as curated GLTF assets are added later.
-const HORIZON_CULL_DOT = -0.28;
+// Hide only what the ball really covers: a tall thing still shows its top when its
+// foot is past the edge, and seen from afar that edge lies further round.
+const TALLEST_PROP = 5;                 // world units; the lighthouse is 4.65
+const TALL_REACH = Math.acos(PLANET_R / (PLANET_R + TALLEST_PROP)) + 0.1;   // and half a house in width
 const _horizonCameraDir = new THREE.Vector3();
 let horizonCulling = { visibleProps: 0, culledProps: 0, visibleAgents: 0, culledAgents: 0 };
 function updateHorizonCulling() {
-  _horizonCameraDir.copy(camera.position).normalize();
+  const away = camera.position.length();
+  _horizonCameraDir.copy(camera.position).divideScalar(away);
+  const limit = Math.cos(Math.min(Math.PI, Math.acos(Math.min(1, PLANET_R / away)) + TALL_REACH));
   let visibleProps = 0;
   let culledProps = 0;
   for (const item of editables) {
-    const visible = item.dir.dot(_horizonCameraDir) > HORIZON_CULL_DOT;
+    const visible = item.dir.dot(_horizonCameraDir) > limit;
     item.mesh.visible = visible;
     if (visible) visibleProps++;
     else culledProps++;
   }
   for (const driveway of drivewayGroup.children) {
     const direction = driveway.userData.surfaceDir;
-    driveway.visible = !direction || direction.dot(_horizonCameraDir) > HORIZON_CULL_DOT;
+    driveway.visible = !direction || direction.dot(_horizonCameraDir) > limit;
   }
   let visibleAgents = 0;
   let culledAgents = 0;
   for (const npc of npcs) {
-    const visible = npc.userData.dir.dot(_horizonCameraDir) > HORIZON_CULL_DOT;
+    const visible = npc.userData.dir.dot(_horizonCameraDir) > limit;
     npc.visible = visible;
     if (visible) visibleAgents++;
     else culledAgents++;
   }
-  poleRose.visible = NORTH_POLE.dot(_horizonCameraDir) > HORIZON_CULL_DOT;
+  poleRose.visible = NORTH_POLE.dot(_horizonCameraDir) > limit;
   horizonCulling = { visibleProps, culledProps, visibleAgents, culledAgents };
 }
 
@@ -5733,7 +5753,7 @@ function updateLandmarkCompass(now) {
   camera.updateMatrixWorld();
   compassRight.setFromMatrixColumn(camera.matrixWorld, 0);
   landmarkCompass.update(now, {
-    origin: experienceMode === 'explore' ? playerDir : camera.position,
+    origin: overviewActive() ? camera.position : playerDir,
     right: compassRight, north: NORTH_POLE, lighthouse: ARGOS_AGENT?.home?.dir,
   });
 }
@@ -5832,7 +5852,7 @@ function animate(dt, elapsed, now) {
 
   // ---- movement input: W/S = forward/backstep along facing · A/D = turn ----
   let fwd = 0, turn = 0;
-  if (experienceMode === 'explore' && !villageBoard.isOpen() && !storyDialog.isOpen()) {
+  if (experienceMode === 'explore' && !dialogOpen()) {
     if (keys['w'] || keys['arrowup'])    fwd += 1;
     if (keys['s'] || keys['arrowdown'])  fwd -= 1;
     if (keys['a'] || keys['arrowleft'])  turn += 1;
@@ -5860,7 +5880,7 @@ function animate(dt, elapsed, now) {
   }
 
   // ---- jump physics (vertical hop above the surface) ----
-  if (experienceMode === 'explore' && !villageBoard.isOpen() && !storyDialog.isOpen() && !activeBoatItem && jumpRequested && onGround) {
+  if (experienceMode === 'explore' && !dialogOpen() && !activeBoatItem && jumpRequested && onGround) {
     endWelcome();
     jumpVel = JUMP_SPEED; onGround = false;
   }
@@ -6078,7 +6098,15 @@ addEventListener('resize', () => {
 let framesUntilShown = 2;
 const worldLoop = createVisibilityLoop({
   frame: (dt, elapsed, now) => {
-    animate(dt, elapsed, now);
+    try { animate(dt, elapsed, now); } catch (error) {   // the loop stops here, so say so
+      document.body.classList.remove('village-loading');
+      showAppNotice('행성을 그리다가 문제가 생겼습니다.', {
+        actionLabel: '다시 불러오기',
+        onAction: () => location.reload(),
+        sticky: true,
+      });
+      throw error;
+    }
     if (framesUntilShown && !--framesUntilShown) document.body.classList.remove('village-loading');
   },
   blocked: () => webglContextLost,
@@ -6616,7 +6644,7 @@ addEventListener('keydown', anyKeyStart);
   });
   el('teamOverviewClose')?.addEventListener('click', () => closeTeamOverview(true));
   addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || dialogOpen()) return;   // a story closes on its own, the card behind it stays
     if (teamPanelEl?.classList.contains('show')) closeTeamOverview(true);
     else if (cardEl.classList.contains('show')) closeAgentCard(true);
   });
@@ -7122,31 +7150,21 @@ addEventListener('keydown', anyKeyStart);
     if (moved > 6 || e.target !== renderer.domElement) return;
     setPointerNDC(e);
     raycaster.setFromCamera(pointerNDC, camera);
-    const roseHit = poleRose.visible && raycaster.intersectObject(poleRose, true)[0];
-    if (roseHit && !raycaster.intersectObjects([planet, ...npcs.filter((npc) => npc.visible),
+    // The nearest thing takes the tap: a home behind a mountain or a tree does not answer.
+    const visibleNpcs = npcs.filter((npc) => npc.visible);
+    const nearest = raycaster.intersectObjects([planet, ...nature.solids(), ...visibleNpcs,
       ...editables.filter((item) => item.mesh.visible).map((item) => item.mesh)], true)
-      .some((hit) => hit.distance < roseHit.distance - 0.01)) {
-      openStory(PLACE_STORIES.rose); return;
-    }
+      .find((hit) => hit.object.material?.visible !== false);
+    const inFront = (hit) => !(nearest?.distance < hit.distance - 0.01);
+    const roseHit = poleRose.visible && raycaster.intersectObject(poleRose, true)[0];
+    if (roseHit && inFront(roseHit)) { openStory(PLACE_STORIES.rose); return; }
     const sceneryHit = raycaster.intersectObjects(nature.storyMeshes, false)[0];
     const touched = sceneryHit && storySpotAt(sceneryHit.point.clone().normalize(), 'room', 0.15);
-    if (touched && !raycaster.intersectObjects([planet, ...npcs.filter((npc) => npc.visible),
-      ...editables.filter((item) => item.mesh.visible).map((item) => item.mesh)], true)
-      .some((hit) => hit.distance < sceneryHit.distance - 0.01)) {
-      openStory(touched.story); return;
-    }
-    const boards = editables.filter((item) => item.data.type === 'resultBoard' && item.mesh.visible);
-    const boardHits = raycaster.intersectObjects(boards.map((item) => item.mesh), true);
-    if (boardHits.length && !raycaster.intersectObjects([planet, ...npcs, ...editables.filter((item) => item.data.type !== 'resultBoard' && item.mesh.visible)
-      .map((item) => item.mesh)], true).some((hit) => hit.distance < boardHits[0].distance)) {
-      villageBoard.open(); return;
-    }
-    const homes = AGENTS.filter(agent => agent.home?.mesh.visible);
-    const houseOwners = new Map(homes.map(agent => [agent.home.mesh, agent]));
-    const visibleNpcs = npcs.filter(npc => npc.visible);
-    const hit = raycaster.intersectObjects([planet, ...visibleNpcs,
-      ...editables.filter(item => item.mesh.visible).map(item => item.mesh)], true).find(hit => hit.object.material?.visible !== false);
-    for (let object = hit?.object; object; object = object.parent) {
+    if (touched && inFront(sceneryHit)) { openStory(touched.story); return; }
+    const boards = new Set(editables.filter((item) => item.data.type === 'resultBoard').map((item) => item.mesh));
+    const houseOwners = new Map(AGENTS.filter((agent) => agent.home).map((agent) => [agent.home.mesh, agent]));
+    for (let object = nearest?.object; object; object = object.parent) {
+      if (boards.has(object)) { villageBoard.open(); return; }
       if (houseOwners.has(object)) { enterAgentHome(houseOwners.get(object)); return; }
       if (visibleNpcs.includes(object)) { openAgentCard(object.userData.agent); return; }
       if (object.userData.opsBeacon) { openStory(PLACE_STORIES.fork); return; }
@@ -7835,7 +7853,7 @@ addEventListener('keydown', anyKeyStart);
     }
   };
   activateNearbyService = () => {
-    if (editMode || openFor || villageBoard.isOpen() || storyDialog.isOpen() || experienceMode !== 'explore') return false;
+    if (editMode || openFor || dialogOpen() || experienceMode !== 'explore') return false;
     if (activeBoatItem) return disembarkBoat();
     if (nearBoat) return boardBoat(nearBoat);
     if (nearStory) return openStory(nearStory.story);
@@ -7850,7 +7868,7 @@ addEventListener('keydown', anyKeyStart);
     const boatKey = (activeBoatItem || nearBoat || nearStory) && (k === '\u3139' || e.code === 'KeyF');
     if ((k === 'f' || boatKey) && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey
         && !isUiInteractionTarget(e.target)) activateNearbyService();
-    else if (k === 'escape') closeServicePanel(true);
+    else if (k === 'escape' && !dialogOpen()) closeServicePanel(true);
   });
 })();
 

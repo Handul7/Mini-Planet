@@ -21,11 +21,12 @@ export function createStoryDialog({ document: page = globalThis.document, onOpen
     next.title = next.getAttribute('aria-label');
     next.textContent = atEnd() ? '✓' : '→';
   }
-  close.addEventListener('click', () => dialog.close());
-  next.addEventListener('click', () => {
+  const turnPage = () => {
     if (atEnd()) dialog.close();
     else { index++; render(); }
-  });
+  };
+  close.addEventListener('click', () => dialog.close());
+  next.addEventListener('click', turnPage);
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => { if (opener?.isConnected) opener.focus(); });
   return {
@@ -45,6 +46,8 @@ export function createStoryDialog({ document: page = globalThis.document, onOpen
       onOpen();
       return true;
     },
+    /** The next page, or the end of the story: what the arrow button does. */
+    next: () => { if (dialog.open) turnPage(); },
     close: () => { if (dialog.open) dialog.close(); },
     isOpen: () => dialog.open,
     dispose: () => { if (dialog.open) dialog.close(); dialog.remove(); },

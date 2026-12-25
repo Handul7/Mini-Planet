@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
 import { createStoryDialog } from '../src/story-dialog.js';
 import { PLACE_STORIES, ROSE_SOURCE, agentStory } from '../src/stories.js';
 import { STORY_PLACES } from '../src/world/planet-plan.js';
@@ -119,6 +120,40 @@ test('rose interactions reject drag, cancelled pointers, occluded clicks, and ga
   assert.match(source, /onActivate: \(\) => openStory\(PLACE_STORIES\.rose\)/);
   assert.match(source, /addEventListener\('pointercancel', \(\) => \{ clickStart = null; \}\)/);
   assert.match(source, /moved > 6 \|\| e.target !== renderer.domElement/);
-  assert.match(source, /hit.distance < roseHit.distance - 0.01/);
-  assert.match(source, /!villageBoard.isOpen\(\) && !storyDialog.isOpen\(\)/);
+  assert.match(source, /roseHit && inFront\(roseHit\)/);
+  assert.match(source, /const dialogOpen = \(\) => villageBoard\.isOpen\(\) \|\| storyDialog\.isOpen\(\);/);
+  assert.match(source, /experienceMode === 'explore' && !dialogOpen\(\)/);
+});
+
+test('a tap goes to the nearest thing, and scenery counts as one', async () => {
+  const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  const tap = source.slice(source.indexOf('// The nearest thing takes the tap'), source.indexOf('const clean = cleanPublicText;'));
+  assert.match(tap, /\[planet, \.\.\.nature\.solids\(\), \.\.\.visibleNpcs,/);
+  assert.equal(tap.match(/intersectObjects\(/g).length, 2, 'one look at everything, one at the story places');
+  assert.match(tap, /for \(let object = nearest\?\.object;/);
+  assert.match(source, /const occluders = \[\.\.\.nature\.solids\(\),/);
+});
+
+test('Escape and a gamepad act on the story in front, not on the card behind it', async () => {
+  const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  const escapes = source.split('\n').filter((line) => /'escape'/i.test(line) && /(closeVisitorPanels|closeServicePanel|return;)/.test(line) && /key/.test(line));
+  assert.ok(escapes.length >= 2);
+  escapes.forEach((line) => assert.match(line, /dialogOpen\(\)/, line));
+
+  const h = storyHarness();
+  let pad = {}, opened = 0;
+  const rest = { connected: true, forward: 0, turn: 0, lookX: 0, lookY: 0, jump: false, interact: false, back: false };
+  const start = source.indexOf('function pollGamepadInput(');
+  const context = vm.createContext({ Math, navigator: {}, readGamepadControls: () => ({ ...rest, ...pad }), storyDialog: h.story,
+    dialogOpen: h.story.isOpen, activateNearbyService: () => { opened++; h.story.open(ROSE); }, editMode: false, experienceMode: 'explore',
+    gamepadJumpHeld: false, gamepadInteractHeld: false, gamepadBackHeld: false, gamepadSnapshot: null, jumpRequested: false });
+  vm.runInContext(source.slice(start, source.indexOf('\n}', start) + 2), context);
+  const press = (button) => { pad = { [button]: true }; context.pollGamepadInput(0.016); context.pollGamepadInput(0.016); pad = {}; context.pollGamepadInput(0.016); };
+  press('interact');
+  assert.equal(opened, 1); assert.equal(h.elements['.story-pages span'].textContent, '1 / 3', 'the press that opens it does not turn the page');
+  press('interact'); assert.equal(h.elements['.story-pages span'].textContent, '2 / 3');
+  press('jump'); assert.equal(h.elements['.story-pages span'].textContent, '3 / 3');
+  press('interact'); assert.equal(h.story.isOpen(), false);
+  assert.equal(context.jumpRequested, false); assert.equal(opened, 1);
+  press('interact'); press('back'); assert.equal(h.story.isOpen(), false);
 });

@@ -29,6 +29,8 @@ test('standard gamepad maps movement, camera, jump, and interaction', () => {
   assert.ok(controls.lookY < 0);
   assert.equal(controls.jump, true);
   assert.equal(controls.interact, true);
+  assert.equal(controls.back, false);
+  assert.equal(readGamepadControls([pad({ pressed: [1] })]).back, true);
 });
 
 test('d-pad works and missing pads return a neutral snapshot', () => {
@@ -43,5 +45,6 @@ test('d-pad works and missing pads return a neutral snapshot', () => {
     lookY: 0,
     jump: false,
     interact: false,
+    back: false,
   });
 });

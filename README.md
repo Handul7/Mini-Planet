@@ -136,6 +136,7 @@ and up to six sanitized recent results without adding another central building.
 | Jump | `Space` | `↑` action button | A |
 | Enter a house (service) | `F` at the door, or click the house | `⌂` near a door / tap the house | X |
 | Board / leave a boat | `F` beside the harbor boat / near shore | `⛵` action button | X |
+| Read a story | `F` at the place, then `Enter` for the next page, `Esc` to close | The place's icon button, then `→` / `×` | X opens and turns the page, B closes |
 | Look / Zoom | Drag / Wheel | Drag / Pinch | Right stick |
 | Agent card | Click an agent, team bar, or press `1`–`6` | Tap | — |
 | Ambient sound | `♬` in the weather chip (muted by default) | Tap `♬` | — |
@@ -254,6 +255,7 @@ The home-based exhibition direction is recorded in
 │   ├── world/
 │   │   ├── planet-plan.js  # the whole layout: homes, roads, regions, story places
 │   │   ├── paper-models.js # reads the folded-paper model pack, shared paper materials
+│   │   ├── inflate.js      # unpacks that file where the browser has no DecompressionStream
 │   │   ├── homes.js        # each owner's home, moving roof signatures
 │   │   ├── people.js       # the six residents and the visitor's outfits
 │   │   ├── places.js       # plaza, shelter, lookout, boats, landmarks

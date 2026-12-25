@@ -5,20 +5,20 @@
 // `paper` (coloured by its corners), or a slot that takes its own material, such
 // as `glass`, `glow`, `snow` or the visitor's `coat`.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { applyPaperSurface } from '../paper-style.js?v=154';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=154';
+import { applyPaperSurface } from '../paper-style.js?v=155';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=155';
 
-const FILE = '../../assets/paper/models.bin?v=154';
+const FILE = '../../assets/paper/models.bin?v=155';
 let models = null;
 
 /** Read the packed models once, before anything is built. Tests pass the bytes themselves. */
 export async function loadPaperModels(bytes = null) {
   if (models) return models;
-  const packed = bytes ? new Blob([bytes]).stream() : await fetch(new URL(FILE, import.meta.url)).then((response) => {
-    if (!response.ok) throw new Error(`models.bin → HTTP ${response.status}`);
-    return response.body;
-  });
-  const data = new Uint8Array(await new Response(packed.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const packed = bytes ? new Response(bytes) : await fetch(new URL(FILE, import.meta.url));
+  if (!packed.ok) throw new Error(`models.bin → HTTP ${packed.status}`);
+  const data = 'DecompressionStream' in globalThis
+    ? new Uint8Array(await new Response(packed.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+    : (await import('./inflate.js?v=155')).gunzip(new Uint8Array(await packed.arrayBuffer()));
   const headLength = new DataView(data.buffer).getUint32(0, true);
   const table = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + headLength)));
   models = new Map(Object.entries(table).map(([name, { from, parts }]) => {

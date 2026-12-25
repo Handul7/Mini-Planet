@@ -1,8 +1,8 @@
 // The homes. Each companion's home is one paper model with windows that show
 // their status, a roof that gathers snow and one part that moves.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { makePaperModel, foldedPaper, litPaper } from './paper-models.js?v=154';
-import { signatureForAgent } from '../agent-signatures.js?v=154';
+import { makePaperModel, foldedPaper, litPaper } from './paper-models.js?v=155';
+import { signatureForAgent } from '../agent-signatures.js?v=155';
 
 const octagon = (x, z, cut) => [[-x + cut, z], [x - cut, z], [x, z - cut], [x, -z + cut], [x - cut, -z], [-x + cut, -z], [-x, -z + cut], [-x, z - cut]];
 const oval = (rx, rz, n) => Array.from({ length: n }, (_, i) => [Math.sin(i / n * Math.PI * 2) * rx, Math.cos(i / n * Math.PI * 2) * rz]);
@@ -62,6 +62,7 @@ function lightBeam() {
   }));
   beam.rotation.x = Math.PI / 2;
   beam.position.z = 3.3;
+  beam.raycast = () => {};   // light: nothing to tap, and it hides nothing
   pivot.position.y = 3.78;
   pivot.visible = false;
   pivot.add(beam);

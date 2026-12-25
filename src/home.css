@@ -100,6 +100,8 @@
 
 #villageLoading {display:none}
 .village-loading #villageLoading {position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,#1b2650,#0a0f28 62%);color:#fbf4e4;font:600 15px/1.5 system-ui,sans-serif}
+#loadingHelp {font-weight:400;text-align:center}
+#loadingHelp a {color:#f6d493}
 .loading-star {font:48px/1 Georgia,serif;color:#f6d493;animation:paper-breathe 1.6s ease-in-out infinite alternate}
 @keyframes paper-breathe {to{transform:rotate(22deg);opacity:.6}}
 @media(prefers-reduced-motion:reduce){.loading-star{animation:none}}

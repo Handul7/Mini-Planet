@@ -19,10 +19,12 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 const defs = (types) => Object.fromEntries([...types].map((type) => [type, { minPoints: 2 }]));
 const planet = composePlanet();
 const context = vm.createContext({
-  PROP_DEFS: defs(planet.filter((p) => p.kind !== 'path').map((p) => p.type)),
+  PROP_DEFS: { ...defs(planet.filter((p) => p.kind !== 'path').map((p) => p.type)),
+    flower: { variants: [{ name: '분홍', kind: 'pinkFlowers' }, { name: '노랑', kind: 'warmFlowers' }] } },
   PATH_DEFS: defs(planet.filter((p) => p.kind === 'path').map((p) => p.type)),
 });
-vm.runInContext(['pathIdentity', 'sanitizeLayout', 'loadPlanetLayout'].map(fn).concat(line('const LAYOUT_KEY =')).join('\n'), context);
+vm.runInContext(['pathIdentity', 'sanitizeLayout', 'layoutOfThisPlanet', 'loadPlanetLayout'].map(fn)
+  .concat(line('const LAYOUT_KEY ='), line('const LAYOUT_SCHEMA_VERSION =')).join('\n'), context);
 
 test('the planet plan passes the saved-layout check without losing or moving anything', () => {
   const clean = plain(context.sanitizeLayout(plain(planet)));
@@ -53,6 +55,26 @@ test('only a layout saved for this planet is loaded; earlier ones stay untouched
   assert.equal(context.loadPlanetLayout().length, planet.length);
   stored.set('HandulPlanet_layout_world_v30', '{broken');
   assert.equal(context.loadPlanetLayout(), null);
+});
+
+test('a flower keeps its colour through a reload', () => {
+  const kept = (kind) => context.sanitizeLayout([{ type: 'flower', n: [0, 1, 0], kind }])[0].kind;
+  assert.equal(kept('warmFlowers'), 'warmFlowers');
+  assert.equal(kept('home-rodi'), undefined, 'only the colours on offer');
+  assert.equal(context.sanitizeLayout([{ type: 'cottage', n: [0, 1, 0], kind: 'warmFlowers' }])[0].kind, undefined);
+  const [first, ...others] = line('    variants: [{ name: ').matchAll(/kind: '(\w+)'/g);
+  assert.deepEqual([first, ...others].map((match) => match[1]), ['pinkFlowers', 'warmFlowers', 'whiteFlowers']);
+});
+
+test('a backup or a file from an earlier planet is refused', () => {
+  const layout = plain(planet);
+  assert.equal(context.layoutOfThisPlanet({ schemaVersion: 3, layout }).length, planet.length);
+  for (const older of [{ schemaVersion: 2, layout }, { layout }, layout, null]) assert.equal(context.layoutOfThisPlanet(older), null);
+  assert.match(source, /const LAYOUT_BACKUP_KEY = 'HandulPlanet_layout_backups_v2';/);
+  for (const name of ['restoreLatestLayoutBackup', 'importLayoutFromFile']) {
+    assert.match(fn(name), /layoutOfThisPlanet\(/);
+    assert.doesNotMatch(fn(name), /sanitizeLayout\(/);
+  }
 });
 
 test('undo and redo walk the same history in both directions', () => {

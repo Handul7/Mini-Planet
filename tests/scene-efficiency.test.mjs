@@ -7,10 +7,11 @@ import { mergeGeometries } from '../vendor/three/examples/jsm/utils/BufferGeomet
 import { applyPaperSurface } from '../src/paper-style.js';
 import { stabilizePaperShadows } from '../src/render-stability.js';
 import './paper-fixture.mjs';
-import { makePaperModel } from '../src/world/paper-models.js?v=154';
+import { makePaperModel } from '../src/world/paper-models.js?v=155';
 import { createNature } from '../src/world/nature.js';
 import { walkHeight } from '../src/world/terrain.js';
 import { PLANET_RADIUS } from '../src/world/world-scale.js';
+import { PEAKS } from '../src/world/planet-plan.js';
 
 const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const extract = (name) => {
@@ -131,4 +132,49 @@ test('all still scenery is two meshes and plants are instanced', () => {
   assert.ok(plain <= 7, `landmarks, lights, the drifting stars and the four parts of the windmill: ${plain}`);
   const { sky, position } = nature.group.getObjectByName('landmarks').geometry.attributes;
   assert.equal(sky.count, position.count, 'snow still knows which facets faced the sky');
+});
+
+test('mountains and trees stop a ray, grass and flowers do not', () => {
+  const nature = createNature({ radius: PLANET_RADIUS, terrainRadius: (dir) => PLANET_RADIUS + walkHeight(dir) });
+  nature.plant();
+  nature.group.updateMatrixWorld(true);
+  const solids = nature.solids(), names = solids.map((mesh) => mesh.name);
+  assert.ok(names.includes('landmarks') && names.includes('pine'));
+  for (const low of ['tuft', 'dryTuft', 'bush', 'pinkFlowers']) assert.ok(!names.includes(low), low);
+  const ray = (dir) => new THREE.Raycaster(dir.clone().multiplyScalar(60), dir.clone().negate()).intersectObjects(solids, true)[0];
+  const peak = new THREE.Vector3(...PEAKS[0][0]).normalize();
+  assert.ok(60 - ray(peak).distance > PLANET_RADIUS + 1, 'the mountain is met before the ground');
+  const pine = nature.group.getObjectByName('pine'), at = new THREE.Matrix4(), top = new THREE.Vector3();
+  assert.equal(ray(top.setFromMatrixPosition((pine.getMatrixAt(0, at), at)).normalize()).object, pine);
+  nature.plant([{ dir: top.clone(), room: 1.2 }]);
+  assert.equal(pine.boundingSphere, null, 'trees that moved are measured again');
+  assert.notEqual(ray(top)?.object, pine);
+});
+
+test('a home is hidden only when the planet covers all of it', () => {
+  const TALLEST = 4.65, constants = source.match(/const TALLEST_PROP = .*\nconst TALL_REACH = .*\n/)[0];
+  const at = (angle, length = 1) => new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle)).multiplyScalar(length);
+  const items = Array.from({ length: 181 }, (_, i) => ({ angle: i * Math.PI / 180, dir: at(i * Math.PI / 180), mesh: {} }));
+  const camera = { position: new THREE.Vector3() };
+  const ctx = vm.createContext({ PLANET_R: PLANET_RADIUS, camera, editables: items, npcs: [], drivewayGroup: { children: [] }, poleRose: {},
+    NORTH_POLE: new THREE.Vector3(0, 1, 0), _horizonCameraDir: new THREE.Vector3() });
+  vm.runInContext(`${constants}let horizonCulling; ${extract('updateHorizonCulling')}`, ctx);
+  for (const away of [11, 16, 24, 59.7, 104]) {
+    camera.position.set(0, 0, away);
+    ctx.updateHorizonCulling();
+    for (const { angle, mesh } of items) {
+      const top = at(angle, PLANET_RADIUS + TALLEST), sight = new THREE.Line3(camera.position, top);
+      const clear = sight.closestPointToPoint(new THREE.Vector3(), true, new THREE.Vector3()).length() > PLANET_RADIUS;
+      if (clear) assert.equal(mesh.visible, true, `${away} away, ${Math.round(angle * 180 / Math.PI)} degrees round`);
+    }
+    assert.equal(items.at(-1).mesh.visible, false, 'the far side is still left out');
+  }
+});
+
+test('the opening overview reads its compass from the camera, and a failed frame says so', () => {
+  assert.match(source, /origin: overviewActive\(\) \? camera\.position : playerDir,/);
+  const lost = source.slice(source.indexOf("addEventListener('webglcontextlost'"), source.indexOf("addEventListener('webglcontextrestored'"));
+  assert.ok(lost.indexOf("classList.remove('village-loading')") < lost.indexOf('showAppNotice(') && lost.includes("classList.remove('village-loading')"));
+  const frame = source.slice(source.indexOf('const worldLoop = createVisibilityLoop({'), source.indexOf('blocked: () => webglContextLost'));
+  assert.match(frame, /catch \(error\) \{[\s\S]*classList\.remove\('village-loading'\)[\s\S]*showAppNotice\([\s\S]*throw error;/);
 });

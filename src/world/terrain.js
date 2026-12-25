@@ -5,7 +5,7 @@
 // water, zero on the shore. Seas, the lake and the stream are cut out of an
 // all-land planet, with a little noise so no shore is a perfect circle.
 // Everything is deterministic and free of three.js so it can be tested in node.
-import { SEAS, ISLETS, STREAMS, REGIONS } from './planet-plan.js?v=154';
+import { SEAS, ISLETS, STREAMS, REGIONS } from './planet-plan.js?v=155';
 
 export const SEA_SURFACE_LIFT = 0.064;   // water surface above the mean radius
 const SHORE_HEIGHT = 0.085;              // land height right at the shoreline
