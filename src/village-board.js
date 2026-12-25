@@ -118,16 +118,10 @@ export async function createVillageBoard() {
   render();
   return {
     open, isOpen: () => dialog.open,
-    createMesh(materialFactory) {
+    /** Pin the notice to a board; `frame` is the model it hangs on. */
+    createMesh(frame) {
       const group = new THREE.Group();
-      const add = (size, position, color) => {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), materialFactory(color));
-        mesh.position.set(...position); mesh.castShadow = true; mesh.receiveShadow = false; group.add(mesh); return mesh;
-      };
-      add([2.02, 1.36, 0.14], [0, 1.33, 0], 0x617a70);
-      add([1.89, 1.23, 0.04], [0, 1.33, 0.095], 0xe5dac2);
-      for (const x of [-0.77, 0.77]) { add([0.11, 1.34, 0.13], [x, 0.67, 0], 0x617a70); add([0.22, 0.10, 0.26], [x, 0.05, 0], 0xc0c7b5); }
-      add([2.15, 0.10, 0.34], [0, 2.05, 0.03], 0xc09a86);
+      group.add(frame);
       const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 640;
       const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
       texture.minFilter = THREE.LinearMipmapLinearFilter; texture.generateMipmaps = true;

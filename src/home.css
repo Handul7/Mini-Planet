@@ -31,9 +31,9 @@
 .map-door:before { content:""; width:7px; height:7px; background:#294d3c; position:absolute; bottom:9px; transform:rotate(45deg); }
 .map-door span { position:relative; background:#294d3c; color:#fff6df; border:1px solid #d8c395; border-radius:4px; padding:2px 6px; font:700 11px/1.55 Nunito,system-ui,sans-serif; white-space:nowrap; box-shadow:1px 2px 3px #3c442a55; }
 .map-door:hover span,.map-door:focus-visible span { background:#64482c; }
-.map-yul { left:31%; top:54%; }
-.map-jarvis { left:65%; top:29%; }
-.map-ludwig { left:58%; top:12%; }
+.map-yul { left:33.5%; top:55%; }
+.map-jarvis { left:65%; top:31%; }
+.map-ludwig { left:55.5%; top:13%; }
 .rodi-plate figcaption { position:absolute; bottom:-12px; left:5%; display:flex; align-items:center; gap:9px; background:#f6e6c9; color:#433b2e; padding:4px 13px 4px 5px; transform:rotate(-3deg); box-shadow:2px 3px 0 #a89b7e; pointer-events:none; font-size:11px; }
 .rodi-plate figcaption b { display:block; font-size:13px; }
 .rodi-portrait { width:39px; height:42px; background:url('../assets/home/rodi-paper.webp') 19% 0 / 475% auto no-repeat; border-radius:50% 50% 3px 3px; }

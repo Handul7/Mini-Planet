@@ -17,9 +17,9 @@ test('world art-direction report records the release composition contract', () =
 
 test('art-direction props remain code-native and editable', () => {
   for (const factory of [
-    'makeStreetLamp', 'makeWayfinder', 'makeAgentStation', 'makeHarborCrane',
-    'makeDockBollard', 'makeCargoCluster', 'makeCivicPavilion', 'makeClockKiosk',
-    'makeRepairShed', 'makeResultBoard', 'makeFerryGate', 'makePlanterCluster',
+    'makeWayfinder', 'makeAgentStation', 'makeHarborCrane',
+    'makeDockBollard', 'makeCargoCluster', 'makeClockKiosk',
+    'makeRepairShed', 'makeFerryGate', 'makePlanterCluster',
   ]) {
     assert.match(mainSource, new RegExp(`function ${factory}\\(`));
   }
@@ -47,7 +47,7 @@ test('exploration starts clear and includes player recovery contracts', () => {
 
 test('streets have curbs and homes keep distinct architecture', () => {
   for (const type of ['streetEdge', 'laneEdge']) assert.ok(world.some((p) => p.type === type), type);
-  assert.match(mainSource, /makeCottageArchitecture\(/);
+  assert.match(mainSource, /makeHome\(/);
   assert.match(mainSource, /architectureProfiles/);
   assert.match(mainSource, /worldScaleState\(\)/);
 });

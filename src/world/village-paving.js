@@ -32,15 +32,17 @@ function pavingBuilder(materialFactory, terrainRadius, lift, color) {
     const material = materialFactory(0xffffff);
     material.vertexColors = true;
     const mesh = new THREE.Mesh(geometry, material);
-    mesh.receiveShadow = false; mesh.castShadow = false;
+    mesh.receiveShadow = true;    // like the ground around it, or shadows would show in the seams only
+    mesh.castShadow = false;
     mesh.userData.paving = { role, tiles };
     return mesh;
   }
   return { tile, finish };
 }
 
+/** Stones laid along a path: `rows` side by side, each `length` long. One row of short ones makes a boardwalk. */
 export function makeStreetPavers(points, { radius, terrainRadius, splineDirs, materialFactory,
-  width = 0.86, lift = 0.162, color = 0xffedc9 } = {}) {
+  width = 0.86, lift = 0.162, color = 0xffedc9, rows = 2, length = 0.42, gap = 0.04, contrast = 0.028 } = {}) {
   const { dirs } = splineDirs(points, { step: 0.012 });
   const builder = pavingBuilder(materialFactory, terrainRadius, lift, color);
   if (dirs.length < 2) return builder.finish('street');
@@ -55,51 +57,56 @@ export function makeStreetPavers(points, { radius, terrainRadius, splineDirs, ma
     const fraction = (distance - distances[i - 1]) / Math.max(1e-8, distances[i] - distances[i - 1]);
     return dirs[i - 1].clone().lerp(dirs[i], THREE.MathUtils.clamp(fraction, 0, 1)).normalize();
   };
-  for (let row = 0; row < 2; row++) {
-    const start = 0.14 + row * 0.23;
-    for (let at = start; at + 0.42 < total - 0.10; at += 0.46) {
-      const a = sample(at), b = sample(at + 0.42);
+  for (let row = 0; row < rows; row++) {
+    const start = length / 3 + row * (length + gap) / rows;
+    for (let at = start, i = row; at + length < total - length / 4; at += length + gap, i++) {
+      const a = sample(at), b = sample(at + length);
       const forward = b.clone().sub(a).normalize();
       const side = new THREE.Vector3().crossVectors(a, forward).normalize();
-      const left = -width / 2 + row * width / 2 + 0.015;
-      const right = left + width / 2 - 0.03;
+      const left = -width / 2 + row * width / rows + 0.015;
+      const right = left + width / rows - 0.03;
       builder.tile((u, v) => a.clone().lerp(b, v)
-        .addScaledVector(side, (left + (right - left) * u) / radius), ((row + Math.floor(at * 7)) % 3) * 0.028);
+        .addScaledVector(side, (left + (right - left) * u) / radius), (i * 7 % 3) * contrast);
     }
   }
   return builder.finish('street');
 }
 
+/** Rings of stones that follow the rim of a square, with a clear middle for whatever stands there. */
 export function makePlazaPavers(center, rim, { radius, terrainRadius, materialFactory, tangentBasis,
-  lift = 0.163, color = 0xffefce, cell = 0.44 } = {}) {
-  cell = Number.isFinite(cell) ? Math.max(0.2, Math.min(1, cell)) : 0.44;
+  lift = 0.163, color = 0xffefce, cell = 0.30, middle = 0.36 } = {}) {
+  cell = Number.isFinite(cell) ? Math.max(0.2, Math.min(1, cell)) : 0.30;
   const { east, north } = tangentBasis(center);
   const polygon = rim.map((n) => {
     const depth = Math.max(0.1, n.dot(center));
     return [n.dot(east) / depth * radius, n.dot(north) / depth * radius];
   });
-  const inside = (x, z) => {
-    let found = false;
-    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-      const [ax, az] = polygon[i], [bx, bz] = polygon[j];
-      if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) found = !found;
-    }
-    return found;
-  };
   const builder = pavingBuilder(materialFactory, terrainRadius, lift, color);
-  const minX = Math.max(-8, Math.min(...polygon.map((p) => p[0])));
-  const maxX = Math.min(8, Math.max(...polygon.map((p) => p[0])));
-  const minZ = Math.max(-8, Math.min(...polygon.map((p) => p[1])));
-  const maxZ = Math.min(8, Math.max(...polygon.map((p) => p[1])));
-  let count = 0;
-  for (let z = Math.ceil(minZ / cell) * cell; z < maxZ; z += cell) {
-    const row = Math.round(z / cell);
-    for (let x = Math.ceil(minX / cell) * cell + (Math.abs(row) % 2) * cell / 2; x < maxX; x += cell) {
-      const size = cell - 0.027;
-      if (![[x, z], [x + size, z], [x, z + size], [x + size, z + size]].every(([a, b]) => inside(a, b))) continue;
-      if (count++ >= 420) return builder.finish('plaza');
-      builder.tile((u, v) => center.clone().addScaledVector(east, (x + size * u) / radius)
-        .addScaledVector(north, (z + size * v) / radius), (Math.abs(row + Math.round(x / cell)) % 3) * 0.024);
+  if (polygon.length < 3) return builder.finish('plaza');
+  // How far the rim lies in a direction; the rings are smaller copies of it.
+  const reach = (angle) => {
+    const dx = Math.sin(angle), dz = Math.cos(angle);
+    let far = 0;
+    polygon.forEach(([ax, az], i) => {
+      const [bx, bz] = polygon[(i + 1) % polygon.length], ex = bx - ax, ez = bz - az, cross = dx * ez - dz * ex;
+      if (Math.abs(cross) < 1e-9) return;
+      const t = (ax * ez - az * ex) / cross, along = (ax * dz - az * dx) / cross;
+      if (t > 0 && along >= -1e-6 && along <= 1 + 1e-6) far = Math.max(far, t);
+    });
+    return Math.min(far, 8);
+  };
+  const size = Math.max(...polygon.map(([x, z]) => Math.hypot(x, z)));
+  const rings = Math.max(1, Math.min(6, Math.round(size * (1 - middle) / cell))), deep = (0.985 - middle) / rings;
+  for (let ring = 0; ring < rings; ring++) {
+    const inner = middle + ring * deep, outer = inner + deep, stones = Math.min(64, Math.max(8, Math.round(Math.PI * (inner + outer) * size / (cell * 1.35))));
+    const wide = Math.PI * 2 / stones, seam = 0.014 / size;
+    for (let i = 0; i < stones; i++) {
+      const from = (i + (ring % 2) / 2) * wide;
+      builder.tile((u, v) => {
+        const k = inner + seam + (outer - inner - seam * 2) * v, angle = from + wide * u + (u ? -1 : 1) * seam / k * (u === 0.5 ? 0 : 1);
+        const far = reach(angle) * k;
+        return center.clone().addScaledVector(east, Math.sin(angle) * far / radius).addScaledVector(north, Math.cos(angle) * far / radius);
+      }, (ring % 2 ? 0.05 : 0) + ((i * 5 + ring) % 3) * 0.022);
     }
   }
   return builder.finish('plaza');

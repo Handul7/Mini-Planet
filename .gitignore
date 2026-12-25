@@ -15,3 +15,6 @@ config/services.local.json
 
 # Generated GitHub Pages artifact
 _site/
+
+# Python caches of the model scripts
+__pycache__/

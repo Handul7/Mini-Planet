@@ -327,8 +327,8 @@ export function createAgentActivityTools(statusTheme = {}) {
 
     if (move01 < 0.15) {
       applyRoleWorkPose(character, style, mode, time);
-      const limbs = character.userData.limbs;
-      if (!limbs) return;
+      const { limbs, armSwing } = character.userData;
+      if (!limbs || armSwing?.every((share) => !share)) return;   // hands folded into the sleeves stay there
       if (mode === 'complete') {
         limbs.armL.rotation.x = -0.72 + Math.sin(time * 3.2) * 0.12;
         limbs.armR.rotation.x = -0.72 - Math.sin(time * 3.2) * 0.12;

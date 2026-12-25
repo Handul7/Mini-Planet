@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 
 import {
-  makeCottageArchitecture,
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
@@ -18,32 +17,6 @@ const directions = [
 ];
 const splineDirs = (points) => ({ dirs: points.map((point) => point.clone()) });
 const terrainRadius = () => 7.47;
-
-test('all five cottages have distinct architecture silhouettes', () => {
-  const common = {
-    wallMaterial: material(), roofMaterial: material(), edgeMaterial: material(), glassMaterial: material(),
-  };
-  const profiles = [
-    makeCottageArchitecture({ ...common, ownerKey: 'rodi' }),
-    makeCottageArchitecture({ ...common, ownerKey: 'jarvis' }),
-    makeCottageArchitecture({ ...common, ownerKey: 'anne' }),
-    makeCottageArchitecture({ ...common, ownerKey: 'yul' }),
-    makeCottageArchitecture({ ...common, ownerKey: 'ludwig' }),
-  ];
-  assert.deepEqual(
-    profiles.map((group) => group.userData.architectureProfile),
-    ['signal-house', 'memory-control-house', 'green-gables-atelier', 'resonance-sawtooth-workshop', 'moon-vault-library'],
-  );
-  const bounds = profiles.map((group) => {
-    group.traverse((mesh) => {
-      if (!mesh.isMesh) return;
-      assert.ok(mesh.geometry.attributes.position.count > 0);
-      assert.ok(Array.from(mesh.geometry.attributes.position.array).every(Number.isFinite));
-    });
-    return new THREE.Box3().setFromObject(group).getSize(new THREE.Vector3()).toArray();
-  });
-  assert.equal(new Set(bounds.map((b) => b.map((n) => n.toFixed(2)).join(','))).size, 5);
-});
 
 test('curb openings split geometry instead of drawing across an entrance', () => {
   const points = Array.from({length: 9}, (_, i) => new THREE.Vector3((i - 4) * 0.04, 1, 0).normalize());

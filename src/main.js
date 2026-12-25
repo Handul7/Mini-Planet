@@ -5,42 +5,41 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy, paperCutGeometry } from './paper-style.js?v=152';
-import { makePaperSlab, makePaperHouseShell, makePaperRelief, makePaperTierRoof, makePaperTower, makePaperWindowTrim, makePaperDoor, makePaperRose } from './world/paper-assets.js?v=152';
-import { paperStock, printLandscape, makeStationeryHouse, makeGardenBed, makeHarborSail } from './world/stationery.js?v=152';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=121';
-import { makeIslandMooring, makePaperGrove, makeWindLookout } from './world/island-places.js?v=152';
-import { makePaperPublicSpace } from './world/public-spaces.js?v=152';
-import { createStoryDialog } from './story-dialog.js?v=152';
-import { PLACE_STORIES, agentStory } from './stories.js?v=152';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=153';
+import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=153';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=153';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=153';
+import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=153';
+import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=153';
+import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=153';
+import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=153';
+import { createStoryDialog } from './story-dialog.js?v=153';
+import { PLACE_STORIES, agentStory } from './stories.js?v=153';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
-import { makeVisitorWardrobe } from './visitor-avatar.js?v=120';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=102';
+import { createVillageBoard } from './village-board.js?v=153';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=152';
+} from './world/spatial-structure.js?v=153';
 import {
-  makeCottageArchitecture,
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=152';
+} from './world/harbor-kit.js?v=153';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=152';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=152';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=152';
-import { createNature } from './world/nature.js?v=152';
-import { createSkySystem } from './sky.js?v=152';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=152';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=153';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=153';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=153';
+import { createNature } from './world/nature.js?v=153';
+import { createSkySystem } from './sky.js?v=153';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=153';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=70';
+import { createAgentActivityTools } from './agent-activity.js?v=153';
 import { createPerformanceGovernor } from './performance.js?v=119';
 import { createAgentSeparation } from './agent-separation.js?v=115';
-import { signatureForAgent } from './agent-signatures.js?v=72';
 import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=119';
 import {
   cleanPublicText,
@@ -153,10 +152,13 @@ let RUNTIME_CONFIG = {
   results: { snapshotUrl: 'agent-results.json' },
 };
 {
+  const models = loadPaperModels();   // a planet without its models cannot start; boot.js then shows the service list
   const [agentsResult, servicesResult] = await Promise.allSettled([
     fetchJSON('config/agents.json'),
     fetchJSON('config/services.json'),
+    models,
   ]);
+  await models;
   if (agentsResult.status === 'fulfilled') {
     const agentsCfg = agentsResult.value;
     AGENT_CONFIG = Array.isArray(agentsCfg.agents) ? agentsCfg.agents : [];
@@ -230,14 +232,14 @@ const THEME = {
     water:    0x72c9e8,
     seaDeep:  0x287d91, seaMid: 0x58b5c2, seaFoam: 0xf1faf5,
     coastSand: 0xeee2bd, breakwater: 0xa8bcc2,
-    islandGrass: 0xa8cb92, harborDeck: 0xad8881,
+    islandGrass: 0xa8cb92,
     marketPath: 0xc2b291, camelliaPath: 0x8fa584,
-    roadAsphalt: 0xcdb48c, roadLine: 0xebeee4,
+    roadAsphalt: 0xcdb48c,
     dirt:     0x987d60,
     snowTop:  0xf4f9fd, snowEdge: 0xcfe0ea,
     rosePetal: 0xd91f4e, roseCore: 0xa80f38,
     roseStem: 0x4e8f56, roseLeaf: 0x63a86b,
-    roseGold: 0xe6c36a, roseGlass: 0xdff6ff,
+    roseGlass: 0xdff6ff,
   },
   // agent identity colors now live in config/agents.json (per-agent `color`)
   ui: {
@@ -521,7 +523,7 @@ function bakePaperColor(geometry, tint) {
 // their own anchors. `flatten` also merges across nested groups, except those
 // referenced from userData, because these are the ones that move.
 function batchStaticMeshTree(root, { flatten = false } = {}) {
-  if (!root || root.userData.sharedModelResources) return root;
+  if (!root || root.userData.sharedModelResources || root.userData.paperModel) return root;
   stabilizePaperShadows(root);
   const preservedObjects = new Set();
   const runtimeMaterials = new Set();
@@ -537,6 +539,7 @@ function batchStaticMeshTree(root, { flatten = false } = {}) {
     const groups = new Map();
     const collect = (parent, matrix) => {
       for (const child of [...parent.children]) {
+        if (child.userData.paperModel) continue;   // already as few meshes as it can be
         if (!child.isMesh) {
           if (flatten && child.isGroup && child.visible && !preservedObjects.has(child)) {
             child.updateMatrix();
@@ -591,10 +594,10 @@ function disposeObject(root) {
   const geometries = new Set();
   const materials = new Set();
   root.traverse(obj => {
-    if (obj.geometry) geometries.add(obj.geometry);
+    if (obj.geometry && !obj.geometry.userData.shared) geometries.add(obj.geometry);
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     for (const mat of mats) {
-      if (mat && !mat.userData.seasonMask) materials.add(mat);
+      if (mat && !mat.userData.seasonMask && !mat.userData.shared) materials.add(mat);
     }
   });
   geometries.forEach(geometry => geometry.dispose());
@@ -1249,44 +1252,6 @@ function makeVillageTerrace(rx = 1.05, rz = 0.56, accentColor = 0x879a8b) {
   return g;
 }
 
-function makeWorkPlaza(rx = 0.82, rz = 0.43) {
-  const g = new THREE.Group();
-  const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(1, 1, 0.055, 24),
-    toonMat(0x687878)
-  );
-  base.scale.set(rx, 1, rz);
-  base.position.y = 0.028;
-  base.receiveShadow = true;
-
-  // A quiet inner inlay gives the eye a centre without becoming a monument.
-  const inlay = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.76, 0.76, 0.018, 24),
-    toonMat(0xc9c0a7)
-  );
-  inlay.scale.set(rx, 1, rz);
-  inlay.position.y = 0.064;
-  inlay.receiveShadow = true;
-
-  const paverGeometry = new THREE.BoxGeometry(0.23, 0.035, 0.10);
-  const pavers = new THREE.InstancedMesh(paverGeometry, toonMat(0xe0d7bf), 6);
-  const paver = new THREE.Object3D();
-  for (let index = 0; index < 6; index++) {
-    const angle = index / 6 * Math.PI * 2;
-    paver.position.set(Math.cos(angle) * rx * 0.80, 0.082, Math.sin(angle) * rz * 0.80);
-    paver.rotation.set(0, -angle, 0);
-    paver.updateMatrix();
-    pavers.setMatrixAt(index, paver.matrix);
-  }
-  pavers.castShadow = true;
-  pavers.receiveShadow = true;
-
-  // Agent state already appears on the operations beacon and in the HUD.
-  // Repeating six coloured nodes here made the centre read as a second dial.
-  g.add(base, inlay, pavers);
-  return g;
-}
-
 function makeBridge(length = 4.3, width = 0.78) {
   const g = new THREE.Group();
   const plankMat = toonMat(0x9b6f4d);
@@ -1417,539 +1382,6 @@ function makeGreenhouse() {
   const base = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.05, 1.5), toonMat(0xa9d5a0));
   base.position.y = 0.035;
   [base, plastic].forEach(m => { m.castShadow = true; addOutline(m, 1.018); g.add(m); });
-  return g;
-}
-
-function addAgentHomeSignature(root, ownerKey) {
-  if (!root || !ownerKey || root.userData.signatureKey === ownerKey) return;
-  const agent = AGENT_CONFIG.find((candidate) => candidate.key === ownerKey);
-  const spec = signatureForAgent(agent);
-  if (!spec) return;
-
-  if (root.userData.signatureRoot) {
-    root.remove(root.userData.signatureRoot);
-    disposeObject(root.userData.signatureRoot);
-  }
-
-  const color = configHex(agent?.color, 0x81bfbc);
-  const glowColor = configHex(agent?.visual?.glowColor, color);
-  const accent = toonMat(color);
-  const dark = toonMat(0x4f5c61);
-  const pale = toonMat(0xf5f2e8);
-  const glow = new THREE.MeshToonMaterial({
-    color: glowColor,
-    emissive: glowColor,
-    emissiveIntensity: 0.44,
-    gradientMap: TOON_GRAD,
-  });
-  const signature = new THREE.Group();
-  signature.name = ownerKey + '-' + spec.id;
-  const motion = {
-    kind: spec.motion,
-    pivot: signature,
-    glowMaterial: glow,
-    active: false,
-    baseY: 0,
-    phase: Math.random() * Math.PI * 2,
-  };
-
-  if (spec.id === 'harmonic-fork') {
-    signature.position.set(-0.72, 3.58, 0.18);
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.72, 6), dark);
-    mast.position.y = 0.36;
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.10, 0.13), accent);
-    bridge.position.y = 0.75;
-    const forkGeometry = new THREE.CylinderGeometry(0.045, 0.045, 0.56, 6);
-    const left = new THREE.Mesh(forkGeometry, pale);
-    const right = left.clone();
-    left.position.set(-0.22, 1.00, 0);
-    right.position.set(0.22, 1.00, 0);
-    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), glow);
-    star.position.y = 1.38;
-    const repair = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 5, 12), glow);
-    repair.rotation.x = Math.PI / 2;
-    repair.position.set(0, 0.53, 0);
-    [mast, bridge, left, right, repair, star].forEach((mesh) => { mesh.castShadow = true; signature.add(mesh); });
-    addOutline(bridge, 1.035);
-    addOutline(star, 1.055);
-    motion.pivot = star;
-  } else if (spec.id === 'chronicle-dial') {
-    signature.position.set(0, 3.37, 0.30);
-    const face = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.10, 16), pale);
-    face.rotation.x = Math.PI / 2;
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.052, 6, 20), accent);
-    rim.position.z = 0.06;
-    const memoryRingA = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.022, 6, 20), glow);
-    const memoryRingB = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.016, 6, 18), glow);
-    memoryRingA.position.z = 0.075;
-    memoryRingB.position.z = 0.085;
-    const hour = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.22, 0.035), dark);
-    hour.position.set(-0.07, 0.08, 0.13);
-    hour.rotation.z = 0.72;
-    const minutePivot = new THREE.Group();
-    minutePivot.position.z = 0.14;
-    const minute = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.29, 0.035), glow);
-    minute.position.y = 0.13;
-    minutePivot.add(minute);
-    [face, rim, memoryRingA, memoryRingB, hour].forEach((mesh) => { mesh.castShadow = true; signature.add(mesh); });
-    signature.add(minutePivot);
-    addOutline(face, 1.025);
-    motion.pivot = minutePivot;
-  } else if (spec.id === 'resonance-fork') {
-    signature.position.set(-0.62, 3.00, -0.08);
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.075, 1.02, 6), dark);
-    mast.position.y = 0.51;
-    const scan = new THREE.Group();
-    scan.position.y = 1.02;
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.075, 0.08), pale);
-    bridge.position.y = -0.10;
-    const tineA = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.56, 7), pale);
-    const tineB = tineA.clone();
-    tineA.position.set(-0.19, 0.18, 0);
-    tineB.position.set(0.19, 0.18, 0);
-    const repair = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.018, 5, 12), glow);
-    repair.rotation.x = Math.PI / 2;
-    repair.position.y = -0.26;
-    const node = new THREE.Mesh(new THREE.IcosahedronGeometry(0.105, 1), glow);
-    node.position.y = 0.52;
-    [-0.34, 0.34].forEach((x, index) => {
-      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), accent);
-      crystal.scale.y = 1.5;
-      crystal.position.set(x, 0.04 + index * 0.05, 0);
-      crystal.rotation.z = (index ? -1 : 1) * 0.38;
-      scan.add(crystal);
-    });
-    [bridge, tineA, tineB, repair, node].forEach((mesh) => { mesh.castShadow = true; scan.add(mesh); });
-    signature.add(mast, scan);
-    addOutline(node, 1.05);
-    motion.pivot = scan;
-  } else if (spec.id === 'crescent-archive') {
-    signature.position.set(-0.48, 4.02, 0.26);
-    const crescent = new THREE.Mesh(
-      new THREE.TorusGeometry(0.31, 0.075, 6, 22, Math.PI * 1.55),
-      glow,
-    );
-    crescent.rotation.z = -0.36;
-    const bookLow = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.11, 0.32), accent);
-    const bookHigh = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.10, 0.30), pale);
-    bookLow.position.set(0.52, -0.21, -0.02);
-    bookHigh.position.set(0.48, -0.09, -0.02);
-    bookHigh.rotation.z = 0.08;
-    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.06), glow);
-    lock.position.set(0.50, -0.03, 0.18);
-    [crescent, bookLow, bookHigh, lock].forEach((mesh) => { mesh.castShadow = true; signature.add(mesh); });
-    addOutline(crescent, 1.04);
-    motion.pivot = crescent;
-    motion.baseY = crescent.position.y;
-  } else if (spec.id === 'flower-atelier') {
-    signature.position.set(0, 3.96, 0.30);
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.62, 6), dark);
-    stem.position.y = 0.02;
-    const flower = new THREE.Group();
-    flower.position.y = 0.46;
-    const petals = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(0.17, 8, 6),
-      accent,
-      5,
-    );
-    const petal = new THREE.Object3D();
-    for (let index = 0; index < 5; index++) {
-      const angle = index / 5 * Math.PI * 2;
-      petal.position.set(Math.cos(angle) * 0.25, Math.sin(angle) * 0.25, 0);
-      petal.rotation.set(0, 0, angle - Math.PI / 2);
-      petal.scale.set(0.62, 1, 0.42);
-      petal.updateMatrix();
-      petals.setMatrixAt(index, petal.matrix);
-    }
-    petals.castShadow = true;
-    const centre = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 1), glow);
-    centre.position.z = 0.08;
-    centre.castShadow = true;
-    flower.add(petals, centre);
-    signature.add(stem, flower);
-    [0x8db9a4, 0xd6a2bd, 0xe8c66e].forEach((bottleColor, index) => {
-      const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.20, 7), toonMat(bottleColor));
-      bottle.position.set(-0.18 + index * 0.18, -0.30, 0.03);
-      signature.add(bottle);
-    });
-    addOutline(centre, 1.05);
-    motion.pivot = flower;
-  } else if (spec.id === 'owl-observatory') {
-    signature.position.set(0, 6.24, 0);
-    const orbit = new THREE.Group();
-    orbit.rotation.x = 0.58;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.035, 6, 28), accent);
-    const lenses = new THREE.InstancedMesh(
-      new THREE.IcosahedronGeometry(0.095, 1),
-      glow,
-      3,
-    );
-    const lens = new THREE.Object3D();
-    for (let index = 0; index < 3; index++) {
-      const angle = index / 3 * Math.PI * 2;
-      lens.position.set(Math.cos(angle) * 0.88, Math.sin(angle) * 0.88, 0);
-      lens.scale.setScalar(index === 0 ? 1.18 : 0.88);
-      lens.updateMatrix();
-      lenses.setMatrixAt(index, lens.matrix);
-    }
-    ring.castShadow = true;
-    lenses.castShadow = true;
-    orbit.add(ring, lenses);
-    const owl = makeBronzeOwlVessel(0.72);
-    owl.position.set(0, -0.48, 0.12);
-    signature.add(orbit, owl);
-    motion.pivot = orbit;
-  }
-
-  root.add(signature);
-  root.userData.signatureKey = ownerKey;
-  root.userData.signatureSpec = spec;
-  root.userData.signatureRoot = signature;
-  root.userData.signatureMotion = motion;
-}
-
-function addAgentHomeFacade(root, ownerKey, kind = 'cottage') {
-  if (!root || !ownerKey || root.userData.facadeKey === ownerKey) return;
-  const agent = AGENT_CONFIG.find((candidate) => candidate.key === ownerKey);
-  const spec = signatureForAgent(agent);
-  if (!agent || !spec) return;
-
-  const color = configHex(agent.color, 0x81bfbc);
-  const glowColor = configHex(agent.visual?.glowColor, color);
-  const accent = toonMat(color);
-  const glow = toonMat(glowColor);
-  const pale = toonMat(0xf4f1e8);
-  const dark = toonMat(0x4b5058);
-  const marker = new THREE.Group();
-  marker.name = ownerKey + '-home-facade';
-  marker.position.set(0, kind === 'lighthouse' ? 2.45 : 2.44, kind === 'lighthouse' ? 0.79 : 1.80);
-  marker.scale.setScalar(kind === 'lighthouse' ? 0.82 : 0.72);
-  const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.52, 0.07), dark);
-  plaque.castShadow = true;
-  marker.add(plaque);
-
-  if (ownerKey === 'rodi') {
-    const polaris = new THREE.Mesh(new THREE.OctahedronGeometry(0.105, 0), glow);
-    polaris.scale.y = 1.35;
-    polaris.position.z = 0.07;
-    marker.add(polaris);
-    [[-0.22, 0.13], [0.20, 0.15], [-0.15, -0.15], [0.18, -0.12]].forEach(([x, y]) => {
-      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.027, 0), pale);
-      star.position.set(x, y, 0.07);
-      marker.add(star);
-    });
-  } else if (ownerKey === 'jarvis') {
-    [0.20, 0.135, 0.075].forEach((radius, index) => {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.018, 6, 18), index ? glow : accent);
-      ring.position.z = 0.07 + index * 0.006;
-      marker.add(ring);
-    });
-    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.14, 0.018), pale);
-    hand.position.set(0.035, 0.045, 0.105);
-    hand.rotation.z = -0.52;
-    marker.add(hand);
-  } else if (ownerKey === 'yul') {
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.045, 0.03), pale);
-    bridge.position.set(0, -0.09, 0.075);
-    [-0.10, 0.10].forEach(x => {
-      const tine = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.25, 0.03), pale);
-      tine.position.set(x, 0.05, 0.075);
-      marker.add(tine);
-    });
-    const repair = new THREE.Mesh(new THREE.TorusGeometry(0.047, 0.012, 5, 10), glow);
-    repair.position.set(0, -0.16, 0.08);
-    [-0.24, 0.24].forEach((x, index) => {
-      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), accent);
-      crystal.scale.y = 1.35;
-      crystal.position.set(x, 0.03, 0.075);
-      crystal.rotation.z = (index ? -1 : 1) * 0.35;
-      marker.add(crystal);
-    });
-    marker.add(bridge, repair);
-  } else if (ownerKey === 'ludwig') {
-    const book = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.27, 0.045), accent);
-    book.position.z = 0.075;
-    const pages = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.21, 0.025), pale);
-    pages.position.z = 0.105;
-    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.03), glow);
-    lock.position.set(0, 0, 0.13);
-    marker.add(book, pages, lock);
-  } else if (ownerKey === 'anne') {
-    const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.045, 0.04), pale);
-    shelf.position.set(0, -0.15, 0.075);
-    [0x8db9a4, 0xd6a2bd, 0xe8c66e].forEach((bottleColor, index) => {
-      const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.20, 7), toonMat(bottleColor));
-      bottle.position.set(-0.16 + index * 0.16, -0.035, 0.075);
-      marker.add(bottle);
-    });
-    const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 5, 14, Math.PI * 1.55), accent);
-    ribbon.position.set(0, 0.13, 0.08);
-    ribbon.rotation.z = -0.65;
-    marker.add(shelf, ribbon);
-  } else if (ownerKey === 'argos') {
-    const eye = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.035, 6, 20), glow);
-    eye.scale.y = 0.62;
-    eye.position.z = 0.08;
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 6), accent);
-    pupil.position.z = 0.105;
-    [-0.24, 0.24].forEach((x, index) => {
-      const featherEye = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.014, 5, 12), pale);
-      featherEye.position.set(x, -0.11 + index * 0.04, 0.08);
-      marker.add(featherEye);
-    });
-    marker.add(eye, pupil);
-  }
-
-  root.add(marker);
-  root.userData.facadeKey = ownerKey;
-  root.userData.facadeRoot = marker;
-  root.userData.homeCanonStyle = spec.id;
-}
-
-function makeCottage({ wall = 0xf7f5f0, roof = 0xe8896b, scale = 1, ownerKey = '' } = {}) {
-  const g = new THREE.Group();
-  // Cut-out walls and folded card roofs retain the existing walkable footprint.
-  const foundation = new THREE.Mesh(
-    new THREE.BoxGeometry(3.68, 0.22, 3.30),
-    toonMat(0xaeb9aa),
-  );
-  foundation.position.y = 0.15;
-  foundation.castShadow = true;
-  foundation.receiveShadow = true;
-  addOutline(foundation, 1.016);
-  const gable = !['jarvis', 'yul', 'ludwig'].includes(ownerKey);
-  const base = makePaperHouseShell(toonMat, { wall, accent: roof, gable });
-  // Coplanar card layers use their baked color separation, avoiding shadow-map
-  // acne on the facade while still casting the house silhouette onto the ground.
-  base.receiveShadow = false;
-  const roofMat = toonMat(roof);
-  const roofParts = [];
-  if (gable) {
-    const roofLeft = makePaperSlab(toonMat, { width: 2.24, length: 3.74, color: roof, depth: 0.06, gap: 0.045, folds: 3 });
-    const roofRight = roofLeft.clone();
-    roofLeft.position.set(-0.83, 3.02, 0); roofLeft.rotation.z = 0.47;
-    roofRight.position.set(0.83, 3.02, 0); roofRight.rotation.z = -0.47;
-    [roofLeft, roofRight].forEach(m => { m.castShadow = true; addOutline(m, 1.025); });
-    roofParts.push(roofLeft, roofRight);
-  }
-  const paperEdge = toonMat(0xf1eee2);
-  const foundationSheet = makePaperSlab(toonMat, { width: 3.76, length: 3.38, color: 0xb9c8b7, depth: 0.035, gap: 0.012 });
-  foundationSheet.position.y = 0.30;
-  foundationSheet.castShadow = foundationSheet.receiveShadow = true;
-  g.add(foundationSheet);
-  if (gable) {
-    const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.70, 6), roofMat);
-    ridge.position.y = 3.53;
-    ridge.rotation.x = Math.PI / 2;
-    ridge.castShadow = true;
-    addOutline(ridge, 1.03);
-    roofParts.push(ridge);
-  }
-  const door = makePaperDoor(toonMat, { width: 0.82, height: 2.15, color: roof });
-  door.position.set(0, 1.085, 1.63);
-  door.receiveShadow = false;
-  const windowTrim = makePaperWindowTrim(toonMat, { accent: roof, gable });
-  windowTrim.receiveShadow = false;
-  g.add(windowTrim);
-  const windowMat = new THREE.MeshToonMaterial({
-    color: ownerKey === 'jarvis' ? 0xc0e7f3 : 0xfff0b8,
-    emissive: ownerKey === 'jarvis' ? 0x57889e : 0xd89a43,
-    emissiveIntensity: 0.28,
-    gradientMap: TOON_GRAD,
-  });
-  const leftWindow = new THREE.Mesh(new THREE.BoxGeometry(0.79, 0.79, 0.055), windowMat);
-  const rightWindow = leftWindow.clone();
-  leftWindow.position.set(-1.12, 1.45, 1.525);
-  rightWindow.position.set(1.12, 1.45, 1.525);
-  const sillGeometry = new THREE.BoxGeometry(0.98, 0.08, 0.24);
-  for (const x of [-1.12, 1.12]) {
-    const sill = new THREE.Mesh(sillGeometry, paperEdge);
-    sill.position.set(x, 1.00, 1.74);
-    sill.castShadow = sill.receiveShadow = true;
-    g.add(sill);
-  }
-  const sideWindow = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.73, 0.88), windowMat);
-  sideWindow.position.set(1.605, 1.42, 0.2);
-  const oppositeWindow = sideWindow.clone();
-  oppositeWindow.position.x *= -1;
-  const rearWindow = new THREE.Mesh(new THREE.BoxGeometry(1.01, 0.79, 0.055), windowMat);
-  rearWindow.position.set(0, 1.45, -1.525);
-  if (gable) {
-    const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.92, 0.34), toonMat(0xa57f70));
-    chimney.position.set(1.08, 3.62, -0.25); chimney.castShadow = true; addOutline(chimney, 1.035);
-    roofParts.push(chimney);
-  }
-  const stoop = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.12, 0.48), toonMat(0xb8a18b));
-  stoop.position.set(0, 0.06, 1.82);
-  g.add(
-    foundation, base, ...roofParts, door,
-    leftWindow, rightWindow, sideWindow, oppositeWindow, rearWindow,
-    stoop,
-  );
-  const architecture = makeCottageArchitecture({
-    ownerKey,
-    wallMaterial: toonMat(wall),
-    roofMaterial: roofMat,
-    edgeMaterial: paperEdge,
-    glassMaterial: windowMat,
-  });
-  g.add(architecture, makeStationeryHouse(ownerKey));
-  g.scale.setScalar(scale);
-  g.userData.colliderRadius = 0.27 * scale;
-  g.userData.windowMaterials = [windowMat];
-  g.userData.architectureProfile = architecture.userData.architectureProfile;
-  g.userData.paperConstruction = 'layered-cut-card';
-  g.userData.scaleSpec = {
-    doorHeight: 2.15 * scale,
-    doorHeightLocal: 2.15,
-    footprintWidth: 3.68 * scale,
-    profile: architecture.userData.architectureProfile,
-  };
-  g.userData.homeLabelOffset = new THREE.Vector3(0, ownerKey === 'rodi' ? 4.92 : 4.08, 1.62);
-  g.userData.homeFlagOffset = new THREE.Vector3(1.35, 0, 2.25);
-  g.userData.doorOffset = new THREE.Vector3(0, 0, 2.15);
-  addAgentHomeFacade(g, ownerKey);
-  addAgentHomeSignature(g, ownerKey);
-  return g;
-}
-
-function makeFishingBoat(color = 0xf2f0e8) {
-  const g = new THREE.Group();
-  const floatBody = new THREE.Group();
-  const sail = makeHarborSail();
-  sail.position.set(0, 0, .24);
-  floatBody.add(sail);
-  const hull = makePaperRelief(toonMat, { template: 'hull', color, layers: 5, step: 0.055 });
-  hull.rotation.x = Math.PI / 2; hull.position.y = 0.22;
-  const deck = new THREE.Mesh(paperCutGeometry('hull', 0.035), [toonMat(0xf0e9d4), toonMat(0xdbcab7)]);
-  deck.rotation.x = Math.PI / 2;
-  deck.scale.set(0.88, 0.92, 1);
-  deck.position.y = 0.35;
-  deck.receiveShadow = true;
-  floatBody.add(deck);
-  const stripe = new THREE.Mesh(paperCutGeometry('hull', 0.04), [toonMat(0x477c9b), toonMat(0xf4f0e7)]);
-  stripe.rotation.x = Math.PI / 2;
-  stripe.position.y = 0.29;
-  stripe.scale.set(0.92, 0.94, 1);
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.38, 0.46), toonMat(0xf7f2df));
-  cabin.position.set(0, 0.52, -0.12);
-  const cabinRoof = makePaperSlab(toonMat, { width: 0.56, length: 0.55, color: 0x80b4c1, depth: 0.018, gap: 0.009 });
-  cabinRoof.position.set(0, 0.72, -0.12);
-  floatBody.add(cabinRoof);
-  const window = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.04), toonMat(0x79b9d4));
-  window.position.set(0, 0.56, 0.13);
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.025, 0.86, 6), toonMat(0x7e6754));
-  mast.position.set(0, 0.73, 0.25);
-  const pennantGeometry = new THREE.BufferGeometry();
-  pennantGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
-    0, 0, 0, 0.28, -0.07, 0, 0, -0.15, 0,
-  ]), 3));
-  pennantGeometry.computeVertexNormals();
-  const pennant = new THREE.Mesh(
-    pennantGeometry,
-    new THREE.MeshBasicMaterial({ color: 0xe96f61, side: THREE.DoubleSide }),
-  );
-  pennant.position.set(0.02, 1.14, 0.25);
-  [hull, stripe, cabin, window, mast].forEach(m => { m.castShadow = true; addOutline(m, 1.025); floatBody.add(m); });
-  floatBody.add(pennant);
-  g.add(floatBody);
-  g.userData.floatBody = floatBody;
-  g.userData.pennant = pennant;
-  g.userData.motionKind = 'boat';
-  g.userData.motionPhase = Math.random() * Math.PI * 2;
-  return g;
-}
-
-function makeHarborBuoy() {
-  const g = new THREE.Group();
-  const floatBody = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), toonMat(0xe96b62));
-  body.scale.y = 1.25; body.position.y = 0.13;
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.08, 10), toonMat(0xf8f4e8));
-  band.position.y = 0.13;
-  floatBody.add(body, band);
-  g.add(floatBody);
-  g.userData.floatBody = floatBody;
-  g.userData.motionKind = 'buoy';
-  g.userData.motionPhase = Math.random() * Math.PI * 2;
-  return g;
-}
-
-function makeChannelBeacon(color = 0xe5b94f) {
-  const g = new THREE.Group();
-  const floatBody = new THREE.Group();
-  const dark = toonMat(0x365468);
-  const accent = toonMat(color);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.34, 0.24, 8), accent);
-  base.position.y = 0.12;
-  const bumper = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.055, 5, 12), dark);
-  bumper.rotation.x = Math.PI / 2;
-  bumper.position.y = 0.13;
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.92, 7), dark);
-  pole.position.y = 0.66;
-  const platform = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 8), accent);
-  platform.position.y = 1.05;
-  const lightMat = new THREE.MeshToonMaterial({
-    color: 0xffe7a0,
-    emissive: 0xffb84d,
-    emissiveIntensity: 0.42,
-    gradientMap: TOON_GRAD,
-  });
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.105, 8, 6), lightMat);
-  lamp.position.y = 1.20;
-  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.13, 8), dark);
-  cap.position.y = 1.34;
-  [base, bumper, pole, platform, lamp, cap].forEach((mesh) => {
-    mesh.castShadow = true;
-    addOutline(mesh, 1.025);
-    floatBody.add(mesh);
-  });
-  g.add(floatBody);
-  g.userData.floatBody = floatBody;
-  g.userData.motionKind = 'buoy';
-  g.userData.motionPhase = Math.random() * Math.PI * 2;
-  return g;
-}
-
-function makeCargoFerry(color = 0xd98267) {
-  const g = new THREE.Group();
-  const floatBody = new THREE.Group();
-  const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.54, 2.05, 6), toonMat(0x365468));
-  hull.rotation.x = Math.PI / 2;
-  hull.scale.set(1.18, 0.72, 0.72);
-  hull.position.y = 0.20;
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.12, 1.52), toonMat(0xe5dcc4));
-  deck.position.y = 0.39;
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.48, 0.52), toonMat(0xf2efe5));
-  cabin.position.set(0, 0.67, 0.43);
-  const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.19, 0.045), toonMat(0x78b5c4));
-  windshield.position.set(0, 0.72, 0.705);
-  const cargoA = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.48), toonMat(color));
-  cargoA.position.set(-0.21, 0.58, -0.35);
-  const cargoB = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.48), toonMat(0xe0b854));
-  cargoB.position.set(0.21, 0.58, -0.35);
-  const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.36, 7), toonMat(0x6b584d));
-  stack.position.set(0.25, 1.01, 0.39);
-  [hull, deck, cabin, windshield, cargoA, cargoB, stack].forEach((mesh) => {
-    mesh.castShadow = true;
-    addOutline(mesh, 1.025);
-    floatBody.add(mesh);
-  });
-
-  const wakeGeometry = new THREE.BufferGeometry();
-  wakeGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
-    -0.34, 0.03, -0.80, -0.10, 0.03, -1.92, -0.50, 0.03, -1.72,
-     0.34, 0.03, -0.80,  0.50, 0.03, -1.72,  0.10, 0.03, -1.92,
-  ]), 3));
-  wakeGeometry.computeVertexNormals();
-  const wake = new THREE.Mesh(
-    wakeGeometry,
-    new THREE.MeshBasicMaterial({ color: 0xeaf8f3, transparent: true, opacity: 0.76, side: THREE.DoubleSide }),
-  );
-  g.add(wake, floatBody);
-  g.userData.floatBody = floatBody;
-  g.userData.motionKind = 'boat';
-  g.userData.motionPhase = Math.random() * Math.PI * 2;
   return g;
 }
 
@@ -2118,35 +1550,6 @@ function makeFishCrate() {
   return g;
 }
 
-function makeStreetLamp() {
-  const g = new THREE.Group();
-  const metal = toonMat(0x53666a);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.16, 8), toonMat(0x8d9692));
-  base.position.y = 0.08;
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.65, 8), metal);
-  pole.position.y = 0.88;
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.055, 0.055), metal);
-  arm.position.set(0.17, 1.64, 0);
-  const hood = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.16, 8), metal);
-  hood.position.set(0.36, 1.50, 0);
-  hood.rotation.z = Math.PI;
-  const glow = new THREE.MeshToonMaterial({
-    color: 0xffe5a5,
-    emissive: 0xe9a84f,
-    emissiveIntensity: 0.72,
-    gradientMap: TOON_GRAD,
-  });
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.095, 9, 7), glow);
-  bulb.scale.y = 0.82;
-  bulb.position.set(0.36, 1.43, 0);
-  [base, pole, arm, hood, bulb].forEach((mesh) => {
-    mesh.castShadow = true;
-    g.add(mesh);
-  });
-  [pole, arm, hood].forEach((mesh) => addOutline(mesh, 1.024));
-  return g;
-}
-
 function makeWayfinder() {
   const g = new THREE.Group();
   const postMat = toonMat(0x53666a);
@@ -2284,10 +1687,6 @@ function makeCargoCluster() {
   return g;
 }
 
-function makeCivicPavilion() {
-  return makePaperPublicSpace(toonMat, 'garden');
-}
-
 function makeClockKiosk() {
   const g = new THREE.Group();
   const dark = toonMat(0x4f5f67);
@@ -2356,10 +1755,6 @@ function makeRepairShed() {
     g.add(mesh);
   });
   return g;
-}
-
-function makeResultBoard() {
-  return villageBoard.createMesh(toonMat);
 }
 
 function makeFerryGate() {
@@ -2440,195 +1835,6 @@ function makeTetrapod() {
   return g;
 }
 
-function makeLighthouse(ownerKey = '') {
-  const g = new THREE.Group();
-  const owner = AGENT_CONFIG.find((candidate) => candidate.key === ownerKey);
-  const paperColor = ownerKey === 'argos' ? 0xeeeaf2 : 0xfbfaf5;
-  const accent = toonMat(configHex(owner?.color, 0xe5524b));
-  const stone = toonMat(0xa8a3a2);
-  const stoneTop = toonMat(0xc7c1b3);
-  const apronBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.10, 2.24, 0.18, 12),
-    stone,
-  );
-  apronBase.position.y = 0.09;
-  const apronTop = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.96, 2.06, 0.08, 12),
-    stoneTop,
-  );
-  apronTop.position.y = 0.22;
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.22, 0.48, 12), stone);
-  base.position.y = 0.24;
-  const tower = makePaperTower(toonMat, { bottomRadius: 0.92, topRadius: 0.58, height: 4.3, color: paperColor });
-  tower.position.y = 2.55;
-  const bandLow = makePaperTower(toonMat, { bottomRadius: 0.91, topRadius: 0.84, height: 0.54, color: accent.color, layers: 2 });
-  bandLow.position.y = 1.42;
-  const bandHigh = makePaperTower(toonMat, { bottomRadius: 0.73, topRadius: 0.68, height: 0.5, color: accent.color, layers: 2 });
-  bandHigh.position.y = 3.48;
-  const gallery = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.16, 12), accent);
-  gallery.position.y = 4.78;
-  const lanternMat = new THREE.MeshToonMaterial({
-    color: 0xffe5a1, emissive: 0xf2a52f, emissiveIntensity: 0.85,
-    gradientMap: TOON_GRAD, transparent: true, opacity: 0.86,
-  });
-  const lanternRoom = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.7, 10), lanternMat);
-  lanternRoom.position.y = 5.18;
-  const roof = makePaperTierRoof(toonMat, { radius: 0.72, height: 0.62, color: accent.color, tiers: 6, sides: 10 });
-  roof.position.y = 5.54;
-  const door = makePaperDoor(toonMat, { width: 0.80, height: 1.70, color: accent.color });
-  door.position.set(0, 1.12, 0.87);
-
-  const rail = new THREE.Group();
-  const railRing = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.035, 6, 24), accent);
-  railRing.rotation.x = Math.PI / 2;
-  railRing.position.y = 5.02;
-  rail.add(railRing);
-  for (let i = 0; i < 8; i++) {
-    const angle = i / 8 * Math.PI * 2;
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.28, 6), accent);
-    post.position.set(Math.cos(angle) * 0.78, 4.94, Math.sin(angle) * 0.78);
-    rail.add(post);
-  }
-
-  const beamPivot = new THREE.Group();
-  beamPivot.position.y = 5.2;
-  const beamMat = new THREE.MeshBasicMaterial({
-    color: 0xffdc72, transparent: true, opacity: 0.27,
-    side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
-  });
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.72, 5.6, 12, 1, true), beamMat);
-  beam.rotation.x = Math.PI / 2;
-  beam.position.z = 2.85;
-  beamPivot.add(beam);
-
-  [apronBase, apronTop, base, tower, bandLow, bandHigh, gallery, lanternRoom, roof, door].forEach(m => {
-    m.castShadow = true; addOutline(m, 1.025); g.add(m);
-  });
-  rail.traverse((m) => { if (m.isMesh) m.castShadow = true; });
-  g.add(rail, beamPivot);
-  // Keep the flat apron walkable; only the 1.22-unit tower base is solid.
-  g.userData.colliderRadius = 0.17;
-  g.userData.windowMaterials = [lanternMat];
-  g.userData.lighthouseBeam = beamPivot;
-  g.userData.homeLabelOffset = new THREE.Vector3(0, 6.35, 0.5);
-  g.userData.homeFlagOffset = new THREE.Vector3(1.25, 0, 1.15);
-  g.userData.doorOffset = new THREE.Vector3(0, 0, 1.28);
-  g.userData.scaleSpec = { doorHeightLocal: 1.70, profile: 'island-lighthouse' };
-  addAgentHomeFacade(g, ownerKey, 'lighthouse');
-  addAgentHomeSignature(g, ownerKey);
-  return g;
-}
-
-// The village's operational landmark. It is intentionally code-native rather
-// than a downloaded model: every node maps to a real configured agent and can
-// change color/intensity without loading another texture or draw-call-heavy
-// animation rig.
-function makeOpsBeacon() {
-  const g = new THREE.Group();
-  const graphite = toonMat(0x53656b);
-  const pale = toonMat(0xe8f0ee);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.70, 0.14, 12), graphite);
-  base.position.y = 0.07;
-  const deck = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.58, 0.09, 12), pale);
-  deck.position.y = 0.18;
-  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.40, 8), toonMat(0x71858a));
-  pedestal.position.y = 0.46;
-  const basin = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.085, 6, 16), pale);
-  basin.rotation.x = Math.PI / 2; basin.position.y = 0.30;
-  const water = new THREE.Mesh(new THREE.CircleGeometry(0.59, 24), toonMat(0x75b8c3));
-  water.rotation.x = -Math.PI / 2; water.position.y = 0.265;
-  g.add(basin, water);
-  // The broken tuning fork of the old world, joined with gold: what once shook
-  // the world apart now keeps the six in time.
-  const silver = toonMat(0xdfe5ee), gold = toonMat(0xe0b25a);
-  const bow = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.062, 7, 14, Math.PI), silver);
-  bow.rotation.z = Math.PI; bow.position.y = 1.06;
-  const forkParts = [bow];
-  for (const [x, y, height] of [[-0.31, 1.32, 0.54], [-0.31, 1.84, 0.46], [0.31, 1.57, 1.04]]) {
-    const tine = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.062, height, 7), silver);
-    tine.position.set(x, y, 0);
-    forkParts.push(tine);
-  }
-  for (const [x, y, tilt] of [[-0.31, 1.60, 0.42], [0.31, 1.32, -0.36], [0.19, 0.815, 0.95]]) {
-    const seam = new THREE.Mesh(new THREE.CylinderGeometry(0.073, 0.073, 0.052, 7), gold);
-    seam.position.set(x, y, 0); seam.rotation.z = tilt;
-    forkParts.push(seam);
-  }
-  forkParts.forEach((part) => { part.castShadow = true; g.add(part); });
-  const coreMaterial = new THREE.MeshToonMaterial({
-    color: 0x8bd8d2,
-    emissive: 0x5fa3a0,
-    emissiveIntensity: 0.72,
-    gradientMap: TOON_GRAD,
-  });
-  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 1), coreMaterial);
-  core.position.y = 1.34;
-  const ringMaterial = new THREE.MeshBasicMaterial({
-    color: 0xb8efea,
-    transparent: true,
-    opacity: 0.74,
-    depthWrite: false,
-  });
-  const horizontalRing = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.025, 6, 30), ringMaterial);
-  horizontalRing.position.y = 0.28;
-  horizontalRing.rotation.x = Math.PI / 2;
-  const orbitPivot = new THREE.Group();
-  orbitPivot.position.y = 1.34;
-  const verticalRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.25, 0.015, 6, 20),
-    ringMaterial.clone(),
-  );
-  verticalRing.rotation.y = Math.PI / 2;
-  orbitPivot.add(verticalRing);
-
-  [base, deck, pedestal, core].forEach((mesh) => {
-    mesh.castShadow = true;
-    mesh.receiveShadow = mesh === base || mesh === deck;
-    addOutline(mesh, 1.025);
-    g.add(mesh);
-  });
-  g.add(horizontalRing, orbitPivot);
-
-  const fallbackColors = [0xffd76b, 0x71879e, 0x72c8c5, 0x9188bd, 0xe99591, 0x7f79bd];
-  const configured = AGENT_CONFIG.slice(0, 6);
-  const nodes = [];
-  for (let i = 0; i < 6; i++) {
-    const angle = (i / 6) * Math.PI * 2;
-    const agent = configured[i];
-    const color = configHex(agent?.color, fallbackColors[i]);
-    const spoke = new THREE.Mesh(
-      new THREE.BoxGeometry(0.025, 0.025, 0.40),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.38 }),
-    );
-    spoke.position.set(Math.cos(angle) * 0.24, 0.276, Math.sin(angle) * 0.24);
-    spoke.rotation.y = -angle + Math.PI / 2;
-    const material = new THREE.MeshToonMaterial({
-      color,
-      emissive: color,
-      emissiveIntensity: 0.45,
-      gradientMap: TOON_GRAD,
-    });
-    const node = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 1), material);
-    node.position.set(Math.cos(angle) * 0.65, 0.39, Math.sin(angle) * 0.65);
-    node.castShadow = true;
-    addOutline(node, 1.04);
-    nodes.push({ key: agent?.key || `agent-${i + 1}`, color, mesh: node, material, spoke: spoke.material, baseY: 0.39 });
-    g.add(spoke, node);
-  }
-
-  g.userData.opsBeacon = {
-    core,
-    coreMaterial,
-    horizontalRing,
-    orbitPivot,
-    ringMaterials: [ringMaterial, verticalRing.material],
-    nodes,
-  };
-  g.userData.motionPhase = Math.random() * Math.PI * 2;
-  g.userData.colliderRadius = 0.13;
-  return g;
-}
-
 function makeCamelliaTree() {
   const g = new THREE.Group();
   const canopy = new THREE.Group();
@@ -2656,85 +1862,7 @@ function makeCamelliaTree() {
   return g;
 }
 
-function makeCoastPine() {
-  const g = new THREE.Group();
-  const canopy = new THREE.Group();
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.09, 0.16, 1.35, 6),
-    toonMat(0x80664f),
-  );
-  trunk.position.set(0.10, 0.66, 0);
-  trunk.rotation.z = -0.17;
-  trunk.castShadow = true;
-  addOutline(trunk, 1.025);
-  g.add(trunk);
-
-  [
-    [0.02,1.38,0.02,0.74,0.62,0.64],
-    [0.20,1.96,-0.04,0.52,0.48,0.46],
-  ].forEach(([x,y,z,sx,sy,sz], i) => {
-    const crown = makePaperCanopy(toonMat, { pine: true, color: [0x619b7c, 0x8aba8d][i % 2] });
-    crown.position.set(x,y,z);
-    crown.scale.set(sx,sy,sz);
-    crown.castShadow = true;
-    canopy.add(crown);
-  });
-  g.add(canopy);
-  g.rotation.z = -0.05;
-  g.userData.swayGroup = canopy;
-  g.userData.motionPhase = Math.random() * Math.PI * 2;
-  g.userData.colliderRadius = 0.10;
-  return g;
-}
-
 // a few pastel green tones so the foliage isn't flat
-const LEAF_TONES = [0x789779, 0x6f8d72, 0x90a783, 0xa4b58e];
-
-function makeTree() {
-  const g = new THREE.Group();
-  const foliage = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 0.95, 5), toonMat(0xc9a87c));
-  trunk.position.y = 0.47;
-  const tone = LEAF_TONES[0];
-  // stacked cones => fuller pine
-  const c1 = makePaperCanopy(toonMat, { pine: true, color: tone });
-  const c2 = makePaperCanopy(toonMat, { pine: true, color: 0x8db899 });
-  const c3 = makePaperCanopy(toonMat, { pine: true, color: 0xb0ce9d });
-  c1.scale.set(0.8, 0.65, 0.8); c2.scale.set(0.64, 0.55, 0.64); c3.scale.set(0.46, 0.45, 0.46);
-  c1.position.y = 1.08; c2.position.y = 1.68; c3.position.y = 2.22;
-  trunk.castShadow = true; addOutline(trunk); g.add(trunk);
-  [c1, c2, c3].forEach(m => foliage.add(m));
-  g.add(foliage);
-  g.userData.colliderRadius = 0.11;
-  g.userData.swayGroup = foliage;
-  g.userData.motionPhase = Math.random() * Math.PI * 2;
-  return g;
-}
-
-function makeRock() {
-  const g = new THREE.Group();
-  const rock = makePaperRelief(toonMat, { template: 'stone', color: 0x9ea6aa, layers: 6, step: 0.10 });
-  rock.rotation.x = -Math.PI / 2;
-  rock.scale.set(0.34, 0.42, 0.70);
-  rock.position.y = 0.035;
-  g.add(rock);
-  return g;
-}
-
-const PETAL_TONES = [0xffb3c6, 0xffe9a8, 0xc9b8ff, 0xffc9de, 0xfff5f7];
-function makeFlower(color = PETAL_TONES[0]) {
-  const g = new THREE.Group();
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,0.3,4), toonMat(0x9bd49b));
-  stem.position.y = 0.15;
-  const head = makePaperRelief(toonMat, { template: 'blossom', color, layers: 3 });
-  head.scale.setScalar(0.15);
-  head.rotation.x = -0.6;
-  head.position.y = 0.32;
-  [stem, head].forEach(m => g.add(m));
-  addOutline(head);
-  return g;
-}
-
 const planDir = (n) => new THREE.Vector3(...n);
 const DEFAULT_PLAYER_SPAWN_DIR = planDir(SPAWN);
 const PLAYER_CLEARANCE_RADIUS = 0.026;   // metric angle units, like collider radii
@@ -2760,19 +1888,30 @@ const DASHBOARD_VIEW_FORWARD = tangentBasis(DASHBOARD_VIEW_DIR).north.clone();
 // palette, `paletteLabel` is the human name, `variants` are curated looks the
 // inspector offers as swatches (limited on purpose — good results without
 // color theory), `editableParams` says which knobs the inspector shows.
+const homeOwner = ({ ownerKey }) => AGENT_CONFIG.find((agent) => agent.key === ownerKey) ?? null;
+function makeGrove() {
+  const grove = new THREE.Group();
+  for (const [name, x, z, size] of [['round', -0.34, -0.18, 0.62], ['pine', 0.34, -0.12, 0.70], ['poplar', 0, 0.37, 0.56]]) {
+    const tree = makePlace(name);
+    tree.position.set(x, 0, z);
+    tree.scale.setScalar(size);
+    grove.add(tree);
+  }
+  return grove;
+}
 const PROP_DEFS = {
   opsBeacon: {
-    make: () => makeOpsBeacon(),
+    make: () => makeBeacon(AGENT_CONFIG.map(({ key, color }) => ({ key, color: configHex(color, 0x81bfbc) }))),
     lift: 0.065, collider: 0.13, baseScale: 1.25, label: 'operations-core',
     category: '관제', paletteLabel: '✦ 운영 코어', editableParams: ['scale', 'yaw'],
   },
   civicPavilion: {
-    make: () => makeCivicPavilion(),
+    make: () => makeShelter('pavilion'),
     lift: 0.055, collider: 0.045, label: 'civic-pavilion',
     category: '관제', paletteLabel: '◉ 공용 정자', editableParams: ['scale', 'yaw'],
   },
   harborShelter: {
-    make: () => makePaperPublicSpace(toonMat, 'harbor'),
+    make: () => makeShelter('harbor-shelter'),
     lift: 0.055, collider: 0, label: 'harbor-shelter',
     category: '항구', paletteLabel: '⌂ 항구 쉼터', editableParams: ['scale', 'yaw'],
   },
@@ -2782,17 +1921,12 @@ const PROP_DEFS = {
     category: '관제', paletteLabel: '◷ 시간 키오스크', editableParams: ['scale', 'yaw'],
   },
   resultBoard: {
-    make: () => makeResultBoard(),
+    make: () => villageBoard.createMesh(makePlace('notice-board')),
     lift: 0.055, collider: 0.10, label: 'result-board',
     category: '관제', paletteLabel: '▤ 마을 게시판', editableParams: ['scale', 'yaw'],
   },
   cottage: {
-    make: (o) => makeCottage({
-      wall: o.wall,
-      roof: o.roof,
-      scale: (o.scale ?? 1) * 0.92,
-      ownerKey: o.ownerKey,
-    }),
+    make: (o) => makeHome({ agent: homeOwner(o), wall: o.wall, roof: o.roof, scale: (o.scale ?? 1) * 0.92 }),
     lift: 0.08, collider: 0.27, baseScale: 0.92, scaleInFactory: true, label: 'cottage',
     category: '건물', paletteLabel: '🏠 집',
     editableParams: ['variant', 'scale', 'yaw'],
@@ -2806,21 +1940,21 @@ const PROP_DEFS = {
   },
   greenhouse: { make: () => makeGreenhouse(), lift: 0.055, collider: 0.12, label: 'greenhouse',
     category: '건물', paletteLabel: '🏡 비닐하우스', editableParams: ['scale', 'yaw'] },
-  islandMooring: { make: () => makeIslandMooring(toonMat), lift: 0.10, collider: 0, label: 'island-mooring',
+  islandMooring: { make: () => makePlace('mooring'), lift: 0.10, collider: 0, label: 'island-mooring',
     category: '항구', paletteLabel: '섬 선착장 표식', editableParams: ['scale', 'yaw'] },
-  paperGrove: { make: () => makePaperGrove(toonMat), lift: 0.035, collider: 0.11, label: 'paper-grove',
+  paperGrove: { make: () => makeGrove(), lift: 0.035, collider: 0.11, label: 'paper-grove',
     category: '자연', paletteLabel: '종이 수목 군락', editableParams: ['scale', 'yaw'] },
-  windLookout: { make: () => makeWindLookout(toonMat), lift: 0.035, collider: 0.13, label: 'wind-lookout',
+  windLookout: { make: () => makeWindLookout(), lift: 0.035, collider: 0.13, label: 'wind-lookout',
     category: '공용', paletteLabel: '바람 정원 조형물', editableParams: ['scale', 'yaw'] },
   repairShed: { make: () => makeRepairShed(), lift: 0.055, collider: 0.14, label: 'repair-shed',
     category: '건물', paletteLabel: '▰ 항구 수리소', editableParams: ['scale', 'yaw'] },
-  tree:   { make: () => makeTree(), lift: 0.035, collider: 0.12, baseScale: 0.85, label: 'tree',
+  tree:   { make: () => makePlace('pine'), lift: 0.035, collider: 0.12, baseScale: 1.5, label: 'tree',
     category: '자연', paletteLabel: '🌲 나무', editableParams: ['scale', 'yaw'] },
-  rock:   { make: () => makeRock(), lift: 0.06, collider: 0, label: 'rock',
+  rock:   { make: () => makePlace('greyRock'), lift: 0.03, collider: 0, label: 'rock',
     category: '자연', paletteLabel: '🪨 바위', editableParams: ['scale', 'yaw'] },
-  flower: { make: (o) => makeFlower(o.color ?? PETAL_TONES[0]), lift: 0.0, collider: 0, label: 'flower',
+  flower: { make: (o) => makePlace(o.kind ?? 'pinkFlowers'), lift: 0.0, collider: 0, label: 'flower',
     category: '자연', paletteLabel: '🌸 꽃', editableParams: ['variant', 'scale', 'yaw'],
-    variants: PETAL_TONES.map((color, index) => ({ name: `꽃 ${index + 1}`, color })) },
+    variants: [{ name: '분홍', kind: 'pinkFlowers' }, { name: '노랑', kind: 'warmFlowers' }, { name: '하양', kind: 'whiteFlowers' }] },
   trafficLight: { make: () => makeTrafficLight(), lift: 0.08, collider: 0, baseScale: 1.2, label: 'traffic-light',
     category: '도로변', paletteLabel: '🚦 신호등', editableParams: ['scale', 'yaw'] },
   busStop: { make: () => makeBusStop(), lift: 0.06, collider: 0, baseScale: 1.3, label: 'bus-stop',
@@ -2830,7 +1964,7 @@ const PROP_DEFS = {
   // pinned between a pole and a building while still leaving houses solid.
   utilityPole: { make: () => makeUtilityPole(), lift: 0.055, collider: 0, label: 'utility-pole',
     category: '도로변', paletteLabel: '🗼 전봇대', editableParams: ['scale', 'yaw'] },
-  streetLamp: { make: () => makeStreetLamp(), lift: 0.055, collider: 0, label: 'street-lamp',
+  streetLamp: { make: () => makePlace('street-lamp'), lift: 0.055, collider: 0, label: 'street-lamp',
     category: '도로변', paletteLabel: '💡 항구 가로등', editableParams: ['scale', 'yaw'] },
   wayfinder: { make: () => makeWayfinder(), lift: 0.055, collider: 0, label: 'wayfinder',
     category: '관제', paletteLabel: '🧭 공명자 길표지', editableParams: ['scale', 'yaw'] },
@@ -2859,7 +1993,7 @@ const PROP_DEFS = {
   convexMirror: { make: () => makeConvexMirror(), lift: 0.055, collider: 0, label: 'convex-mirror',
     category: '도로변', paletteLabel: '◉ 곡선 반사경', editableParams: ['scale', 'yaw'] },
   fishingBoat: {
-    make: (o) => makeFishingBoat(o.color ?? 0xf2f0e8),
+    make: (o) => makeFloating('fishing-boat', { tint: o.color ?? 0xf2f0e8 }),
     lift: 0.115, collider: 0, baseScale: 1.12, label: 'fishing-boat',
     category: '항구', paletteLabel: '⛵ 어선', editableParams: ['variant', 'scale', 'yaw'],
     variants: [
@@ -2868,10 +2002,10 @@ const PROP_DEFS = {
       { name: '청색', color: 0x6b9fbd },
     ],
   },
-  harborBuoy: { make: () => makeHarborBuoy(), lift: 0.11, collider: 0, label: 'harbor-buoy',
+  harborBuoy: { make: () => makeFloating('buoy', { kind: 'buoy' }), lift: 0.11, collider: 0, label: 'harbor-buoy',
     category: '항구', paletteLabel: '🔴 부표', editableParams: ['scale', 'yaw'] },
   channelBeacon: {
-    make: (o) => makeChannelBeacon(o.color ?? 0xe5b94f),
+    make: (o) => makeFloating('channel-beacon', { kind: 'buoy', tint: o.color ?? 0xe5b94f }),
     lift: 0.105, collider: 0, label: 'channel-beacon',
     category: '항구', paletteLabel: '◇ 항로 표지', editableParams: ['variant', 'scale', 'yaw'],
     variants: [
@@ -2880,7 +2014,7 @@ const PROP_DEFS = {
     ],
   },
   cargoFerry: {
-    make: (o) => makeCargoFerry(o.color ?? 0xd98267),
+    make: (o) => makeFloating('ferry', { tint: o.color ?? 0xd98267, wake: true }),
     lift: 0.105, collider: 0, label: 'cargo-ferry',
     category: '항구', paletteLabel: '▰ 화물 페리', editableParams: ['variant', 'scale', 'yaw'],
     variants: [
@@ -2910,11 +2044,11 @@ const PROP_DEFS = {
     category: '항구', paletteLabel: '⌂ 여객 부두 게이트', editableParams: ['scale', 'yaw'] },
   tetrapod: { make: () => makeTetrapod(), lift: 0.075, collider: 0, label: 'tetrapod',
     category: '항구', paletteLabel: '🪨 테트라포드', editableParams: ['scale', 'yaw'] },
-  lighthouse: { make: (o) => makeLighthouse(o.ownerKey), lift: 0.055, collider: 0.17, label: 'lighthouse',
+  lighthouse: { make: (o) => makeHome({ agent: homeOwner(o), tower: true }), lift: 0.055, collider: 0.17, label: 'lighthouse',
     category: '건물', paletteLabel: '🔦 등대', editableParams: ['scale', 'yaw'] },
   camellia: { make: () => makeCamelliaTree(), lift: 0.035, collider: 0.08, label: 'camellia',
     category: '자연', paletteLabel: '🌺 동백나무', editableParams: ['scale', 'yaw'] },
-  coastPine: { make: () => makeCoastPine(), lift: 0.04, collider: 0.10, label: 'coast-pine',
+  coastPine: { make: () => makePlace('bluePine'), lift: 0.03, collider: 0.10, baseScale: 1.4, label: 'coast-pine',
     category: '자연', paletteLabel: '🌲 해안 소나무', editableParams: ['scale', 'yaw'] },
   planterCluster: { make: () => makePlanterCluster(), lift: 0.035, collider: 0, label: 'planter-cluster',
     category: '자연', paletteLabel: '▦ 공용 정원', editableParams: ['scale', 'yaw'] },
@@ -2924,7 +2058,7 @@ const PROP_DEFS = {
     category: '바닥', paletteLabel: '🧱 마을 테라스', editableParams: ['yaw'],
   },
   workPlaza: {
-    make: (o) => makeWorkPlaza(o.rx ?? 0.82, o.rz ?? 0.43),
+    make: (o) => makePlaza(o.rx ?? 0.82, o.rz ?? 0.43),
     lift: 0.055, collider: 0, label: 'work-plaza', flat: true,
     category: '바닥', paletteLabel: '◯ 공용 작업 마당', editableParams: ['yaw'],
   },
@@ -3077,57 +2211,7 @@ function applyPropTransform(item) {
   const def = PROP_DEFS[d.type];
   placeOnSphereFacing(item.mesh, d.dir, propFacing(d.dir, d.yaw || 0), def.lift);
   item.dir = d.dir;
-  if (d.type === 'cottage') conformCottageFoundation(item);
-}
-
-function conformCottageFoundation(item) {
-  const root = item.mesh;
-  root.updateMatrixWorld(true);
-  const perimeter = [];
-  const corners = [[-1.85, -1.66], [1.85, -1.66], [1.85, 1.66], [-1.85, 1.66]];
-  for (let side = 0; side < 4; side++) {
-    const a = corners[side], b = corners[(side + 1) % 4];
-    for (let step = 0; step < 8; step++) {
-      const t = step / 8;
-      const top = new THREE.Vector3(THREE.MathUtils.lerp(a[0], b[0], t), 0.28,
-        THREE.MathUtils.lerp(a[1], b[1], t));
-      const dir = root.localToWorld(top.clone()).normalize();
-      const bottom = root.worldToLocal(dir.multiplyScalar(terrainRadius(dir) + 0.045));
-      // Keep the support below the foundation's top, including uphill edges.
-      bottom.y = Math.min(bottom.y, top.y - 0.025);
-      perimeter.push({ top, bottom });
-    }
-  }
-  const positions = [], colors = [];
-  const shades = [0xb2b9aa, 0xe9e3d2, 0xb2b9aa, 0xe9e3d2].map((c) => new THREE.Color(c));
-  for (let i = 0; i < perimeter.length; i++) {
-    const a = perimeter[i], b = perimeter[(i + 1) % perimeter.length];
-    for (let band = 0; band < 4; band++) {
-      const points = [a.bottom.clone().lerp(a.top, band / 4), b.bottom.clone().lerp(b.top, band / 4),
-        a.bottom.clone().lerp(a.top, (band + 1) / 4), b.bottom.clone().lerp(b.top, (band + 1) / 4)];
-      for (const index of [0, 2, 1, 1, 2, 3]) {
-        positions.push(...points[index].toArray());
-        colors.push(...shades[band].toArray());
-      }
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geometry.computeVertexNormals();
-  let skirt = root.userData.foundationSkirt;
-  if (!skirt) {
-    const material = toonMat(0xffffff);
-    material.vertexColors = true;
-    material.side = THREE.DoubleSide;
-    skirt = new THREE.Mesh(geometry, material);
-    skirt.castShadow = skirt.receiveShadow = true;
-    root.add(skirt);
-    root.userData.foundationSkirt = skirt;
-  } else {
-    skirt.geometry.dispose();
-    skirt.geometry = geometry;
-  }
+  if (item.mesh.userData.footprint) settleFoundation(item.mesh, terrainRadius);
 }
 
 // (re)register an item's collider — and, for bridges, its walkable bridge
@@ -3161,21 +2245,23 @@ function refreshPropCollider(item) {
   }
 }
 
-// create a prop from a data record, add to scene + registry
-function spawnProp(data) {
-  const def = PROP_DEFS[data.type];
-  if (!def) { console.warn('unknown prop type', data.type); return null; }
-  const item = { data: normalizePropData(data), mesh: null, dir: null, collider: null };
-  item.mesh = def.make(item.data);
-  batchStaticMeshTree(item.mesh, { flatten: true });
-  applyPaperObject(item.mesh);
+function buildPropMesh(data) {
+  const def = PROP_DEFS[data.type], mesh = def.make(data);
+  batchStaticMeshTree(mesh, { flatten: true });
+  applyPaperObject(mesh);
   // Apply user scale × the def's baseScale on top of the factory's own baked
   // scale — unless the factory already consumed them (cottages) or it's a flat
   // field patch (sized by rx/rz instead).
-  const k = item.data.scale * (def.baseScale ?? 1);
-  if (k !== 1 && !def.scaleInFactory && !def.flat) {
-    item.mesh.scale.multiplyScalar(k);
-  }
+  const k = data.scale * (def.baseScale ?? 1);
+  if (k !== 1 && !def.scaleInFactory && !def.flat) mesh.scale.multiplyScalar(k);
+  return mesh;
+}
+
+// create a prop from a data record, add to scene + registry
+function spawnProp(data) {
+  if (!PROP_DEFS[data.type]) { console.warn('unknown prop type', data.type); return null; }
+  const item = { data: normalizePropData(data), mesh: null, dir: null, collider: null };
+  item.mesh = buildPropMesh(item.data);
   scene.add(item.mesh);
   applyPropTransform(item);
   refreshPropCollider(item);
@@ -3494,24 +2580,9 @@ const PATH_DEFS = {
       const g = new THREE.Group();
       // A slim raised boardwalk reads as a deliberate harbor edge. The former
       // 1.6-wide ribbon wrapped too far down the globe and became a brown wall.
-      g.add(makeCountryRoad(points, { width: 0.78, color: 0x75685f, lift: 0.079 }));
-      g.add(makeCountryRoad(points, { width: 0.62, color: THEME.world.harborDeck, lift: 0.094 }));
-      const deckDirs = splineDirs(points, { step: 0.045 }).dirs;
-      const seamStride = Math.max(3, Math.floor(deckDirs.length / 7));
-      for (let i = seamStride; i < deckDirs.length - seamStride; i += seamStride) {
-        const dir = deckDirs[i];
-        const previous = deckDirs[Math.max(0, i - 1)];
-        const next = deckDirs[Math.min(deckDirs.length - 1, i + 1)];
-        const forward = next.clone().sub(previous);
-        forward.sub(dir.clone().multiplyScalar(forward.dot(dir))).normalize();
-        const side = new THREE.Vector3().crossVectors(dir, forward).normalize();
-        const half = 0.18 / R;
-        const across = [
-          shiftSurfaceDir(dir, side, -half),
-          shiftSurfaceDir(dir, side, half),
-        ];
-        g.add(makeCountryRoad(across, { width: 0.025, color: 0x75685f, lift: 0.101 }));
-      }
+      g.add(makeCountryRoad(points, { width: 0.78, color: 0x5d4330, lift: 0.079 }));
+      g.add(makeStreetPavers(points, { radius: PLANET_R, terrainRadius, splineDirs, materialFactory: streetPaper,
+        color: 0x9c7450, width: 0.70, lift: 0.101, rows: 1, length: 0.145, gap: 0.022, contrast: 0.10 }));
       const walkZones = registerPathZones(
         splineDirs(points, { step: 0.05 }).dirs, 0.10, 'harbor-deck', 0.05, registerBridgeZone
       );
@@ -4216,7 +3287,7 @@ lastLayoutSnap = JSON.stringify(serializeLayout());   // undo baseline
 rebuildDriveways();
 
 // ---- Scenery: trees, mountains and flowers grow wherever the layout leaves room ----
-const nature = createNature({ radius: PLANET_R, terrainRadius, material: toonMat });
+const nature = createNature({ radius: PLANET_R, terrainRadius });
 scene.add(nature.group);
 const STREET_ROOM = { road: 0.56, lane: 0.46, deck: 0.45, market: 0.45, trail: 0.5, river: 0.95 };
 function plantNature() {
@@ -4582,30 +3653,6 @@ function updateWorldLabels() {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Characters — abeto-style little people: tapered torso, round head with a
-// face, a cap, and pivoted arms/legs that swing while walking. Shared by the
-// player and the NPCs/agents.
-// ---------------------------------------------------------------------------
-function characterTone(color, lightnessOffset, saturationOffset = -0.03) {
-  return new THREE.Color(color).offsetHSL(0, saturationOffset, lightnessOffset);
-}
-
-function makeCharacterContactShadow(radius = 0.36) {
-  const material = new THREE.MeshBasicMaterial({
-    color: 0x24363f,
-    transparent: true,
-    opacity: 0.16,
-    depthWrite: false,
-  });
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(radius, 24), material);
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.014;
-  shadow.scale.set(1, 0.62, 1);
-  shadow.renderOrder = -2;
-  return shadow;
-}
-
 function updateCharacterContactShadow(character, lift = 0, move01 = 0, hidden = false) {
   const shadow = character.userData.contactShadow;
   if (!shadow) return;
@@ -4616,701 +3663,9 @@ function updateCharacterContactShadow(character, lift = 0, move01 = 0, hidden = 
   shadow.material.opacity = hidden ? 0 : 0.16 * (1 - air * 0.72);
 }
 
-function setCharacterBodyColor(character, color) {
-  character.userData.bodyMaterial?.color.setHex(color);
-  character.userData.trimMaterial?.color.copy(characterTone(color, -0.13));
-  character.userData.softMaterial?.color.copy(characterTone(color, 0.14, -0.12));
-}
-
-function makeCharacter(bodyColor, headColor = 0xffe8cf, name = null, opts = {}) {
-  const {
-    cap = true,
-    pantsColor = 0x5a5f73,
-    handColor = headColor,
-    faceStyle = 'default',
-    handsVisible = true,
-  } = opts;
-  const g = new THREE.Group();
-  const bodyMat = toonMat(bodyColor);
-  const trimMat = toonMat(characterTone(bodyColor, -0.13));
-  const softMat = toonMat(characterTone(bodyColor, 0.14, -0.12));
-  const skinMat = toonMat(headColor);
-  const handMat = toonMat(handColor);
-  const pantsMat = toonMat(pantsColor);
-  const shoeMat = toonMat(0x424957);
-
-  g.userData.characterType = 'person';
-  g.userData.modelHeight = 1.35;
-  g.userData.labelHeight = 1.62;
-  g.userData.activityHeight = 1.48;
-  g.userData.bodyMaterial = bodyMat;
-  g.userData.trimMaterial = trimMat;
-  g.userData.softMaterial = softMat;
-
-  const contactShadow = makeCharacterContactShadow();
-  g.add(contactShadow);
-  g.userData.contactShadow = contactShadow;
-
-  // `body` groups everything that bobs while walking (torso/head/arms);
-  // the legs live on the root so the bob reads as an upper-body hop.
-  const body = new THREE.Group();
-  g.add(body);
-  g.userData.body = body;
-
-  // Jacket, seam and collar: a tiny amount of layering makes the body read as
-  // clothing instead of one unbroken cylinder when the camera moves in.
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.225, 0.44, 12), bodyMat);
-  torso.position.y = 0.66; torso.castShadow = true; addOutline(torso);
-  body.add(torso);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.12, 10), skinMat);
-  neck.position.y = 0.91;
-  body.add(neck);
-
-  // The whole head is one rig, allowing restrained idle glances without eyes,
-  // hat and accessories drifting apart.
-  const headRig = new THREE.Group();
-  headRig.position.y = 1.055;
-  body.add(headRig);
-  g.userData.headRig = headRig;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 9), skinMat);
-  head.scale.set(1.02, 1.02, 0.96);
-  head.castShadow = true; addOutline(head);
-  headRig.add(head);
-  const eyeMat = toonMat(0x40394a);
-  if (faceStyle === 'closed') {
-    [-0.07, 0.07].forEach((x, index) => {
-      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.012, 0.014), eyeMat);
-      eye.position.set(x, 0.014, 0.218);
-      eye.rotation.z = (index ? -1 : 1) * 0.08;
-      headRig.add(eye);
-    });
-  } else if (faceStyle !== 'blank') {
-    [-0.07, 0.07].forEach(x => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.029, 9, 7), eyeMat);
-      eye.position.set(x, 0.018, 0.204);
-      headRig.add(eye);
-    });
-    const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.014, 7, 5), toonMat(0x9d6667));
-    mouth.scale.set(1.45, 0.34, 0.32);
-    mouth.position.set(0, -0.063, 0.209);
-    headRig.add(mouth);
-  }
-
-  // A shallow cap keeps the top silhouette soft; the old tall dome looked like
-  // a cone at close range and hid too much of the face.
-  if (cap) {
-    const dome = new THREE.Mesh(
-      new THREE.SphereGeometry(0.222, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.48), bodyMat);
-    dome.position.y = 0.032; dome.castShadow = true;
-    const brim = new THREE.Mesh(new THREE.BoxGeometry(0.255, 0.028, 0.14), softMat);
-    brim.position.set(0, 0.052, 0.205);
-    headRig.add(dome, brim);
-  }
-
-  // Arms end in visible hands; feet angle slightly forward so the walking
-  // direction stays readable even when the planet is zoomed out.
-  const limbs = {};
-  [['armL', -0.235], ['armR', 0.235]].forEach(([key, x]) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, 0.84, 0);                      // shoulder
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.20, 2, 7), bodyMat);
-    arm.position.y = -0.145; arm.castShadow = true; addOutline(arm);
-    pivot.add(arm);
-    if (handsVisible) {
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 9, 7), handMat);
-      hand.position.set(0, -0.292, 0.012); hand.castShadow = true;
-      pivot.add(hand);
-    }
-    body.add(pivot);
-    limbs[key] = pivot;
-  });
-  [['legL', -0.10], ['legR', 0.10]].forEach(([key, x]) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, 0.45, 0);                      // hip
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.064, 0.19, 2, 7), pantsMat);
-    leg.position.y = -0.155; leg.castShadow = true; addOutline(leg);
-    const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.082, 10, 7), shoeMat);
-    shoe.scale.set(0.9, 0.56, 1.28);
-    shoe.position.set(0, -0.31, 0.045); shoe.castShadow = true;
-    pivot.add(leg, shoe);
-    g.add(pivot);
-    limbs[key] = pivot;
-  });
-  g.userData.limbs = limbs;
-
-  if (name) g.userData.labelText = name;
-  return g;
-}
-
-// Argos keeps a compact bronze owl vessel beside the star-warden body. It is a
-// companion prop, not Jarvis's body, and deliberately has no character rig.
-function makeBronzeOwlVessel(scale = 1) {
-  const g = new THREE.Group();
-  const bronze = toonMat(0xa98258);
-  const violet = toonMat(0x4b3f72);
-  const gold = toonMat(0xf2cf70);
-  const dark = toonMat(0x29233f);
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.20, 12, 9), bronze);
-  body.scale.set(0.88, 1.18, 0.78);
-  body.position.y = 0.25;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 9), bronze);
-  head.scale.set(1.18, 0.92, 0.88);
-  head.position.y = 0.47;
-  [-0.19, 0.19].forEach((x, index) => {
-    const wing = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.24, 3, 7), violet);
-    wing.scale.set(0.62, 1, 0.48);
-    wing.position.set(x, 0.26, -0.01);
-    wing.rotation.z = (index ? -1 : 1) * 0.24;
-    const eyeMark = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.009, 5, 12), gold);
-    eyeMark.position.set(x, 0.27, 0.075);
-    const eyeCore = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 5), dark);
-    eyeCore.position.set(x, 0.27, 0.084);
-    g.add(wing, eyeMark, eyeCore);
-  });
-  [-0.073, 0.073].forEach(x => {
-    const lens = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.015, 6, 14), gold);
-    lens.position.set(x, 0.49, 0.165);
-    const glass = new THREE.Mesh(new THREE.CircleGeometry(0.043, 12), dark);
-    glass.position.set(x, 0.49, 0.17);
-    g.add(lens, glass);
-  });
-  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.10, 6), gold);
-  beak.rotation.x = Math.PI / 2;
-  beak.position.set(0, 0.43, 0.19);
-  [-0.13, 0.13].forEach(x => {
-    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.11, 6), bronze);
-    tuft.position.set(x, 0.64, 0);
-    g.add(tuft);
-  });
-  const chestStars = [
-    [-0.055, 0.29], [0.035, 0.33], [0.068, 0.23], [-0.025, 0.18],
-  ];
-  for (const [x, y] of chestStars) {
-    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.018, 0), gold);
-    star.position.set(x, y, 0.17);
-    g.add(star);
-  }
-  [body, head, beak].forEach((mesh) => {
-    mesh.castShadow = true;
-    addOutline(mesh, 1.035);
-    g.add(mesh);
-  });
-  g.scale.setScalar(scale);
-  return g;
-}
-
-// Per-agent signature props so each resonator reads at a glance, even from
-// afar. The stable `visual.style` enum comes from config/agents.json, keeping
-// the public character design next to the role/SOUL projection instead of
-// coupling it to an agent key in this renderer.
-function addAgentAccessories(c, visual = {}) {
-  const body = c.userData.body;
-  const L = c.userData.limbs;
-  if (!body || !L) return;
-  const headRig = c.userData.headRig;
-  const style = typeof visual.style === 'string' ? visual.style : '';
-  c.userData.visualStyle = style;
-  c.userData.designRevision = 'worldbook-144';
-
-  const paper = toonMat(0xe8e1cb);
-  const gold = toonMat(0xc7a364);
-  const leather = toonMat(0x6d5546);
-  const cutPanel = (parent, points, material, position, name, depth = 0.025) => {
-    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
-    const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, steps: 1, curveSegments: 1 });
-    geometry.translate(0, 0, -depth / 2);
-    geometry.clearGroups();
-    const panel = new THREE.Mesh(geometry, material);
-    panel.name = name;
-    panel.position.set(...position);
-    panel.castShadow = true;
-    parent.add(panel);
-    return panel;
-  };
-  // Broad folded panels carry the costume at village scale; tiny embroidery
-  // is deliberately omitted. All pieces stay on the existing animated rig.
-  const coat = (material, { hem = 0.29, bottom = 0.26, trim = gold } = {}) => {
-    for (const side of [-1, 1]) {
-      const outline = [[0.035, 0.80], [0.145, 0.86], [0.205, 0.62],
-        [hem, bottom + 0.02], [0.065, bottom + 0.055]];
-      cutPanel(body, outline.map(([x, y]) => [x * side, y]), material, [0, 0, 0.18], 'coat-front');
-      cutPanel(body, [[0.16, 0.73], [0.18, 0.73], [hem, bottom + 0.02], [hem - 0.025, bottom + 0.02]]
-        .map(([x, y]) => [x * side, y]), material, [0, 0, -0.0025], 'coat-side-fold', 0.365);
-      cutPanel(body, [[0.07, bottom + 0.06], [0.09, bottom + 0.06], [0.062, 0.64], [0.044, 0.65]]
-        .map(([x, y]) => [x * side, y]), trim, [0, 0, 0.198], 'coat-binding', 0.012);
-      cutPanel(body, [[0.025, 0.78], [0.145, 0.855], [0.17, 0.76], [0.065, 0.66]]
-        .map(([x, y]) => [x * side, y]), material, [0, 0, 0.246], 'folded-lapel');
-    }
-    cutPanel(body, [[-0.18, 0.73], [0.18, 0.73], [hem, bottom], [0.04, bottom - 0.025],
-      [0, bottom + 0.11], [-0.04, bottom - 0.025], [-hem, bottom]], material, [0, 0, -0.185], 'split-coat-back');
-  };
-  const cuffs = (material = paper, radius = 0.066) => {
-    for (const arm of [L.armL, L.armR]) {
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius + 0.009, 0.070, 8), material);
-      cuff.name = 'folded-cuff';
-      cuff.position.y = -0.235;
-      arm.add(cuff);
-    }
-  };
-  const belt = (material = leather) => {
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.218, 0.225, 0.060, 12), material);
-    band.position.y = 0.55;
-    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.058, 0.026), gold);
-    buckle.position.set(0, 0.55, 0.236);
-    const inset = new THREE.Mesh(new THREE.BoxGeometry(0.040, 0.030, 0.014), material);
-    inset.position.set(0, 0.55, 0.254);
-    body.add(band, buckle, inset);
-  };
-  if (['companion-conductor', 'moonlight-scholar', 'resonance-listener'].includes(style)) {
-    const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.27, 0.023), paper);
-    shirt.name = 'costume-shirt';
-    shirt.position.set(0, 0.72, 0.231);
-    body.add(shirt);
-  }
-
-  const addHairDome = (color, { back = true, fringe = true } = {}) => {
-    if (!headRig) return null;
-    const hairMat = toonMat(color);
-    const dome = new THREE.Mesh(
-      new THREE.SphereGeometry(0.226, 14, 9, 0, Math.PI * 2, 0, Math.PI * 0.53),
-      hairMat,
-    );
-    dome.position.y = 0.025;
-    dome.castShadow = true;
-    headRig.add(dome);
-    if (fringe) {
-      for (const [x, tilt, length] of [[-0.105, -0.30, 0.10], [0, 0.20, 0.12], [0.105, 0.38, 0.09]]) {
-        const lock = cutPanel(headRig, [[-0.065, 0.07], [0.045, 0.075], [0.060, -0.035],
-          [-0.035, -length], [-0.017, -0.045]], hairMat, [x, 0.145, 0.18], 'swept-hair', 0.045);
-        lock.rotation.x = -0.65;
-        lock.rotation.z = tilt;
-      }
-    }
-    if (back) {
-      const backHair = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.20, 3, 8), hairMat);
-      backHair.position.set(0, -0.12, -0.15);
-      backHair.castShadow = true;
-      headRig.add(backHair);
-    }
-    return hairMat;
-  };
-
-  const makeTuningFork = ({ repair = true, scale = 1 } = {}) => {
-    const fork = new THREE.Group();
-    const silver = toonMat(style === 'resonance-listener' ? 0xc7a364 : 0xd9dee7);
-    const gold = toonMat(0xc7a364);
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.021, 0.28, 7), silver);
-    handle.position.y = -0.04;
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.025, 0.025), silver);
-    bridge.position.y = 0.10;
-    fork.add(handle, bridge);
-    [-0.046, 0.046].forEach(x => {
-      const tine = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.15, 7), silver);
-      tine.position.set(x, 0.175, 0);
-      fork.add(tine);
-    });
-    if (repair) {
-      const repairBand = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.008, 5, 10), gold);
-      repairBand.rotation.x = Math.PI / 2;
-      repairBand.position.set(0, 0.015, 0);
-      fork.add(repairBand);
-    }
-    fork.scale.setScalar(scale);
-    return fork;
-  };
-
-  if (style === 'companion-conductor') {
-    // Midnight constellation coat, Polaris pins and gold-mended baton.
-    addHairDome(0x27303f, { back: false });
-    const baton = makeTuningFork({ repair: true, scale: 1.20 });
-    baton.name = 'conductor-tuning-fork';
-    baton.position.set(0, -0.31, 0.08);
-    baton.rotation.x = -0.58;
-    baton.rotation.z = -0.10;
-    L.armR.add(baton);
-    const coatMat = toonMat(0x29354d);
-    coat(coatMat);
-    cuffs();
-    belt();
-    const sash = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.36, 0.026), leather);
-    sash.position.set(0, 0.70, 0.225);
-    sash.rotation.z = -0.42;
-    body.add(sash);
-    const star = Array.from({ length: 16 }, (_, i) => {
-      const r = i % 2 ? 0.019 : i % 4 ? 0.041 : 0.062;
-      return [Math.cos(i * Math.PI / 8) * r, Math.sin(i * Math.PI / 8) * r];
-    });
-    cutPanel(body, star, gold, [-0.105, 0.77, 0.27], 'north-star-brooch', 0.014);
-    cutPanel(body, star, gold, [0, 0.64, -0.21], 'north-star-back', 0.014);
-    c.userData.labelHeight = 1.68;
-    c.userData.activityHeight = 1.56;
-  } else if (style === 'clockwork-steward') {
-    // Human-shaped butler automaton: lunar lenses, chronicle crest and watch.
-    const brass = toonMat(0xd1a45f);
-    const glass = toonMat(0xf2cf86);          // amber until a memory plays
-    const white = toonMat(0xf4f2e8);
-    [-0.075, 0.075].forEach(x => {
-      const lens = new THREE.Mesh(new THREE.TorusGeometry(0.059, 0.014, 6, 16), brass);
-      lens.position.set(x, 0.018, 0.221);
-      const lensGlass = new THREE.Mesh(new THREE.CircleGeometry(0.047, 14), glass);
-      lensGlass.position.set(x, 0.018, 0.225);
-      headRig?.add(lens, lensGlass);
-    });
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.022, 0.018), toonMat(0x72583d));
-    brow.position.set(0, 0.105, 0.195);
-    headRig?.add(brow);
-    for (const side of [-1, 1]) {
-      const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.070, 0.070, 0.048, 10), brass);
-      ear.name = 'automaton-ear-disc';
-      ear.rotation.z = Math.PI / 2;
-      ear.position.set(side * 0.227, 0.012, -0.025);
-      const inset = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.052, 10), leather);
-      inset.rotation.z = Math.PI / 2;
-      inset.position.copy(ear.position);
-      headRig?.add(ear, inset);
-    }
-    const crownSeam = new THREE.Mesh(new THREE.TorusGeometry(0.224, 0.008, 4, 20, Math.PI), brass);
-    crownSeam.rotation.y = Math.PI / 2;
-    headRig?.add(crownSeam);
-    coat(c.userData.trimMaterial, { hem: 0.25, bottom: 0.28 });
-    cuffs(white);
-    const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.025), white);
-    shirt.position.set(0, 0.70, 0.225);
-    const bow = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), toonMat(0x35414d));
-    bow.scale.set(1.55, 0.70, 0.55);
-    bow.position.set(0, 0.80, 0.25);
-    body.add(shirt, bow);
-    cutPanel(body, [[-0.043, 0.795], [0.043, 0.795], [0.065, 0.708], [0, 0.733], [-0.065, 0.708]],
-      white, [0, 0, 0.272], 'butler-cravat');
-
-    // The crest of the workshop that made him: Minerva's owl.
-    const crest = new THREE.Group();
-    crest.name = 'minerva-owl-crest';
-    crest.add(new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.011, 5, 18), brass));
-    const plate = new THREE.Mesh(new THREE.CircleGeometry(0.092, 16), toonMat(0x2f4559));
-    plate.position.z = -0.004;
-    crest.add(plate);
-    for (const side of [-1, 1]) {
-      const eye = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.010, 5, 12), brass);
-      eye.position.set(side * 0.033, 0.014, 0.004);
-      crest.add(eye);
-      cutPanel(crest, [[0.014, 0.036], [0.062, 0.074], [0.062, 0.030]].map(([x, y]) => [x * side, y]), brass, [0, 0, 0.004], 'owl-brow', 0.012);
-    }
-    cutPanel(crest, [[-0.015, 0.004], [0.015, 0.004], [0, -0.052]], brass, [0, 0, 0.008], 'owl-beak', 0.014);
-    crest.position.set(0, 0.625, 0.278);
-    body.add(crest);
-
-    // Seven hundred years of verdigris, spread like halos round the moon.
-    const verdigris = toonMat(0x79aa9c);
-    for (const side of [-1, 1]) {
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.088, 9, 6, 0, Math.PI * 2, 0, Math.PI * 0.45), brass);
-      cap.position.set(side * 0.215, 0.835, 0);
-      cap.rotation.z = side * -0.5;
-      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.080, 0.014, 5, 14), verdigris);
-      halo.name = 'verdigris-halo';
-      halo.rotation.set(Math.PI / 2, side * 0.5, 0);
-      halo.position.copy(cap.position);
-      body.add(cap, halo);
-    }
-
-    const watch = new THREE.Group();
-    const watchFace = new THREE.Mesh(new THREE.CircleGeometry(0.055, 14), white);
-    const watchRim = new THREE.Mesh(new THREE.TorusGeometry(0.061, 0.012, 6, 16), brass);
-    watch.add(watchFace, watchRim);
-    watch.position.set(0.20, 0.54, 0.238);
-    body.add(watch);
-    const chain = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.009, 4, 14, Math.PI), brass);
-    chain.rotation.z = Math.PI;
-    chain.position.set(0.115, 0.68, 0.251);
-    const backDial = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.017, 5, 16), brass);
-    backDial.position.set(0, 0.70, -0.21);
-    body.add(chain, backDial);
-    c.userData.labelHeight = 1.72;
-    c.userData.activityHeight = 1.58;
-  } else if (style === 'moonlight-scholar') {
-    // Gray-haired scholar with silver glasses and a locked research book.
-    addHairDome(0x929391, { back: false });
-    const glassMat = toonMat(0x484c52);
-    [-0.07, 0.07].forEach(x => {
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.011, 6, 16), glassMat);
-      rim.position.set(x, 0.018, 0.218);
-      headRig?.add(rim);
-    });
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.014, 0.014), glassMat);
-    bridge.position.set(0, 0.018, 0.22);
-    headRig?.add(bridge);
-    const book = new THREE.Group();
-    const coverMat = toonMat(0x6f5747);
-    const pageMat = toonMat(0xf4efe2);
-    const cover = new THREE.Mesh(new THREE.BoxGeometry(0.225, 0.30, 0.085), coverMat);
-    const pages = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.27, 0.090), pageMat);
-    const frontCover = new THREE.Mesh(new THREE.BoxGeometry(0.225, 0.30, 0.015), coverMat);
-    frontCover.position.z = 0.053;
-    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.042, 0.025), toonMat(0xc9a35f));
-    lock.position.set(0.075, 0, 0.070);
-    book.add(cover, pages, frontCover, lock);
-    [0x9a6764, 0xc7a364].forEach((color, index) => {
-      const mark = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.08, 0.012), toonMat(color));
-      mark.position.set(-0.06 + index * 0.06, 0.16, 0);
-      book.add(mark);
-    });
-    book.name = 'locked-research-book';
-    book.position.set(0.075, -0.22, 0.15);
-    book.rotation.set(-0.12, 0.15, 0.08);
-    L.armL.add(book);
-    const scholarMat = c.userData.trimMaterial || toonMat(0x6c688f);
-    coat(scholarMat, { hem: 0.27, bottom: 0.29, trim: paper });
-    cuffs(c.userData.softMaterial);
-    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 6, 18), toonMat(0x9aa1b2));
-    scarf.rotation.x = Math.PI / 2;
-    scarf.position.y = 0.85;
-    const crescent = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.012, 5, 14, Math.PI * 1.55), toonMat(0xd5d9f2));
-    crescent.position.set(-0.09, 0.73, 0.25);
-    crescent.rotation.z = -0.35;
-    body.add(scarf, crescent);
-    cutPanel(body, [[-0.13, 0.89], [0.12, 0.87], [0.17, 0.47], [0.05, 0.51], [-0.035, 0.46]],
-      toonMat(0x596273), [0, 0, -0.222], 'scholar-scarf-tail');
-    const satchel = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.10), leather);
-    satchel.position.set(0.21, 0.53, -0.04);
-    body.add(satchel);
-    const ink = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), toonMat(0x3c4058));
-    ink.position.set(0.025, -0.33, 0.052);
-    L.armR.add(ink);
-    c.userData.labelHeight = 1.70;
-    c.userData.activityHeight = 1.56;
-  } else if (style === 'forest-atelier') {
-    // Small forest fairy: red twin braids, straw hat, brush and scent bottles.
-    const hairMat = addHairDome(0xc64a30, { back: false });
-    [-0.18, 0.18].forEach((x, index) => {
-      for (let part = 0; part < 4; part++) {
-        const braid = new THREE.Mesh(new THREE.SphereGeometry(0.045 - part * 0.003, 7, 5), hairMat);
-        braid.name = 'braid-segment';
-        braid.scale.set(0.9, 1.2, 0.8);
-        braid.position.set(x + (part % 2 ? 0.008 : -0.008), -0.045 - part * 0.067, 0.085);
-        headRig?.add(braid);
-      }
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.13, 7), toonMat(0xf4d8c5));
-      ear.position.set(index ? 0.23 : -0.23, -0.005, 0);
-      ear.rotation.z = (index ? -1 : 1) * Math.PI / 2;
-      headRig?.add(ear);
-    });
-    [-0.10, -0.06, 0.06, 0.10].forEach((x, index) => {
-      const freckle = new THREE.Mesh(new THREE.SphereGeometry(0.006, 5, 4), toonMat(0xb97868));
-      freckle.position.set(x, -0.025 - (index % 2) * 0.008, 0.222);
-      headRig?.add(freckle);
-    });
-    const straw = toonMat(0xd8bd78);
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.035, 16), straw);
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.15, 14), straw);
-    brim.position.y = 0.18;
-    crown.position.y = 0.27;
-    const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.185, 0.018, 6, 18), toonMat(0x8faf8f));
-    ribbon.rotation.x = Math.PI / 2;
-    ribbon.position.y = 0.225;
-    headRig?.add(brim, crown, ribbon);
-    for (const [x, y, tilt] of [[0.19, 0.25, -0.6], [0.23, 0.30, -0.9], [0.13, 0.31, 0.4]]) {
-      const leaf = cutPanel(headRig, [[0, -0.045], [-0.025, 0], [0, 0.065], [0.026, 0]],
-        c.userData.bodyMaterial, [x, y, 0.12], 'hat-leaf', 0.018);
-      leaf.rotation.z = tilt;
-    }
-    const flower = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), paper);
-    flower.scale.set(1, 1, 0.35);
-    flower.position.set(0.20, 0.235, 0.16);
-    headRig?.add(flower);
-    const brush = new THREE.Group();
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.34, 6), toonMat(0xc9a87c));
-    const bristle = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.12, 8), toonMat(0x5e5249));
-    bristle.position.y = 0.2;
-    brush.add(handle, bristle);
-    [0x9ccf9a, 0xb9dc9f, 0xf3d79a, 0xf4bfcb, 0xf7d3da].forEach((color, index) => {
-      const turn = index * 0.95, fold = new THREE.Mesh(new THREE.BoxGeometry(0.075 - index * 0.008, 0.010, 0.040), toonMat(color));
-      fold.name = 'scent-ribbon';
-      fold.position.set(Math.sin(turn) * 0.052, 0.285 + index * 0.040, Math.cos(turn) * 0.052);
-      fold.rotation.set(0.35, turn, 0.55);
-      brush.add(fold);
-    });
-    brush.position.set(0.02, -0.34, 0.09);
-    brush.rotation.set(0.45, 0, -0.42);
-    L.armR.add(brush);
-    const apron = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.22, 0.026), paper);
-    apron.position.set(0, 0.64, 0.224);
-    const skirt = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.19, 0.305, 0.32, 10),
-      c.userData.bodyMaterial,
-    );
-    skirt.name = 'forest-layered-skirt';
-    skirt.position.y = 0.43;
-    const underskirt = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.29, 0.12, 10), paper);
-    underskirt.position.y = 0.27;
-    const satchel = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.13, 0.07), toonMat(0xb79268));
-    satchel.position.set(-0.235, 0.57, 0.07);
-    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.39, 0.022), toonMat(0xb79268));
-    strap.position.set(-0.10, 0.72, 0.20);
-    strap.rotation.z = -0.48;
-    body.add(skirt, underskirt, apron, satchel, strap);
-    cuffs();
-    belt();
-    [0x8db9a4, 0xd6a2bd, 0xe8c66e].forEach((color, index) => {
-      const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.023, 0.09, 7), toonMat(color));
-      bottle.position.set(-0.17 + index * 0.055, 0.54, 0.245);
-      body.add(bottle);
-    });
-    c.userData.labelHeight = 1.72;
-    c.userData.activityHeight = 1.58;
-  } else if (style === 'resonance-listener') {
-    // Last resonant: low-tied black hair, ear crystals and repaired tuning fork.
-    const hairMat = addHairDome(0x242b30, { back: false });
-    const ponytail = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.28, 3, 8), hairMat);
-    ponytail.position.set(0, -0.20, -0.20);
-    ponytail.rotation.x = -0.10;
-    headRig?.add(ponytail);
-    const tie = new THREE.Mesh(new THREE.TorusGeometry(0.067, 0.012, 5, 12), gold);
-    tie.rotation.x = Math.PI / 2;
-    tie.position.set(0, -0.15, -0.20);
-    headRig?.add(tie);
-    const crystalMat = toonMat(0x83cfc5);
-    [-1, 1].forEach(side => {
-      for (let index = 0; index < 3; index++) {
-        const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.046 - index * 0.007, 0), crystalMat);
-        crystal.name = 'resonance-ear-crystal';
-        crystal.scale.y = 1.6;
-        crystal.position.set(side * (0.23 + index * 0.025), 0.045 - index * 0.050, -0.005);
-        crystal.rotation.z = side * (0.42 + index * 0.15);
-        headRig?.add(crystal);
-      }
-    });
-    coat(c.userData.bodyMaterial, { hem: 0.29, bottom: 0.22 });
-    for (const side of [-1, 1]) {
-      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.23, 0.025), paper);
-      collar.position.set(side * 0.052, 0.77, 0.255);
-      collar.rotation.z = side * 0.52;
-      body.add(collar);
-      cutPanel(side < 0 ? L.armL : L.armR,
-        [[-0.07, -0.06], [0.07, -0.08], [0.095, -0.31], [-0.11, -0.35]],
-        c.userData.bodyMaterial, [0, 0, 0.015], 'listener-wide-sleeve', 0.09);
-    }
-    cuffs(paper, 0.077);
-    belt();
-    const fork = makeTuningFork({ repair: true, scale: 1.0 });
-    fork.position.set(0, -0.32, 0.07);
-    fork.rotation.x = -0.58;
-    L.armR.add(fork);
-    c.userData.labelHeight = 1.70;
-    c.userData.activityHeight = 1.57;
-  } else if (style === 'star-warden-observer') {
-    // Tall star-warden body with hidden hands, floating eyes and owl vessel.
-    const robeMat = toonMat(0x514565);
-    addHairDome(0xc7bfcc, { fringe: false });
-    const hoodShape = new THREE.Shape([[-0.28, -0.13], [-0.29, 0.08], [-0.16, 0.27],
-      [0, 0.35], [0.16, 0.27], [0.29, 0.08], [0.28, -0.13], [0, -0.22]]
-      .map(([x, y]) => new THREE.Vector2(x, y)));
-    const faceOpening = new THREE.Path();
-    faceOpening.absellipse(0, -0.025, 0.208, 0.21, 0, Math.PI * 2, true, 0);
-    hoodShape.holes.push(faceOpening);
-    const hoodGeo = new THREE.ExtrudeGeometry(hoodShape, { depth: 0.34, bevelEnabled: false, steps: 1, curveSegments: 12 });
-    // Fold the crown inward so the pointed hood remains soft in profile.
-    const hoodPositions = hoodGeo.attributes.position;
-    for (let i = 0; i < hoodPositions.count; i++) {
-      const taper = 1 - 0.65 * THREE.MathUtils.clamp((hoodPositions.getY(i) - 0.08) / 0.27, 0, 1);
-      hoodPositions.setZ(i, 0.17 + (hoodPositions.getZ(i) - 0.17) * taper);
-    }
-    hoodGeo.computeVertexNormals();
-    hoodGeo.clearGroups();
-    const hood = new THREE.Mesh(hoodGeo, robeMat);
-    hood.name = 'pointed-paper-hood';
-    hood.position.z = -0.16;
-    const hoodBack = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 10, Math.PI, Math.PI), robeMat);
-    headRig?.add(hoodBack, hood);
-    for (const side of [-1, 1]) {
-      cutPanel(headRig, [[0.14, 0.08], [0.20, -0.03], [0.17, -0.30], [0.11, -0.34], [0.13, -0.14]]
-        .map(([x, y]) => [x * side, y]), toonMat(0xc7bfcc), [0, 0, 0.18], 'warden-silver-lock', 0.03);
-    }
-    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.31, 0.66, 12), robeMat);
-    robe.position.y = 0.48;
-    const cloak = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.055), robeMat);
-    cloak.position.set(0, 0.53, -0.21);
-    cloak.rotation.x = -0.06;
-    body.add(robe, cloak);
-    cutPanel(body, [[-0.052, 0.81], [0.052, 0.81], [0.12, 0.18], [-0.12, 0.18]],
-      paper, [0, 0, 0.273], 'warden-inner-robe');
-    [L.armL, L.armR].forEach((arm, index) => {
-      const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.28, 4, 8), robeMat);
-      sleeve.position.set(0, -0.17, 0.005);
-      sleeve.scale.set(1.15, 1.15, 1.05);
-      arm.add(sleeve);
-      cutPanel(arm, [[-0.09, -0.12], [0.085, -0.12], [0.11, -0.36], [0.035, -0.42], [-0.10, -0.34]],
-        paper, [0, 0, 0.075], 'hidden-hand-cuff', 0.04);
-      arm.rotation.z = (index ? -1 : 1) * 0.38;
-    });
-    const starMat = toonMat(0xd7cee9);
-    [[-0.14, 0.72], [0.09, 0.63], [-0.04, 0.51], [0.15, 0.42], [-0.10, 0.32]].forEach(([x, y], index) => {
-      const star = new THREE.Mesh(new THREE.OctahedronGeometry(index === 0 ? 0.024 : 0.015, 0), starMat);
-      star.position.set(x, y, 0.245);
-      body.add(star);
-    });
-    const eyeGold = toonMat(0xf2cf70);
-    [[-0.34, 1.16, -0.03], [0.34, 1.16, -0.03]].forEach(([x, y, z], index) => {
-      const eye = new THREE.Group();
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.060 - index * 0.006, 0.012, 6, 16), eyeGold);
-      const core = new THREE.Mesh(new THREE.SphereGeometry(0.024, 7, 5), toonMat(0x29233f));
-      core.position.z = 0.012;
-      eye.add(rim, core);
-      eye.position.set(x, y, z);
-      body.add(eye);
-    });
-    const owl = makeBronzeOwlVessel(0.48);
-    owl.name = 'small-bronze-owl-vessel';
-    owl.position.set(0.36, 0.07, 0.08);
-    owl.rotation.y = -0.22;
-    c.add(owl);
-    c.userData.lockedSleeves = true;
-    c.userData.labelHeight = 1.82;
-    c.userData.activityHeight = 1.68;
-  }
-}
-
-// drive the walk cycle: move01 = 0 (idle) → 1 (full stride). Arms and legs
-// swing in opposite phase; idle relaxes into a faint breathing sway.
-function animateCharacterWalk(char, move01, t) {
-  const L = char.userData.limbs;
-  if (!L) return;
-  const swing = Math.sin(t * 8.5) * 0.58 * move01;
-  L.legL.rotation.x = -swing * 0.92;
-  L.legR.rotation.x = swing * 0.92;
-  const rest = 1 - move01;
-  const breath = Math.sin(t * 1.55);
-  const idle = rest * (0.035 + breath * 0.022);
-  if (char.userData.lockedSleeves) {
-    L.armL.rotation.x = 0.10 + Math.sin(t * 0.7) * 0.012;
-    L.armR.rotation.x = 0.10 - Math.sin(t * 0.7) * 0.012;
-    L.armL.rotation.z = 0.38 + idle * 0.2;
-    L.armR.rotation.z = -0.38 - idle * 0.2;
-  } else {
-    L.armL.rotation.x = swing;
-    L.armR.rotation.x = -swing;
-    L.armL.rotation.z = 0.08 + idle;
-    L.armR.rotation.z = -0.08 - idle;
-  }
-
-  const body = char.userData.body;
-  if (body) {
-    body.scale.set(1 - rest * breath * 0.004, 1 + rest * breath * 0.008, 1);
-    body.rotation.x = 0;
-    body.rotation.y = 0;
-    body.rotation.z = Math.sin(t * 8.5) * 0.025 * move01;
-  }
-  const headRig = char.userData.headRig;
-  if (headRig) {
-    headRig.rotation.x = 0;
-    headRig.rotation.y = Math.sin(t * 0.58) * 0.12 * rest;
-    headRig.rotation.z = Math.sin(t * 0.81 + 0.7) * 0.018 * rest;
-  }
-}
-
 const CHARACTER_WORLD_SCALE = 0.72;
-const player = makeCharacter(save.data.modelFiles.base, 0xffe8cf, '여행자', { cap: false });
-batchStaticMeshTree(player);
-const dressVisitor = makeVisitorWardrobe(THREE, player, toonMat, save.data.modelFiles);
+const player = makePerson({ label: '여행자', coat: save.data.modelFiles.base });
+dressVisitor(player, save.data.modelFiles.hair, save.data.modelFiles.outfit);
 player.scale.setScalar(CHARACTER_WORLD_SCALE);
 const body = player.userData.body;
 scene.add(player);
@@ -5380,7 +3735,7 @@ function closeVisitorPanels(exceptId = '') {
     select.value = look[field];
     select.addEventListener('change', () => {
       look[field] = select.value;
-      dressVisitor(look.hair, look.outfit);
+      dressVisitor(player, look.hair, look.outfit);
       save.store();
     });
   }
@@ -5390,7 +3745,7 @@ function closeVisitorPanels(exceptId = '') {
     swatch.classList.toggle('active', color === current);
     swatch.setAttribute('aria-pressed', String(color === current));
     swatch.addEventListener('click', () => {
-      setCharacterBodyColor(player, color);
+      dyeCoat(player, color);
       save.data.modelFiles.base = color;
       save.store();
       document.querySelectorAll('[data-avatar-color]').forEach(b => {
@@ -5562,29 +3917,8 @@ const npcs = [];
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));     // golden angle
 const N = AGENTS.length;
 AGENTS.forEach((d, i) => {
-  // Every roster member keeps the shared walk/status contract. Config selects
-  // the face and hand treatment; accessories establish the canonical silhouette.
-  const skinColor = configHex(d.visual.skinColor, 0xffe8cf);
-  const baseOptions = {
-    cap: d.visual.cap !== false,
-    pantsColor: configHex(d.visual.pantsColor, 0x5a5f73),
-  };
-  if (d.character === 'automaton') {
-    Object.assign(baseOptions, {
-      handColor: 0xf4f2e8,
-      faceStyle: 'blank',
-    });
-  } else if (d.character === 'star-warden') {
-    Object.assign(baseOptions, {
-      faceStyle: 'closed',
-      handsVisible: false,
-    });
-  }
-  const c = makeCharacter(d.color, skinColor, d.name, baseOptions);
-  c.userData.characterType = d.character || 'person';
-  addAgentAccessories(c, d.visual);
+  const c = makePerson({ agent: d, label: d.name, coat: d.color });
   addAgentActivitySignal(c, d.color, d.activityStyle);
-  batchStaticMeshTree(c);
   c.userData.agent = d;                          // dashboard record for the status card
   d.npc = c;                                     // back-reference (bubbles, camera focus)
   const configuredScale = Number(d.visual.scale);
@@ -5628,8 +3962,8 @@ AGENTS.forEach((d, i) => {
 // Sized to stay readable after the cottage's ~0.7 child-scale shrinks it.
 function makeAgentFlag(color) {
   const g = new THREE.Group();
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.8, 6), toonMat(0x81786d));
-  pole.position.y = 0.9; pole.castShadow = true;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 2.4, 6), toonMat(0xa8774e));
+  pole.position.y = 0.6;   // it reaches down into the round ground pole.castShadow = true;
   const flag = new THREE.Mesh(
     new THREE.PlaneGeometry(0.56, 0.30, 5, 1),
     new THREE.MeshToonMaterial({ color, gradientMap: TOON_GRAD, side: THREE.DoubleSide })
@@ -5689,7 +4023,12 @@ assignAgentHomes = function (repositionNpcs = false) {
     a.home = home;
     a.workDir = null;
     if (!home) return;
-    addAgentHomeSignature(home.mesh, a.key);
+    if (home.mesh.userData.ownerKey !== a.key) {   // a plain house becomes its new owner's home
+      removeSceneObject(home.mesh);
+      home.mesh = buildPropMesh(home.data);
+      scene.add(home.mesh);
+      applyPropTransform(home);
+    }
     a.workDir = findHomeWorkDir(home);
     const flag = makeAgentFlag(a.color);
     // OUTSIDE the front wall beside the door (walls span x±1.97, z±1.81 local —
@@ -6614,7 +4953,7 @@ function updateNPCs(dt) {
     // to") — idle pose facing the viewer, speech bubble fades out naturally.
     if (c === focusNpc) {
       ud.body.position.y = 0;
-      animateCharacterWalk(c, 0, npcTime + ud.phase);
+      animateWalk(c, 0, npcTime + ud.phase);
       updateCharacterContactShadow(c, 0, 0);
       updateAgentActivitySignal(c, dt, npcTime + ud.phase, 0);
       if (focusSide) {
@@ -6758,7 +5097,7 @@ function updateNPCs(dt) {
     // gentle walk-bob, paced by sim time
     const move01 = resting ? 0 : turnEase;
     ud.body.position.y = Math.abs(Math.sin(npcTime * 8 + ud.phase)) * 0.045 * move01;
-    animateCharacterWalk(c, move01, npcTime + ud.phase);
+    animateWalk(c, move01, npcTime + ud.phase);
     updateCharacterContactShadow(c, 0, move01);
     updateAgentActivitySignal(c, dt, npcTime + ud.phase, move01);
 
@@ -6801,6 +5140,8 @@ function updateAmbientScene(t, atmosphere = {}) {
   const wind = THREE.MathUtils.clamp(Number(atmosphere.wind) || 0, 0, 1);
   const precip = THREE.MathUtils.clamp(Number(atmosphere.precip) || 0, 0, 1);
   const day = THREE.MathUtils.clamp(Number(atmosphere.day) || 0, 0, 1);
+  const clock = new Date(Date.now() + DEV_TIME_SHIFT_MS);
+  lightLanterns(day);
   for (const item of editables) {
     const root = item.mesh;
     if (!root.visible) continue;
@@ -6850,24 +5191,8 @@ function updateAmbientScene(t, atmosphere = {}) {
         node.mesh.position.y = (node.baseY ?? 0.82) + Math.sin(t * 1.18 + phase + index * 0.72) * 0.006;
       });
     }
-    const signature = root.userData.signatureMotion;
-    if (signature?.pivot) {
-      const activity = signature.active ? 1 : 0.42;
-      const signatureTime = t + signature.phase;
-      if (signature.kind === 'pulse') {
-        signature.pivot.scale.setScalar(1 + Math.sin(signatureTime * 1.9) * 0.075 * activity);
-      } else if (signature.kind === 'clock') {
-        signature.pivot.rotation.z = -signatureTime * (0.28 + activity * 0.34);
-      } else if (signature.kind === 'scan') {
-        signature.pivot.rotation.z = Math.sin(signatureTime * (0.52 + activity * 0.48)) * 0.34;
-      } else if (signature.kind === 'breathe') {
-        signature.pivot.position.y = signature.baseY + Math.sin(signatureTime * 1.1) * 0.035 * activity;
-      } else if (signature.kind === 'turn') {
-        signature.pivot.rotation.z = signatureTime * (0.08 + activity * 0.12);
-      } else if (signature.kind === 'observe') {
-        signature.pivot.rotation.y = signatureTime * (0.10 + activity * 0.24);
-      }
-    }
+    if (root.userData.signatureMotion) moveSignature(root.userData.signatureMotion, t, { wind, now: clock });
+    if (root.userData.spinner) root.userData.spinner.rotation.z = -t * (0.25 + wind * 1.3);
   }
   for (const item of editablePaths) {
     const root = item.mesh;
@@ -7599,7 +5924,7 @@ function animate(dt, elapsed, now) {
   playerStride += ((moveMag > 0.001 ? moveMag : 0) - playerStride) * Math.min(1, dt * 10);
   const playerInWater = !activeBoatItem && isInWaterDir(playerDir);
   body.position.y = playerStride * Math.abs(Math.sin(elapsed * 9)) * 0.05 - (playerInWater ? 0.08 : 0);
-  animateCharacterWalk(player, playerStride, elapsed);
+  animateWalk(player, playerStride, elapsed);
   updateCharacterContactShadow(player, jumpHeight, playerStride, playerInWater);
 
   // ---- 집 문 앞 감지: 가까우면 입장 프롬프트가 뜬다 (F / 탭) ----
@@ -9545,28 +7870,25 @@ if (URL_PARAMS.has('dev')) {
       camDir.copy(playerForward);
     });
   }
-  if (URL_PARAMS.get('qaView') === 'place') {
-    queueMicrotask(() => {
-      const key = URL_PARAMS.get('qaPlace');
-      if (STORY_PLACES[key]) { beginGame('explore', { cinematic: false }); standBefore(key); return; }
-      const place = key === 'south' ? editables.find((p) => p.data.type === 'windLookout')
-        : AGENTS.find((a) => a.key === key)?.home;
-      if (!place) return;
-      beginGame('explore', { cinematic: false });
-      commitPlayerSurfaceDirection(shiftSurfaceDir(place.dir, propFacing(place.dir, place.data.yaw || 0), 0.38));
-      playerForward.copy(place.dir).addScaledVector(playerDir, -place.dir.dot(playerDir)).normalize();
-      camDir.copy(playerForward);
-    });
-  }
-  // Stand `away` world units in front of a story place, looking at it.
-  const standBefore = (key, away = 1.9) => {
-    const dir = new THREE.Vector3(...STORY_PLACES[key].at);
-    const front = new THREE.Vector3(...STORY_PLACES[key].faces).addScaledVector(dir, -dir.dot(new THREE.Vector3(...STORY_PLACES[key].faces))).normalize();
-    commitPlayerSurfaceDirection(dir.clone().addScaledVector(front, Math.tan(away / PLANET_R)).normalize());
+  // Stand `away` world units in front of a home, a story place or the southern lookout, looking at it.
+  const standBefore = (key, away) => {
+    const story = STORY_PLACES[key];
+    const prop = key === 'south' ? editables.find((p) => p.data.type === 'windLookout') : AGENTS.find((a) => a.key === key)?.home;
+    if (!story && !prop) return null;
+    const dir = story ? new THREE.Vector3(...story.at) : prop.dir.clone();
+    const front = story ? new THREE.Vector3(...story.faces) : propFacing(dir, prop.data.yaw || 0).clone();
+    front.addScaledVector(dir, -dir.dot(front)).normalize();
+    commitPlayerSurfaceDirection(dir.clone().addScaledVector(front, Math.tan((away ?? (story ? 1.9 : 2.4)) / PLANET_R)).normalize());
     playerForward.copy(dir).addScaledVector(playerDir, -dir.dot(playerDir)).normalize();
     camDir.copy(playerForward);
     return playerDir.toArray();
   };
+  if (URL_PARAMS.get('qaView') === 'place') {
+    queueMicrotask(() => {
+      beginGame('explore', { cinematic: false });
+      standBefore(URL_PARAMS.get('qaPlace'));
+    });
+  }
   const objectScreenState = (object, opacity = 1) => {
     const ndc = object.getWorldPosition(new THREE.Vector3()).project(camera);
     return {

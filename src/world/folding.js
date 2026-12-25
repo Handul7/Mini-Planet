@@ -61,6 +61,26 @@ export const join = (pieces) => {
   pieces.forEach((piece) => piece.dispose());
   return merged;
 };
+const INK = new THREE.Color(0x2b2536);
+/** The same thin ink line the models carry: a slightly larger copy, turned inside out. */
+export function inked(geometry, width) {
+  const { position, normal } = geometry.attributes, corner = (i) => [0, 1, 2].map((k) => Math.round(position.getComponent(i, k) * 1000)).join();
+  const outward = new Map();
+  for (let i = 0; i < position.count; i++) {
+    const key = corner(i), sum = outward.get(key) ?? outward.set(key, new THREE.Vector3()).get(key);
+    sum.x += normal.getX(i); sum.y += normal.getY(i); sum.z += normal.getZ(i);
+  }
+  outward.forEach((sum) => sum.normalize().multiplyScalar(width));
+  const hull = geometry.clone(), v = new THREE.Vector3(), { position: at, normal: up, color, role } = hull.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const from = i - (i % 3) + 2 - (i % 3);   // the last corner first, so the facet looks inwards
+    v.fromBufferAttribute(position, from).add(outward.get(corner(from))).toArray(at.array, i * 3);
+    v.fromBufferAttribute(normal, from).negate().toArray(up.array, i * 3);
+    INK.toArray(color.array, i * 3);
+    role.setX(i, ROLE.fixed);
+  }
+  return join([geometry, hull]);
+}
 export const ball = (detail = 1) => new THREE.IcosahedronGeometry(1, detail);
 export const cone = (sides = 7, open = false) => new THREE.ConeGeometry(1, 1, sides, 1, open);
 export const drum = (top, bottom, sides = 6) => new THREE.CylinderGeometry(top, bottom, 1, sides, 1);

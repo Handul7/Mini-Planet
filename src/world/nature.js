@@ -1,116 +1,27 @@
-// The planet's scenery, folded from code: trees, rocks, mountains, mesas,
-// mushrooms, flowers and grass. Every species is one low-poly "folded paper"
-// geometry with vertex colours, drawn as a single instanced mesh, so a
-// thousand plants cost about a dozen draw calls.
+// The planet's scenery. Trees, rocks, mushrooms, flowers and grass are paper
+// models from the pack; mountains, mesas and the places of the story are folded
+// here. Every species is drawn as a single instanced mesh, so a thousand plants
+// cost about a dozen draw calls.
 //
 // Where things grow comes from the plan: each region has its own mix, and
 // nothing is planted on roads, yards, water or props.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=152';
-import { randomFrom, ROLE, fold, join, ball, cone, drum } from './folding.js?v=152';
-import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=152';
-import { landField, regionAt, fbm } from './terrain.js?v=152';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=152';
+import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=153';
+import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=153';
+import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=153';
+import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=153';
+import { landField, regionAt, fbm } from './terrain.js?v=153';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=153';
 
-// ---- Species ---------------------------------------------------------------
-const BARK = 0x8a6246;
-function pine(greens, seed) {
-  const pieces = [fold(drum(0.07, 0.10, 5), BARK, { at: [0, 0.15, 0], size: [1, 0.3, 1], seed })];
-  for (let i = 0; i < 4; i++) {
-    pieces.push(fold(cone(7), greens[i % greens.length], {
-      at: [0, 0.44 + i * 0.27, 0], rot: [0, i * 0.9, 0], size: [0.52 - i * 0.105, 0.50 - i * 0.03, 0.52 - i * 0.105],
-      crumple: 0.05, role: 'evergreen', seed: seed + i,
-    }));
-  }
-  return join(pieces);
-}
-function roundTree(greens, seed, role = 'leaf') {
-  return join([
-    fold(drum(0.055, 0.10, 5), BARK, { at: [0, 0.28, 0], size: [1, 0.56, 1], seed }),
-    fold(ball(1), greens[0], { at: [0, 0.82, 0], size: [0.44, 0.42, 0.44], crumple: 0.09, role, seed }),
-    fold(ball(0), greens[1], { at: [0.27, 0.62, 0.12], size: [0.25, 0.22, 0.25], crumple: 0.08, role, seed: seed + 3 }),
-    fold(ball(0), greens[2], { at: [-0.22, 0.98, -0.12], size: [0.25, 0.23, 0.25], crumple: 0.08, role, seed: seed + 5 }),
-  ]);
-}
-function poplar(greens, seed) {
-  return join([
-    fold(drum(0.045, 0.075, 5), 0xe4dccb, { at: [0, 0.22, 0], size: [1, 0.46, 1], seed }),
-    fold(ball(1), greens[0], { at: [0, 0.95, 0], size: [0.25, 0.68, 0.25], crumple: 0.08, role: 'leaf', seed }),
-  ]);
-}
-function palm(seed) {
-  const pieces = [];
-  let x = 0, y = 0;
-  for (let i = 0; i < 4; i++) {
-    pieces.push(fold(drum(0.055, 0.075, 5), i % 2 ? 0xa67c55 : 0x96704c, { at: [x, y + 0.16, 0], rot: [0, 0, -0.10 - i * 0.05], size: [1, 0.34, 1], seed: seed + i }));
-    x += 0.04 + i * 0.022; y += 0.30;
-  }
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2 + 0.3;
-    pieces.push(fold(new THREE.OctahedronGeometry(1, 0), i % 2 ? 0x5fa765 : 0x76b868, {
-      at: [x + Math.cos(a) * 0.27, y + 0.03, -Math.sin(a) * 0.27], rot: [0, a, -0.30], size: [0.33, 0.045, 0.10], role: 'evergreen', seed: seed + i }));
-    pieces.push(fold(new THREE.OctahedronGeometry(1, 0), i % 2 ? 0x559a5d : 0x6aad61, {
-      at: [x + Math.cos(a) * 0.58, y - 0.15, -Math.sin(a) * 0.58], rot: [0, a, -0.92], size: [0.20, 0.035, 0.075], role: 'evergreen', seed: seed + i + 9 }));
-  }
-  pieces.push(fold(ball(0), 0x8d5b3b, { at: [x + 0.07, y - 0.06, 0.05], size: [0.075, 0.075, 0.075] }));
-  pieces.push(fold(ball(0), 0x8d5b3b, { at: [x - 0.05, y - 0.07, -0.05], size: [0.07, 0.07, 0.07] }));
-  return join(pieces);
-}
-function cactus(seed) {
-  const green = 0x5f9b74, light = 0x74ad80, pieces = [];
-  const limb = (at, h, r, color) => {
-    pieces.push(fold(drum(r, r, 7), color, { at: [at[0], at[1] + h / 2, at[2]], size: [1, h, 1], role: 'stone', seed }));
-    pieces.push(fold(new THREE.SphereGeometry(1, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), light, { at: [at[0], at[1] + h, at[2]], size: [r, r * 0.9, r], role: 'stone', seed }));
-  };
-  limb([0, 0, 0], 0.92, 0.13, green);
-  limb([0.29, 0.42, 0], 0.30, 0.085, light);
-  limb([-0.27, 0.30, 0.02], 0.36, 0.085, green);
-  pieces.push(fold(drum(0.075, 0.075, 6), green, { at: [0.17, 0.44, 0], rot: [0, 0, Math.PI / 2], size: [1, 0.28, 1], seed }));
-  pieces.push(fold(drum(0.075, 0.075, 6), light, { at: [-0.16, 0.33, 0.01], rot: [0, 0, Math.PI / 2], size: [1, 0.26, 1], seed }));
-  pieces.push(fold(ball(0), 0xf08a9a, { at: [0, 1.06, 0], size: [0.075, 0.06, 0.075] }));
-  return join(pieces);
-}
-const boulder = (color, seed, role = 'stone') => join([
-  fold(ball(1), color, { at: [0, 0.16, 0], size: [0.36, 0.27, 0.30], crumple: 0.20, role, tone: 0.10, seed }),
-  fold(ball(0), new THREE.Color(color).multiplyScalar(0.92).getHex(), { at: [0.30, 0.08, 0.16], size: [0.17, 0.13, 0.16], crumple: 0.18, role, tone: 0.10, seed: seed + 4 }),
-]);
-function bush(greens, seed, berry = null) {
-  const pieces = [[0, 0.13, 0, 0.24], [0.21, 0.09, 0.05, 0.17], [-0.17, 0.10, 0.10, 0.18]].map(([x, y, z, r], i) =>
-    fold(ball(i ? 0 : 1), greens[i % greens.length], { at: [x, y, z], size: [r, r * 0.86, r], crumple: 0.12, role: 'leaf', seed: seed + i }));
-  if (berry) for (let i = 0; i < 5; i++) {
-    const a = i * 2.4;
-    pieces.push(fold(new THREE.OctahedronGeometry(1, 0), berry, { at: [Math.cos(a) * 0.19, 0.24 + (i % 2) * 0.07, Math.sin(a) * 0.17], size: [0.036, 0.036, 0.036], role: 'bloom' }));
-  }
-  return join(pieces);
-}
-function mushroom(cap, seed) {
-  const pieces = [
-    fold(drum(0.075, 0.11, 7), 0xf5ead6, { at: [0, 0.23, 0], size: [1, 0.46, 1], crumple: 0.01, seed }),
-    fold(new THREE.SphereGeometry(1, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2), cap, { at: [0, 0.42, 0], size: [0.40, 0.34, 0.40], crumple: 0.03, role: 'stone', seed }),
-    fold(new THREE.CircleGeometry(1, 9), 0xe9d3b6, { at: [0, 0.425, 0], rot: [Math.PI / 2, 0, 0], size: [0.385, 0.385, 1], seed }),
-  ];
-  for (let i = 0; i < 6; i++) {
-    const a = i * 2.4, t = i === 0 ? 0.12 : 0.62 + (i % 2) * 0.26;
-    pieces.push(fold(ball(0), 0xfff6e6, { at: [Math.sin(t) * Math.cos(a) * 0.39, 0.42 + Math.cos(t) * 0.335, Math.sin(t) * Math.sin(a) * 0.39], size: [0.055, 0.035, 0.055] }));
-  }
-  return join(pieces);
-}
-function flowers(petals, seed) {
-  const pieces = [], random = randomFrom(seed);
-  for (let i = 0; i < 4; i++) {
-    const a = i * 2.4, r = 0.06 + 0.055 * i, h = 0.17 + random() * 0.11, x = Math.cos(a) * r, z = Math.sin(a) * r;
-    pieces.push(fold(cone(3), 0x6da35d, { at: [x, h / 2, z], size: [0.018, h, 0.018], role: 'bloom' }));
-    pieces.push(fold(cone(5), petals[i % petals.length], { at: [x, h + 0.02, z], rot: [Math.PI, a, 0], size: [0.075, 0.085, 0.075], role: 'bloom', seed: seed + i }));
-    pieces.push(fold(new THREE.OctahedronGeometry(1, 0), 0xffe08a, { at: [x, h + 0.062, z], size: [0.028, 0.018, 0.028], role: 'bloom' }));
-  }
-  return join(pieces);
-}
-function tuft(colors, seed) {
-  return join(Array.from({ length: 5 }, (_, i) => {
-    const a = i * 2.4;
-    return fold(cone(3), colors[i % colors.length], { at: [Math.cos(a) * 0.055, 0.09, Math.sin(a) * 0.055],
-      rot: [Math.sin(a) * 0.28, 0, -Math.cos(a) * 0.28], size: [0.030, 0.20 + (i % 3) * 0.05, 0.030], role: 'leaf', seed: seed + i });
-  }));
+/**
+ * One species from the model pack, ready for instancing. Facets are taken apart so
+ * that a season can give each its own colour and snow can find the ones facing up.
+ */
+function species(name) {
+  const packed = paperGeometry(name), g = packed.toNonIndexed();
+  g.computeVertexNormals();
+  g.userData.solid = packed.userData.solid;
+  return g;
 }
 
 // ---- Landmarks -------------------------------------------------------------
@@ -208,11 +119,14 @@ const AUTUMN = [0xe39a48, 0xd9703f, 0xe8b95a].map((hex) => new THREE.Color(hex))
 function paintSpecies(geometry, original, season, weather) {
   const { color, normal, role, sky } = geometry.attributes;
   const leaf = LEAF_SEASON[season], tint = new THREE.Color(leaf.tint), snow = new THREE.Color(0xf7fafc), c = new THREE.Color();
-  const cover = weather === 'snow' ? 0.95 : season === 'winter' ? 0.80 : 0;
+  const cover = weather === 'snow' ? 0.95 : season === 'winter' ? 0.80 : 0, own = new THREE.Color();
+  let brightest = 0;
+  for (let i = 0; i < color.count; i++) if (role.getX(i) === ROLE.leaf) brightest = Math.max(brightest, original[i * 3 + 1]);
   for (let i = 0; i < color.count; i++) {
     c.fromArray(original, i * 3);
     const kind = role.getX(i);
-    if (kind === ROLE.leaf) c.lerp(season === 'autumn' ? AUTUMN[Math.floor(i / 3) % 3] : tint, leaf.amount);
+    // The new colour keeps the light and shade of the old one.
+    if (kind === ROLE.leaf) c.lerp(own.copy(season === 'autumn' ? AUTUMN[Math.floor(i / 3) % 3] : tint).multiplyScalar(0.45 + 0.55 * c.g / brightest), leaf.amount);
     else if (kind === ROLE.evergreen && season === 'spring') c.lerp(tint, 0.12);
     // Snow lies on the facets that face the sky.
     if (cover && kind !== ROLE.fixed) {
@@ -226,29 +140,28 @@ function paintSpecies(geometry, original, season, weather) {
 }
 
 // ---- What grows where -------------------------------------------------------
-// species: [geometry builder, height range, ground it needs (world units), blocks walking]
-const LEAF = [0x6fae5f, 0x86c06a, 0x9fce78];
+// species: size range, ground it needs and the solid trunk (world units)
 const SPECIES = {
-  pine: { make: () => pine([0x3f7f5b, 0x4a8d62, 0x579a6b, 0x67a876], 3), scale: [0.95, 1.65], room: 0.42, trunk: 0.13 },
-  bluePine: { make: () => pine([0x5f8f92, 0x6e9e9d, 0x80aea9, 0x95beb6], 8), scale: [0.85, 1.40], room: 0.42, trunk: 0.13, frosted: true },
-  round: { make: () => roundTree(LEAF, 5), scale: [0.95, 1.50], room: 0.46, trunk: 0.12 },
-  poplar: { make: () => poplar(LEAF, 9), scale: [0.95, 1.40], room: 0.34, trunk: 0.11 },
-  blossom: { make: () => roundTree([0xf6a9bd, 0xfbc4cf, 0xffdbe0], 12, 'stone'), scale: [1.0, 1.55], room: 0.46, trunk: 0.12 },
-  cream: { make: () => roundTree([0xfffaf0, 0xffffff, 0xffe9ee], 15, 'stone'), scale: [0.9, 1.25], room: 0.44, trunk: 0.12 },
-  palm: { make: () => palm(4), scale: [0.90, 1.30], room: 0.40, trunk: 0.10 },
-  cactus: { make: () => cactus(6), scale: [0.75, 1.30], room: 0.36, trunk: 0.13 },
-  redRock: { make: () => boulder(0xcf7d52, 7), scale: [0.8, 1.7], room: 0.36, trunk: 0.20 },
-  greyRock: { make: () => boulder(0xa7aeb8, 11), scale: [0.7, 1.5], room: 0.34, trunk: 0.19 },
-  darkRock: { make: () => boulder(0x6d6270, 13), scale: [0.7, 1.5], room: 0.34, trunk: 0.19 },
-  mushroom: { make: () => mushroom(0xe0554a, 2), scale: [0.9, 2.3], room: 0.40, trunk: 0.12 },
-  goldMushroom: { make: () => mushroom(0xf0ad4e, 5), scale: [0.6, 1.3], room: 0.30, trunk: 0.10 },
-  bush: { make: () => bush(LEAF, 6), scale: [0.8, 1.35], room: 0.26 },
-  berryBush: { make: () => bush([0x5c9a63, 0x6eab6c, 0x82b975], 9, 0xe25f5f), scale: [0.8, 1.2], room: 0.26 },
-  pinkFlowers: { make: () => flowers([0xf47fa5, 0xffa9c0, 0xffd0da], 3), scale: [0.95, 1.5], room: 0.14 },
-  warmFlowers: { make: () => flowers([0xffc94d, 0xff9c5b, 0xfff0b8], 4), scale: [0.95, 1.4], room: 0.14 },
-  whiteFlowers: { make: () => flowers([0xffffff, 0xcfe0ff, 0xb8a6f0], 5), scale: [0.95, 1.4], room: 0.14 },
-  tuft: { make: () => tuft([0x7fb862, 0x94c86f, 0x6ea657], 3), scale: [0.9, 1.6], room: 0.10 },
-  dryTuft: { make: () => tuft([0xd9b36a, 0xc99a55, 0xe6c884], 4), scale: [0.8, 1.4], room: 0.10 },
+  pine: { scale: [0.95, 1.65], room: 0.42, trunk: 0.13 },
+  bluePine: { scale: [0.85, 1.40], room: 0.42, trunk: 0.13 },
+  round: { scale: [0.95, 1.50], room: 0.46, trunk: 0.12 },
+  poplar: { scale: [0.95, 1.40], room: 0.34, trunk: 0.11 },
+  blossom: { scale: [1.0, 1.55], room: 0.46, trunk: 0.12 },
+  cream: { scale: [0.9, 1.25], room: 0.44, trunk: 0.12 },
+  palm: { scale: [0.90, 1.30], room: 0.40, trunk: 0.10 },
+  cactus: { scale: [0.75, 1.30], room: 0.36, trunk: 0.13 },
+  redRock: { scale: [0.8, 1.7], room: 0.36, trunk: 0.20 },
+  greyRock: { scale: [0.7, 1.5], room: 0.34, trunk: 0.19 },
+  darkRock: { scale: [0.7, 1.5], room: 0.34, trunk: 0.19 },
+  mushroom: { scale: [0.9, 2.3], room: 0.40, trunk: 0.12 },
+  goldMushroom: { scale: [0.6, 1.3], room: 0.30, trunk: 0.10 },
+  bush: { scale: [0.8, 1.35], room: 0.26 },
+  berryBush: { scale: [0.8, 1.2], room: 0.26 },
+  pinkFlowers: { scale: [0.85, 1.35], room: 0.14 },
+  warmFlowers: { scale: [0.85, 1.25], room: 0.14 },
+  whiteFlowers: { scale: [0.85, 1.25], room: 0.14 },
+  tuft: { scale: [0.9, 1.6], room: 0.10 },
+  dryTuft: { scale: [0.8, 1.4], room: 0.10 },
 };
 const SETBACK = 0.30;   // world units
 // Per region: `grove`, how rare groves are (0.5 = half of the land), then
@@ -281,17 +194,16 @@ const choose = (mix, pick) => {
 };
 
 /**
- * Build the scenery. `terrainRadius(dir)` gives the standing height and
- * `material(color)` the shared paper material. Call `plant(obstacles)` whenever
- * the layout changes; obstacles are `{ dir, room }` in world units.
+ * Build the scenery. `terrainRadius(dir)` gives the standing height.
+ * Call `plant(obstacles)` whenever the layout changes; obstacles are
+ * `{ dir, room }` in world units.
  */
-export function createNature({ radius, terrainRadius, material }) {
+export function createNature({ radius, terrainRadius }) {
   const group = new THREE.Group();
   group.name = 'nature';
-  const paper = material(0xffffff);
-  paper.vertexColors = true;
+  const paper = foldedPaper();
   const colliders = [];          // { dir, radius } in world units; refilled by plant()
-  const species = new Map();
+  const planted = new Map();
   const landmarks = [];          // { dir, room }
   const up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), spin = new THREE.Quaternion();
   const matrix = new THREE.Matrix4(), scale = new THREE.Vector3(), position = new THREE.Vector3(), shade = new THREE.Color();
@@ -325,14 +237,14 @@ export function createNature({ radius, terrainRadius, material }) {
   const landmark = (geometry, n, room, yaw) => {
     const dir = new THREE.Vector3(...n), spot = stand(new THREE.Group(), dir, yaw);
     landmarks.push({ dir, room, solid: room });
-    settle(still, geometry, spot);
+    settle(still, inked(geometry, 0.022), spot);
     return spot;
   };
   // A place from the story: its paper, its light, and how much of it is solid.
   const storyPlace = ({ at, faces, room }, { still: matte, glow }, solid) => {
     const spot = face(new THREE.Group(), at, faces);
     landmarks.push({ dir: new THREE.Vector3(...at), room, solid });
-    settle(still, matte, spot);
+    settle(still, inked(matte, 0.014), spot);
     settle(glows, glow, spot);
     return spot;
   };
@@ -355,11 +267,11 @@ export function createNature({ radius, terrainRadius, material }) {
       smoke.push(puff);
     }
   });
-  for (const [n, towards, length] of BRIDGES) settle(still, bridge(length), face(new THREE.Group(), n, towards));
-  const mill = makeWindmill(paper);
+  for (const [n, towards, length] of BRIDGES) settle(still, inked(bridge(length), 0.012), face(new THREE.Group(), n, towards));
+  const mill = makePaperModel('windmill'), { sails } = mill.userData.joints;
+  mill.scale.setScalar(1.15);
   landmarks.push({ dir: new THREE.Vector3(...WINDMILL.at), room: 0.75, solid: 0.75 });
-  group.add(face(mill.root, WINDMILL.at, WINDMILL.faces));
-  settle(still, mill.body, mill.root, mill.root.scale.x);
+  group.add(face(mill, WINDMILL.at, WINDMILL.faces));
 
   const { veil, ...ring } = dimensionGate(), gate = storyPlace(STORY_PLACES.gate, ring, 0);
   for (const side of [-1, 1]) {   // only the feet of the ring are solid; the road runs through it
@@ -376,7 +288,7 @@ export function createNature({ radius, terrainRadius, material }) {
     const { still: rock, glow: shards } = resonanceCrystals(4, i + 11), dir = new THREE.Vector3(...at);
     const spot = stand(new THREE.Group(), dir, i * 1.3);
     landmarks.push({ dir, room: 0.6 * size, solid: 0.45 * size });
-    settle(still, rock, spot, size);
+    settle(still, inked(rock, 0.012), spot, size);
     settle(glows, shards, spot, size);
   }
   for (const at of ROAD_STARS) {
@@ -411,7 +323,7 @@ export function createNature({ radius, terrainRadius, material }) {
       colliders.push({ dir, radius: trunk * size });
     }
     for (const [i, n] of AVENUE.entries()) {   // set by hand, so the rows stay straight
-      const dir = new THREE.Vector3(...n), { room, trunk } = SPECIES.cream, size = 1.22 + (i % 3) * 0.07;
+      const dir = new THREE.Vector3(...n), { room, trunk } = SPECIES.cream, size = 0.98 + (i % 3) * 0.06;
       placed.get('cream').push({ dir, size, turn: i * 1.9, shade: 0.8 });
       taken.push({ dir, room: room * size });
       colliders.push({ dir, radius: trunk * size });
@@ -443,18 +355,18 @@ export function createNature({ radius, terrainRadius, material }) {
 
     for (const [name, list] of placed) {
       const definition = SPECIES[name];
-      let mesh = species.get(name);
+      let mesh = planted.get(name);
       if (mesh && mesh.instanceMatrix.count < list.length) { group.remove(mesh); mesh.dispose(); mesh = null; }
       if (!mesh && list.length) {
-        const known = species.get(name)?.geometry;
-        const geometry = known || definition.make();
+        const known = planted.get(name)?.geometry;
+        const geometry = known || species(name);
         if (!known) seasonal(geometry);
         mesh = new THREE.InstancedMesh(geometry, paper, list.length + 24);
         mesh.name = name;
-        mesh.castShadow = !!definition.trunk;
+        if (definition.trunk) castPaperShadow(mesh);
         mesh.receiveShadow = true;
         mesh.frustumCulled = false;
-        species.set(name, mesh);
+        planted.set(name, mesh);
         group.add(mesh);
       }
       if (!mesh) continue;
@@ -473,7 +385,7 @@ export function createNature({ radius, terrainRadius, material }) {
   }
 
   function update(t, { wind = 0, calm = false, day = 1 } = {}) {
-    if (!calm) mill.sails.rotation.z = -t * (0.35 + wind * 1.4);
+    if (!calm) sails.rotation.z = -t * (0.35 + wind * 1.4);
     glow.color.setScalar(1.12 - 0.20 * day + (calm ? 0 : Math.sin(t * 1.7) * 0.05));
     if (!calm) {
       stars.position.y = Math.sin(t * 0.8) * 0.07;
@@ -488,7 +400,7 @@ export function createNature({ radius, terrainRadius, material }) {
       puff.material.opacity = 0.6 * Math.min(1, life * 6) * (1 - life);
     }
   }
-  const census = () => Object.fromEntries([...species].map(([name, mesh]) => [name, mesh.count]));
+  const census = () => Object.fromEntries([...planted].map(([name, mesh]) => [name, mesh.count]));
   return { group, plant, update, colliders, census, gate, storyMeshes: [scenery, lights, night] };
 }
 
@@ -507,28 +419,4 @@ function bridge(length) {
     }
   }
   return join(pieces);
-}
-
-function makeWindmill(paper) {
-  const body = join([
-    fold(drum(0.36, 0.56, 8), 0xf4ead8, { at: [0, 0.62, 0], size: [1, 1.3, 1], tone: 0.05, seed: 3 }),
-    fold(drum(0.60, 0.63, 8), 0xb9a184, { at: [0, 0.05, 0], size: [1, 0.16, 1], role: 'stone', seed: 4 }),
-    fold(drum(0.41, 0.43, 8), 0xc9684f, { at: [0, 1.29, 0], size: [1, 0.09, 1], seed: 5 }),
-    fold(cone(8), 0xd87a5c, { at: [0, 1.60, 0], size: [0.50, 0.58, 0.50], crumple: 0.015, role: 'stone', seed: 6 }),
-    fold(new THREE.BoxGeometry(1, 1, 1), 0x7a5a48, { at: [0, 0.32, 0.485], rot: [-0.12, 0, 0], size: [0.25, 0.46, 0.06] }),
-    fold(new THREE.BoxGeometry(1, 1, 1), 0x7fb3c4, { at: [0, 0.92, 0.43], rot: [-0.12, 0, 0], size: [0.17, 0.19, 0.05] }),
-    fold(drum(0.055, 0.055, 6), 0x7a5a48, { at: [0, 1.30, 0.48], rot: [Math.PI / 2, 0, 0], size: [1, 0.30, 1] }),
-  ]);
-  const blades = [fold(ball(0), 0xe7b857, { size: [0.09, 0.09, 0.07] })];
-  for (let i = 0; i < 4; i++) {
-    const a = i * Math.PI / 2 + 0.4, turn = (x, y) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), 0];
-    blades.push(fold(new THREE.BoxGeometry(1, 1, 1), 0x8a6246, { at: turn(0, 0.46), rot: [0, 0, a], size: [0.045, 0.92, 0.035] }));
-    blades.push(fold(new THREE.BoxGeometry(1, 1, 1), 0xfff8ea, { at: turn(0.12, 0.55), rot: [0, 0, a], size: [0.21, 0.66, 0.02], tone: 0.04, seed: i }));
-  }
-  const root = new THREE.Group(), sails = new THREE.Mesh(join(blades), paper);
-  sails.position.set(0, 1.30, 0.62);
-  sails.castShadow = sails.receiveShadow = true;
-  root.add(sails);
-  root.scale.setScalar(1.15);
-  return { root, sails, body };
 }

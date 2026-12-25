@@ -9,7 +9,7 @@
 //
 // Longitude 0 faces the opening camera and longitude grows to the right (east).
 // Everything here is plain data so terrain, nature and layout agree with each other.
-import { PLANET_RADIUS } from './world-scale.js?v=152';
+import { PLANET_RADIUS } from './world-scale.js?v=153';
 
 const DEG = Math.PI / 180;
 const unit = ([x, y, z]) => {
@@ -134,9 +134,9 @@ export const STORY_PLACES = Object.freeze({
 export const CRYSTALS = Object.freeze([
   [place(-13, -82), 0.52], [place(-22, -70), 0.62], [place(-8, -94), 0.46], [place(-32, -54), 0.55],
 ]);
-/** Anne's white road: blossom trees set in two rows along the world road. */
+/** Anne's white road: blossom trees set in two rows along the world road, open in front of her door. */
 export const AVENUE = Object.freeze([
-  place(12, -156), place(9.5, -150), place(8, -144), place(8, -138), place(-3.5, -155), place(-6, -139), place(-6, -133), place(-4.5, -127),
+  place(13, -158), place(8, -141.5), place(8, -135), place(-3.5, -155), place(-6, -139), place(-6, -133), place(-4.5, -127),
 ]);
 /** Seven gold stars in the paving of the rose road, one for each star of the Dipper. */
 export const ROAD_STARS = Object.freeze([[24, -1], [32, -1], [40, -0.8], [48, -0.1], [56, 0.5], [64, 1], [72, 0.7]].map(([lat, lon]) => place(lat, lon)));
@@ -185,11 +185,11 @@ export const HARBOUR = Object.freeze({
 
 // How each home looks; the house models themselves are chosen by owner.
 const HOME_LOOKS = {
-  rodi: { type: 'cottage', scale: 0.64, wall: 0xead8b3, roof: 0x364052 },
-  jarvis: { type: 'cottage', scale: 0.62, wall: 0xeecfa6, roof: 0xaa5539 },
-  yul: { type: 'cottage', scale: 0.62, wall: 0xd4d5b1, roof: 0x41776c },
-  ludwig: { type: 'cottage', scale: 0.62, wall: 0xe4cba8, roof: 0x454e70 },
-  anne: { type: 'cottage', scale: 0.62, wall: 0xe6eee5, roof: 0x3e785b },
+  rodi: { type: 'cottage', scale: 0.66, wall: 0xead8b3, roof: 0x364052 },
+  jarvis: { type: 'cottage', scale: 0.65, wall: 0xeecfa6, roof: 0xaa5539 },
+  yul: { type: 'cottage', scale: 0.65, wall: 0xd4d5b1, roof: 0x41776c },
+  ludwig: { type: 'cottage', scale: 0.65, wall: 0xe4cba8, roof: 0x454e70 },
+  anne: { type: 'cottage', scale: 0.65, wall: 0xe6eee5, roof: 0x3e785b },
   argos: { type: 'lighthouse', scale: 0.76 },
 };
 
@@ -212,7 +212,6 @@ export function composePlanet() {
     { kind: 'path', type: 'streetEdge', id: 'core.plaza-edge', districtId: 'core', n: circleAround(PLAZA.at, PLAZA.radius, 40) },
     { kind: 'path', type: 'deck', id: 'argos.pier', districtId: 'argos', n: HARBOUR.pier },
     { kind: 'path', type: 'deck', id: 'jarvis.pier', districtId: 'jarvis', n: HARBOUR.farPier },
-    prop('workPlaza', PLAZA.at, { rx: 0.46, rz: 0.3 }),
     prop('opsBeacon', PLAZA.at, { scale: 0.68 }),
     ...homes,
     prop('resultBoard', place(25.5, 10.5), { yaw: yawTowards(place(25.5, 10.5), PLAZA.at), scale: 0.62 }),

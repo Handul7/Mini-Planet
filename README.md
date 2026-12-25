@@ -6,9 +6,9 @@
 
 관리자 로그인과 에이전트 상태 전달 형식은 [맥 미니 작업실](docs/mac-mini-workspace.md)에 있습니다.
 
-Built with **Three.js / WebGL** — walk-on-a-sphere movement, matte cardstock shading,
-layered paper foliage, folded hulls, and a pastel harbor palette. Original paper templates and
-customization notes live in [`assets/papercut`](assets/papercut/README.md).
+Built with **Three.js / WebGL** — walk-on-a-sphere movement and one folded-paper style for every home,
+person, plant and prop: flat facets, baked shade and a thin ink line. The models are original and made by
+the Blender scripts in [`art`](art/README.md); the browser loads them from one packed file, `assets/paper/models.bin`.
 The public landing rhythm and on-demand paper UI were informed by
 [messenger.abeto.co](https://messenger.abeto.co). Bundled third-party models retain their asset licenses.
 
@@ -252,7 +252,13 @@ The home-based exhibition direction is recorded in
 │   ├── release-quality.js  # fleet summary and deterministic layout release audit
 │   ├── paper-style.js      # shared matte paper surface + batched solid foliage
 │   ├── world/
-│   │   └── harbor-kit.js   # architecture profiles, curbs, hedges, and quay rails
+│   │   ├── planet-plan.js  # the whole layout: homes, roads, regions, story places
+│   │   ├── paper-models.js # reads the folded-paper model pack, shared paper materials
+│   │   ├── homes.js        # each owner's home, moving roof signatures
+│   │   ├── people.js       # the six residents and the visitor's outfits
+│   │   ├── places.js       # plaza, shelter, lookout, boats, landmarks
+│   │   ├── nature.js       # plants per region, seasons, mountains
+│   │   └── harbor-kit.js   # curbs, hedges, and quay rails
 │   └── style.css           # UI styling (HUD, cards, team bar, service panel, editor, intro)
 ├── config/
 │   ├── agents.json         # the roster — edit me!
@@ -269,7 +275,9 @@ The home-based exhibition direction is recorded in
 ├── assets/fonts/           # pinned Nunito WOFF2 weights + OFL license
 ├── assets/icons/           # favicon/PWA/Apple install icons
 ├── assets/social/          # 1200×630 Open Graph share image
-├── assets/papercut/        # original solid-paper contour templates and customization notes
+├── art/                    # Blender scripts for every paper model + review page (not deployed)
+├── assets/paper/           # packed folded-paper models built by art/build.py
+├── assets/papercut/        # paper stock and cut contours used directly in the browser
 ├── manifest.json           # PWA manifest
 ├── sw.js                   # network-first app updates + repeat/offline asset cache
 ├── scripts/

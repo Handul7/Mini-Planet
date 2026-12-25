@@ -1,6 +1,6 @@
 import * as THREE from '../../vendor/three/build/three.module.min.js';
 import { mergeGeometries } from '../../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { paperCutGeometry } from '../paper-style.js?v=152';
+import { paperCutGeometry } from '../paper-style.js?v=153';
 
 const CUT_EDGE = 0xf4f0e7;
 const rectangle = (w, h, x = 0, y = 0) => [
@@ -21,9 +21,8 @@ function colorPaper(geometry, color, edge = CUT_EDGE) {
   return geometry;
 }
 
-function cutPanel(points, { depth = 0.06, color, edge = CUT_EDGE, holes = [] }) {
+function cutPanel(points, { depth = 0.06, color, edge = CUT_EDGE }) {
   const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
-  shape.holes = holes.map((points) => new THREE.Path(points.map(([x, y]) => new THREE.Vector2(x, y))));
   const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, steps: 1, curveSegments: 1 });
   geometry.translate(0, 0, -depth / 2);
   return colorPaper(geometry, color, edge);
@@ -64,107 +63,6 @@ export function makePaperSlab(materialFactory, { width, length, color, layers = 
   }
   const mesh = paperMesh(pieces, materialFactory);
   mesh.userData.paperLayers = layers;
-  return mesh;
-}
-
-export function makePaperWindowTrim(materialFactory, { accent, gable = true }) {
-  const pieces = [];
-  const ink = new THREE.Color(accent).lerp(new THREE.Color(0x52646b), 0.35);
-  const windows = [
-    { x: -1.12, y: 1.45, z: 1.755, w: 0.75, h: 0.75, angle: 0 },
-    { x: 1.12, y: 1.45, z: 1.755, w: 0.75, h: 0.75, angle: 0 },
-    { x: 0, y: 1.45, z: -1.755, w: 0.97, h: 0.75, angle: Math.PI },
-    { x: -1.865, y: 1.42, z: 0.2, w: 0.83, h: 0.69, angle: -Math.PI / 2 },
-    { x: 1.865, y: 1.42, z: 0.2, w: 0.83, h: 0.69, angle: Math.PI / 2 },
-  ];
-  for (const window of windows) {
-    const { w, h } = window;
-    const outer = cutPanel(rectangle(w + 0.16, h + 0.16), {
-      color: CUT_EDGE, depth: 0.045, holes: [rectangle(w, h)],
-    });
-    const inner = cutPanel(rectangle(w + 0.025, h + 0.025), {
-      color: ink, depth: 0.025, holes: [rectangle(w - 0.05, h - 0.05)],
-    });
-    inner.translate(0, 0, 0.027);
-    const vertical = cutPanel(rectangle(0.035, h), { color: CUT_EDGE, depth: 0.025 });
-    const horizontal = cutPanel(rectangle(w, 0.035, 0, h * 0.09), { color: CUT_EDGE, depth: 0.025 });
-    vertical.translate(0, 0, 0.023);
-    horizontal.translate(0, 0, 0.023);
-    for (const part of [outer, inner, vertical, horizontal]) {
-      part.rotateY(window.angle);
-      part.translate(window.x, window.y, window.z);
-      pieces.push(part);
-    }
-  }
-  const vent = cutPanel([[0, 0.21], [-0.21, 0], [0, -0.21], [0.21, 0]], {
-    color: CUT_EDGE, depth: 0.035,
-    holes: [[[0, 0.125], [0.125, 0], [0, -0.125], [-0.125, 0]]],
-  });
-  vent.translate(0, 2.87, 1.75);
-  if (gable) pieces.push(vent);
-  else vent.dispose();
-  const mesh = paperMesh(pieces, materialFactory);
-  mesh.userData.windowCount = windows.length;
-  return mesh;
-}
-
-export function makePaperDoor(materialFactory, { width, height, color }) {
-  const leaf = new THREE.Color(color).lerp(new THREE.Color(0x63716b), 0.30);
-  const pieces = [cutPanel(rectangle(width, height), { depth: 0.08, color: leaf })];
-  for (const y of [-height * 0.245, height * 0.24]) {
-    const w = width * 0.72;
-    const h = height * 0.36;
-    const panel = cutPanel(rectangle(w, h, 0, y), { color: leaf.clone().lerp(new THREE.Color(0xffffff), 0.12), depth: 0.018 });
-    panel.translate(0, 0, 0.052);
-    const frame = cutPanel(rectangle(w + 0.04, h + 0.04, 0, y), {
-      color: leaf.clone().lerp(new THREE.Color(CUT_EDGE), 0.42), depth: 0.022,
-      holes: [rectangle(w - 0.025, h - 0.025, 0, y)],
-    });
-    frame.translate(0, 0, 0.068);
-    pieces.push(panel, frame);
-  }
-  const knob = Array.from({ length: 8 }, (_, i) => {
-    const a = i / 8 * Math.PI * 2;
-    return [width * 0.34 + Math.cos(a) * width * 0.044, -height * 0.045 + Math.sin(a) * width * 0.044];
-  });
-  const handle = cutPanel(knob, { color: 0xe4ba65, edge: 0xb68b4d, depth: 0.036 });
-  handle.translate(0, 0, 0.096);
-  pieces.push(handle);
-  return paperMesh(pieces, materialFactory);
-}
-
-export function makePaperHouseShell(materialFactory, { wall, accent, gable = true }) {
-  const pieces = [];
-  for (let layer = 0; layer < 3; layer++) {
-    const width = 1.83 - layer * 0.09;
-    const top = 2.62 - layer * 0.06;
-    const peak = gable ? 3.53 - layer * 0.06 : top;
-    const bottom = 0.25 + layer * 0.025;
-    const color = layer === 0 ? CUT_EDGE : layer === 1
-      ? new THREE.Color(wall).lerp(new THREE.Color(accent), 0.38).multiplyScalar(0.67) : wall;
-    const windowSize = 0.68 + layer * 0.035;
-    const facade = [[-width, bottom], [-0.47, bottom], [-0.47, 2.22], [0.47, 2.22],
-      [0.47, bottom], [width, bottom], [width, top], [0, peak], [-width, top]];
-    const front = cutPanel(facade, { color, holes: [-1.12, 1.12].map((x) => rectangle(windowSize, windowSize, x, 1.45)) });
-    front.translate(0, 0, 1.54 + layer * 0.08);
-    pieces.push(front);
-    const back = cutPanel([[-width, bottom], [width, bottom], [width, top], [0, peak], [-width, top]], {
-      color, holes: [rectangle(0.90 + layer * 0.035, windowSize, 0, 1.45)],
-    });
-    back.translate(0, 0, -1.54 - layer * 0.08);
-    pieces.push(back);
-    for (const side of [-1, 1]) {
-      const panel = cutPanel(rectangle(3.15 - layer * 0.05, 2.32 - layer * 0.05, 0, 1.43), {
-        color, holes: [rectangle(0.76 + layer * 0.035, 0.62 + layer * 0.035, -side * 0.2, 1.42)],
-      });
-      panel.rotateY(side * Math.PI / 2);
-      panel.translate(side * (1.65 + layer * 0.08), 0, 0);
-      pieces.push(panel);
-    }
-  }
-  const mesh = paperMesh(pieces, materialFactory);
-  mesh.userData.paperLayers = 3;
-  mesh.userData.cutWindows = 5;
   return mesh;
 }
 
@@ -213,25 +111,6 @@ export function makePaperTierRoof(materialFactory, { radius, height, color, tier
   }
   const mesh = paperMesh(pieces, materialFactory);
   mesh.userData.paperLayers = tiers;
-  return mesh;
-}
-
-export function makePaperTower(materialFactory, { bottomRadius, topRadius, height, color, layers = 16 }) {
-  const pieces = [];
-  for (let i = 0; i < layers; i++) {
-    const t = (i + 0.5) / layers;
-    const radius = THREE.MathUtils.lerp(bottomRadius, topRadius, t);
-    const points = Array.from({ length: 10 }, (_, n) => {
-      const angle = n / 10 * Math.PI * 2;
-      return [Math.cos(angle) * radius, Math.sin(angle) * radius];
-    });
-    const geometry = cutPanel(points, { depth: height / layers * 0.82, color: CUT_EDGE, edge: color });
-    geometry.rotateX(-Math.PI / 2);
-    geometry.translate(0, (t - 0.5) * height, 0);
-    pieces.push(geometry);
-  }
-  const mesh = paperMesh(pieces, materialFactory);
-  mesh.userData.paperLayers = layers;
   return mesh;
 }
 

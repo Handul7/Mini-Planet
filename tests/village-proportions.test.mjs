@@ -25,7 +25,7 @@ function validatePaving(mesh, lift) {
     assert.ok(b.sub(a).cross(c.sub(a)).dot(a) > 0, 'all top faces point out of the planet');
   }
   assert.equal(mesh.castShadow, false);
-  assert.equal(mesh.receiveShadow, false);
+  assert.equal(mesh.receiveShadow, true, 'shadows cross the stones as they cross the grass');
   assert.equal(mesh.material.vertexColors, true);
 }
 

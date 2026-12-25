@@ -6,7 +6,7 @@ import { PLACE_STORIES, ROSE_SOURCE, agentStory } from '../src/stories.js';
 import { STORY_PLACES } from '../src/world/planet-plan.js';
 
 const ROSE = PLACE_STORIES.rose, ROSE_LINES = ROSE.lines;
-import { makePaperRose, makePaperSlab, makePaperHouseShell } from '../src/world/paper-assets.js';
+import { makePaperRose, makePaperSlab } from '../src/world/paper-assets.js';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 
 function storyHarness() {
@@ -103,20 +103,15 @@ test('rose has twelve petals and four thorns, batched into two meshes without ex
   meshes.forEach((mesh) => { mesh.geometry.dispose(); mesh.material.dispose(); });
 });
 
-test('stronger roof and facade layers retain one material batch and the original footprint', () => {
-  const material = (color) => new THREE.MeshToonMaterial({ color });
-  const roof = makePaperSlab(material, { width: 2.24, length: 3.74, color: 0x52646b, folds: 3 });
-  const house = makePaperHouseShell(material, { wall: 0xf7f5f0, accent: 0x72c8c5 });
-  for (const mesh of [roof, house]) {
-    assert.equal(mesh.children.length, 0); assert.equal(mesh.geometry.groups.length, 0);
-    const c = mesh.geometry.attributes.color;
-    const levels = Array.from({ length: c.count }, (_, i) => (c.getX(i) + c.getY(i) + c.getZ(i)) / 3);
-    assert.ok(Math.max(...levels) - Math.min(...levels) > 0.30);
-    mesh.geometry.computeBoundingBox();
-  }
-  assert.ok(house.geometry.boundingBox.max.x <= 1.86);
+test('folded roofs keep one material batch and their footprint', () => {
+  const roof = makePaperSlab((color) => new THREE.MeshToonMaterial({ color }), { width: 2.24, length: 3.74, color: 0x52646b, folds: 3 });
+  assert.equal(roof.children.length, 0); assert.equal(roof.geometry.groups.length, 0);
+  const c = roof.geometry.attributes.color;
+  const levels = Array.from({ length: c.count }, (_, i) => (c.getX(i) + c.getY(i) + c.getZ(i)) / 3);
+  assert.ok(Math.max(...levels) - Math.min(...levels) > 0.30);
+  roof.geometry.computeBoundingBox();
   assert.ok(Math.abs(roof.geometry.boundingBox.getSize(new THREE.Vector3()).x - 2.24) < 1e-6);
-  [roof, house].forEach((m) => { m.geometry.dispose(); m.material.dispose(); });
+  roof.geometry.dispose(); roof.material.dispose();
 });
 
 test('rose interactions reject drag, cancelled pointers, occluded clicks, and gameplay under a modal', async () => {

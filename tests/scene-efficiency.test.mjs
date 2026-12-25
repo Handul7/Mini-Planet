@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import * as THREE from '../vendor/three/build/three.module.min.js';
-import { characterFixture } from './character-fixture.mjs';
+import { mergeGeometries } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
+import { applyPaperSurface } from '../src/paper-style.js';
+import { stabilizePaperShadows } from '../src/render-stability.js';
+import './paper-fixture.mjs';
+import { makePaperModel } from '../src/world/paper-models.js?v=153';
 import { createNature } from '../src/world/nature.js';
 import { walkHeight } from '../src/world/terrain.js';
 import { PLANET_RADIUS } from '../src/world/world-scale.js';
@@ -62,10 +66,33 @@ test('label obstacles reuse DOM references and hidden decoration skips visual wo
   assert.match(source, /updateNPCs\(dt\);/);
 });
 
+const batching = () => new Function('THREE', 'applyPaperSurface', 'mergeGeometries', 'stabilizePaperShadows',
+  `${['makeToonGradient', 'toonMat', 'collectRuntimeReferences', 'materialBatchKey', 'geometryBatchKey', 'isPlainPaper', 'bakePaperColor', 'batchStaticMeshTree'].map(extract).join('\n')}
+  const TOON_GRAD = makeToonGradient(3);
+  return { batchStaticMeshTree, toonMat };`)(THREE, applyPaperSurface, mergeGeometries, stabilizePaperShadows);
+
+test('batching leaves paper models alone: they are shared and already merged', () => {
+  const { batchStaticMeshTree, toonMat } = batching();
+  const root = new THREE.Group(), model = makePaperModel('street-lamp'), parts = model.getObjectsByProperty('isMesh', true);
+  root.add(model, new THREE.Mesh(new THREE.BoxGeometry(), toonMat(0xff0000)), new THREE.Mesh(new THREE.BoxGeometry(), toonMat(0x00ff00)));
+  batchStaticMeshTree(root, { flatten: true });
+  assert.ok(root.children.includes(model));
+  assert.ok(model.getObjectsByProperty('isMesh', true).every((mesh, i) => mesh === parts[i]));
+  assert.equal(root.children.filter((child) => child.isMesh).length, 1);
+});
+
+test('the ink line is drawn but casts no shadow', () => {
+  const mesh = makePaperModel('street-lamp').getObjectByProperty('isMesh', true), { geometry } = mesh;
+  assert.ok(geometry.userData.solid > 0 && geometry.userData.solid < geometry.index.count);
+  mesh.onBeforeShadow(null, mesh, null, null, geometry);
+  assert.equal(geometry.drawRange.count, geometry.userData.solid);
+  mesh.onAfterShadow(null, mesh, null, null, geometry);
+  assert.equal(geometry.drawRange.count, Infinity);
+});
+
 test('parts that differ only in colour become one batch, while moving, glowing and hooked parts stay apart', () => {
-  const { batchStaticMeshTree, makeCharacter } = characterFixture(source);
-  let paper;
-  makeCharacter(0xff0000, 0xffffff, 'x', {}).traverse((part) => { if (!paper && part.isMesh && part.material.isMeshToonMaterial) paper = part.material; });
+  const { batchStaticMeshTree, toonMat } = batching();
+  const paper = toonMat(0xffffff);
   const part = (color, x) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(), paper.clone());
     mesh.material.gradientMap = paper.gradientMap;
@@ -97,12 +124,11 @@ test('parts that differ only in colour become one batch, while moving, glowing a
 });
 
 test('all still scenery is two meshes and plants are instanced', () => {
-  const nature = createNature({ radius: PLANET_RADIUS, terrainRadius: (dir) => PLANET_RADIUS + walkHeight(dir),
-    material: (color) => new THREE.MeshToonMaterial({ color }) });
+  const nature = createNature({ radius: PLANET_RADIUS, terrainRadius: (dir) => PLANET_RADIUS + walkHeight(dir) });
   nature.plant();
   let plain = 0;
   nature.group.traverse((part) => { if (part.isMesh && !part.isInstancedMesh && !part.material.transparent) plain++; });
-  assert.ok(plain <= 4, 'landmarks, lights, the turning sails and the drifting paper stars');
+  assert.ok(plain <= 7, `landmarks, lights, the drifting stars and the four parts of the windmill: ${plain}`);
   const { sky, position } = nature.group.getObjectByName('landmarks').geometry.attributes;
   assert.equal(sky.count, position.count, 'snow still knows which facets faced the sky');
 });

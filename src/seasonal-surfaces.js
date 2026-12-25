@@ -1,4 +1,4 @@
-import { setStationerySeason } from './world/stationery.js?v=152';
+import { setStationerySeason } from './world/stationery.js?v=153';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 
 export const SEASON_SURFACES = Object.freeze({

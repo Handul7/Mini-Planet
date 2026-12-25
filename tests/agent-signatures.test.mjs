@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+import './paper-fixture.mjs';
+import { paperModelNames } from '../src/world/paper-models.js?v=153';
 import { AGENT_SIGNATURES, auditSignatureRoster, signatureForAgent } from '../src/agent-signatures.js';
 
 const agentsConfig = JSON.parse(await readFile(new URL('../config/agents.json', import.meta.url), 'utf8'));
@@ -42,8 +44,8 @@ test('setting-book canon is represented by config and renderer contracts', () =>
     assert.equal(agent.character, character);
     assert.equal(agent.visual.style, style);
     assert.equal(signatureForAgent(agent)?.id, signatureId);
-    assert.match(mainSource, new RegExp(`style === '${style}'`));
-    assert.match(mainSource, new RegExp(`spec\\.id === '${signatureId}'`));
+    assert.ok(paperModelNames().includes(signatureForAgent(agent).model), `${agent.key} has a figure`);
+    assert.ok(paperModelNames().includes(`home-${signatureForAgent(agent).model}`), `${agent.key} has a home`);
   }
   assert.match(agentsConfig.agents.find((agent) => agent.key === 'argos').visual.tool, /owl/i);
   assert.doesNotMatch(mainSource, /makeOwlCharacter|clockwork-owl|resonance-engineer|quiet-field-observer/);

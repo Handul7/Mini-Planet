@@ -1,7 +1,7 @@
 import * as THREE from '../../vendor/three/build/three.module.min.js';
 import { mergeGeometries } from '../../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
 
-// One stock of patterned sheets, shared by the houses, garden cutouts and streets.
+// One stock of patterned sheets, shared by the ground, the streets and garden cutouts.
 const sheets = new Map();
 export function paperStock(name) {
   if (!sheets.has(name)) {
@@ -52,14 +52,6 @@ function printedInk(print, mask) {
   return inks.get(key);
 }
 
-const paints = {
-  // `ink` colours the roof and the woodwork; `tile` is the light end of its shingles.
-  rodi:   { ink: 0x31629c, tile: 0x7fb4e6, trim: 0xe9b95c, bloom: 0xf08a5a },
-  jarvis: { ink: 0xb8402c, tile: 0xf28a5e, trim: 0xf0c060, bloom: 0xe78e4b },
-  yul:    { ink: 0x1f8576, tile: 0x6fd0b6, trim: 0xe3cc7c, bloom: 0xf1b357 },
-  ludwig: { ink: 0x5256a8, tile: 0x9aa0ea, trim: 0xe0b862, bloom: 0xc995c4 },
-  anne:   { ink: 0xc9587a, tile: 0xffa9bb, trim: 0xf6d08e, bloom: 0xff9fae },
-};
 const rect = (w,h) => [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]];
 const leaf = [[0,0],[-.33,.24],[-.45,.53],[-.3,.79],[0,1],[.28,.74],[.34,.41],[.22,.18]];
 const star = Array.from({length:16}, (_,i) => {
@@ -163,80 +155,6 @@ function layeredTree(p,x,z,h,angle) {
   }
 }
 
-export function makeStationeryHouse(owner) {
-  const paint=paints[owner]; if (!paint) return new THREE.Group();
-  const {piece:p,finish}=press();
-  const gold=paint.trim, ink=paint.ink;
-  const roofY = owner==='jarvis'?3.13:2.70;
-  const apex=roofY+1.11, pitch=Math.atan2(1.11,2.02), length=Math.hypot(2.02,1.11);
-  if(owner!=='ludwig') {
-    // Two physically folded roof planes; the gable closes the view at either end.
-    for(const z of [-1.84,1.84]){
-      p([[-2.02,0],[2.02,0],[0,1.11]],ink,{at:[0,roofY,z],depth:.12});
-      p([[-1.70,0],[1.70,0],[0,.92]],gold,{at:[0,roofY+.035,z+Math.sign(z)*.076],depth:.05});
-      p([[-1.45,0],[1.45,0],[0,.78]],ink,{at:[0,roofY+.065,z+Math.sign(z)*.122],depth:.04});
-      p(star,gold,{at:[0,roofY+.40,z+Math.sign(z)*.17],size:[.22,.24],depth:.045});
-    }
-    for(const side of [-1,1]){
-      // Plane X runs along the ridge and Y runs up the slope.
-      const rot=[pitch-Math.PI/2,side*Math.PI/2,0];
-      const center=[side*1.01,(roofY+apex)/2,0];
-      p(rect(4.06,length+.16),ink,{at:center,rot,depth:.14});
-      for(let row=0;row<4;row++){
-        const t=(row+.36)/4;
-        const z=side*2.02*(1-t);
-        for(let col=0;col<6;col++){
-          const light=new THREE.Color(ink).lerp(new THREE.Color(paint.tile),.18+((row+col*3)%5)*.13);
-          const at=[z+side*.065,roofY+t*1.11+.074+row*.017,-1.68+col*.67];
-          p(scallop,light,{at,rot,size:[.68,.79],depth:.07});
-        }
-      }
-      const snowEdge=[[-.5,-.14],[-.42,-.21],[-.34,-.16],[-.25,-.22],[-.12,-.11],[.02,-.19],[.15,-.25],[.29,-.14],[.44,-.21],[.5,-.16],[.5,.38],[-.5,.38]];
-      p(snowEdge,0xfffaee,{at:[side*.56,apex+.005,0],rot,size:[4.08,1.56],depth:.125,when:'winter'});
-      // The print shop's back slope carries the illustrated red roofing stock.
-      if(owner==='jarvis') p(rect(3.91,length-.13),0xffffff,{at:[center[0]+side*.11,center[1]+.22,0],rot,depth:.045,print:'shingles',uvScale:2.30});
-    }
-  } else {
-    // Bound-book ribs and a gilded constellation on the library's vaulted cover.
-    for(let i=0;i<12;i++){
-      const a=(i+.5)*Math.PI/12;
-      p(rect(4.0,.54),new THREE.Color(ink).lerp(new THREE.Color(paint.tile),i%3===1?.85:i%2?.30:.12),{at:[2*Math.cos(a),2.72+1.08*Math.sin(a),0],rot:[-Math.atan2(2*Math.sin(a),1.08*Math.cos(a)),Math.PI/2,0],depth:.045});
-    }
-    p(scallop,0xf9f3dc,{at:[0,3.85,0],rot:[-Math.PI/2,0,0],size:[1.03,3.86],depth:.09,when:'winter'});
-    p(star,gold,{at:[0,3.24,1.99],size:[.36,.36],depth:.12});
-  }
-  // Printed fascia, striped shop canopy, deep paper shutters and a tiled stoop.
-  p(rect(3.68,.44),gold,{at:[0,2.50,1.84],depth:.09});
-  p(rect(3.48,.30),0xffffff,{at:[0,2.50,1.91],print:'endpaper',uvScale:1.3,depth:.05});
-  for(let i=0;i<9;i++){
-    const x=(i-4)*.415, stripe=i%2 ? 0xf6dfae : ink;
-    p(rect(.415,.68),stripe,{at:[x,2.22,1.99],rot:[-1.26,0,0],depth:.06});
-    p(scallop,stripe,{at:[x,2.08,2.32],size:[.415,.26],depth:.05});
-  }
-  for(const x of [-1.12,1.12]){
-    for(const side of [-1,1]) p(rect(.18,.84),ink,{at:[x+side*.5,1.44,1.81],depth:.08});
-    p(rect(1.16,.26),ink,{at:[x,.92,1.90],depth:.25});
-    for(const s of [-1,1]) sprig(p,x+s*.23,1.0,1.98,.33,x+s,paint.bloom);
-  }
-  for(const side of [-1,1]){
-    const yaw=side*Math.PI/2;
-    p(rect(3.18,.43),0xffffff,{at:[side*1.87,.67,0],rot:[0,yaw,0],print:'endpaper',uvScale:1.4});
-    p(rect(3.23,.14),gold,{at:[side*1.88,.93,0],rot:[0,yaw,0]});
-    p(rect(3.20,.14),ink,{at:[side*1.88,2.39,0],rot:[0,yaw,0]});
-    for(const z of [-1.31,1.31]) p(rect(.15,1.48),ink,{at:[side*1.88,1.66,z],rot:[0,yaw,0]});
-  }
-  for(let i=0;i<3;i++){
-    p(rect(1.46-i*.12,.56),0xffffff,{at:[0,.13+i*.07,2.27-i*.25],rot:[-Math.PI/2,0,0],depth:.12,print:'paving',uvScale:1.8});
-  }
-  for(const side of [-1,1]){
-    sprig(p,side*1.72,.24,1.97,.83,side,paint.bloom);
-    sprig(p,side*1.97,.16,.69,1.00,side*2,null);
-    layeredTree(p,side*2.04,-1.12,side===1?2.17:1.66,side*.65);
-  }
-  return finish();
-}
-
-// Separate cut-card clusters keep sight lines and door approaches open.
 export function makeGardenBed(seed, scale=1) {
   const {piece:p,finish}=press();
   const shape=[[-1,-.27],[-.75,-.53],[-.25,-.63],[.58,-.50],[1,-.12],[.83,.31],[.32,.55],[-.46,.47],[-.92,.22]];
@@ -279,12 +197,3 @@ export function printLandscape(material, sea=false) {
   return material;
 }
 
-export function makeHarborSail() {
-  const {piece,finish}=press();
-  piece(rect(.05,1.65),0x805b40,{at:[0,1.06,0],depth:.07});
-  piece([[-.05,0],[-1,.08],[-.66,.48],[-.05,1]],0xf7deb0,{at:[0,.68,0],rot:[0,.68,0],size:[.79,1.08],depth:.043});
-  piece([[-.05,0],[-.6,.05],[-.05,1]],0xffedc6,{at:[0,.69,.033],rot:[0,.68,0],size:[.79,1.08],depth:.038});
-  piece([[.06,0],[.56,.08],[.08,.81]],0xc56a4c,{at:[0,.70,0],rot:[0,.42,0],size:[.92,1.0],depth:.045});
-  piece([[0,0],[.30,.09],[0,.17]],0xb55138,{at:[0,1.75,0],depth:.04});
-  return finish();
-}

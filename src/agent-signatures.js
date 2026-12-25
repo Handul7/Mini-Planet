@@ -3,31 +3,37 @@ export const AGENT_SIGNATURES = Object.freeze({
     id: 'harmonic-fork',
     label: '북극성 공명 지휘탑',
     motion: 'pulse',
+    model: 'rodi',
   }),
   'clockwork-steward': Object.freeze({
     id: 'chronicle-dial',
     label: '시간기록 문장',
     motion: 'clock',
+    model: 'jarvis',
   }),
   'resonance-listener': Object.freeze({
     id: 'resonance-fork',
     label: '금선 공명 청취탑',
     motion: 'scan',
+    model: 'yul',
   }),
   'moonlight-scholar': Object.freeze({
     id: 'crescent-archive',
     label: '달빛 검증 서가',
     motion: 'breathe',
+    model: 'ludwig',
   }),
   'forest-atelier': Object.freeze({
     id: 'flower-atelier',
     label: '향기 아틀리에 표식',
     motion: 'turn',
+    model: 'anne',
   }),
   'star-warden-observer': Object.freeze({
     id: 'owl-observatory',
     label: '별지기 올빼미 관측대',
     motion: 'observe',
+    model: 'argos',
   }),
 });
 
