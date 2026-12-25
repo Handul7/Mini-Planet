@@ -225,8 +225,8 @@ const inlineScripts = [...index.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/
   .filter((match) => !/\bsrc\s*=/i.test(match[1]) && match[2].trim());
 if (inlineScripts.length) errors.push(`index.html: 실행 가능한 inline script ${inlineScripts.length}개가 있습니다`);
 const scriptPolicy = index.match(/script-src\s+([^;]+);/i)?.[1] || '';
-if (!scriptPolicy || /'unsafe-inline'/.test(scriptPolicy)) {
-  errors.push('index.html: script-src는 local external script만 허용해야 합니다');
+if (scriptPolicy.trim() !== "'self' https://static.cloudflareinsights.com") {
+  errors.push('index.html: script-src는 이 사이트의 파일과 Cloudflare 방문자 통계 스크립트만 허용해야 합니다');
 }
 if (/fonts\.(?:googleapis|gstatic)\.com/i.test(index) || /fonts\.(?:googleapis|gstatic)\.com/i.test(style)) {
   errors.push('외부 Google Fonts 의존성이 남아 있습니다');
