@@ -5,39 +5,39 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=153';
-import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=153';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=153';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=153';
-import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=153';
-import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=153';
-import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=153';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=153';
-import { createStoryDialog } from './story-dialog.js?v=153';
-import { PLACE_STORIES, agentStory } from './stories.js?v=153';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=154';
+import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=154';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=154';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=154';
+import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=154';
+import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=154';
+import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=154';
+import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=154';
+import { createStoryDialog } from './story-dialog.js?v=154';
+import { PLACE_STORIES, agentStory } from './stories.js?v=154';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=153';
+import { createVillageBoard } from './village-board.js?v=154';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=153';
+} from './world/spatial-structure.js?v=154';
 import {
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=153';
+} from './world/harbor-kit.js?v=154';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=153';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=153';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=153';
-import { createNature } from './world/nature.js?v=153';
-import { createSkySystem } from './sky.js?v=153';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=153';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=154';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=154';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=154';
+import { createNature } from './world/nature.js?v=154';
+import { createSkySystem } from './sky.js?v=154';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=154';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=153';
+import { createAgentActivityTools } from './agent-activity.js?v=154';
 import { createPerformanceGovernor } from './performance.js?v=119';
 import { createAgentSeparation } from './agent-separation.js?v=115';
 import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=119';
@@ -49,7 +49,7 @@ import {
   normalizePublicDashboardView,
   selectPublicResultProjection,
 } from './public-dashboard.js?v=70';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=76';
+import { auditLayout, summarizeFleet } from './release-quality.js?v=154';
 import {
   formatResultDate,
   mergePublicResults,
@@ -3564,7 +3564,7 @@ function updateWorldLabels() {
     const distance = camera.position.distanceTo(_labelWorld);
     // The overview looks from far away on purpose; its labels stay crisp.
     const nearFactor = overviewActive() ? 1 : THREE.MathUtils.clamp(1 - (distance - 6) / 24, 0, 1);
-    const opacity = (0.5 + nearFactor * 0.5) * label.alpha;
+    const opacity = (0.88 + nearFactor * 0.12) * label.alpha;
     const scale = 0.85 + nearFactor * 0.15;
     element.hidden = false;
     label.collisionHidden = false;
@@ -3917,7 +3917,7 @@ const npcs = [];
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));     // golden angle
 const N = AGENTS.length;
 AGENTS.forEach((d, i) => {
-  const c = makePerson({ agent: d, label: d.name, coat: d.color });
+  const c = makePerson({ agent: d, label: d.kor, coat: d.color });
   addAgentActivitySignal(c, d.color, d.activityStyle);
   c.userData.agent = d;                          // dashboard record for the status card
   d.npc = c;                                     // back-reference (bubbles, camera focus)
@@ -4545,10 +4545,10 @@ const DASHBOARD_CAM_DIST = 55;
 const MOBILE_DASHBOARD_CAM_DIST = 88.0;
 const MOBILE_INTRO_CAM_DIST = 104.0;
 const EXPLORE_CAM_DIST = 14.2;
-const MOBILE_EXPLORE_CAM_DIST = 29.0;
+const MOBILE_EXPLORE_CAM_DIST = 18.5;
 const DASHBOARD_CAM_PITCH = 0.87;            // looks down on latitude ~12, so the rose crowns the outline
 const EXPLORE_CAM_PITCH = 0.92;
-const MOBILE_EXPLORE_CAM_PITCH = 1.26;
+const MOBILE_EXPLORE_CAM_PITCH = 1.02;
 let camDist = DASHBOARD_CAM_DIST;
 let experienceMode = 'dashboard';
 // A visit opens on the whole planet; the first step brings the camera down to the visitor.
@@ -4587,6 +4587,9 @@ function exploreCameraDistance() {
 function exploreCameraPitch() {
   return innerWidth <= 520 ? MOBILE_EXPLORE_CAM_PITCH : EXPLORE_CAM_PITCH;
 }
+
+const touchOnly = matchMedia('(hover: none), (max-width: 520px)');   // no keyboard to name in a hint
+let exploreFraming = { distance: exploreCameraDistance(), pitch: exploreCameraPitch() };
 
 // Aim near the planet's centre so the whole globe is in frame.
 function dashboardLookHeight() {
@@ -6060,13 +6063,24 @@ addEventListener('resize', () => {
     camDist = document.body.classList.contains('intro-active')
       ? introCameraDistance()
       : dashboardCameraDistance();
+  } else if (!overviewActive()) {
+    // A turned phone keeps the visitor's own zoom, measured against what suits the new shape.
+    const distance = exploreCameraDistance(), pitch = exploreCameraPitch();
+    camDist *= distance / exploreFraming.distance;
+    camPitch += pitch - exploreFraming.pitch;
   }
+  exploreFraming = { distance: exploreCameraDistance(), pitch: exploreCameraPitch() };
 });
 
 // kick off — start the render loop immediately so the intro shows a live world behind it,
 // then enable the Start button and let the user dismiss the intro with a soft fade.
+// The cover lifts once the planet is on screen: labels have no place before the first frame.
+let framesUntilShown = 2;
 const worldLoop = createVisibilityLoop({
-  frame: animate,
+  frame: (dt, elapsed, now) => {
+    animate(dt, elapsed, now);
+    if (framesUntilShown && !--framesUntilShown) document.body.classList.remove('village-loading');
+  },
   blocked: () => webglContextLost,
   onPause: () => { resetTransientControls(); finishEditPointer(true); },
 });
@@ -6106,7 +6120,7 @@ function beginGame(mode = 'dashboard', { cinematic = true } = {}) {
     player.position.copy(playerDir).multiplyScalar(terrainRadius(playerDir) + 0.05);
     snapFollowCamera();
   }
-  document.body.classList.remove('intro-active', 'village-loading');
+  document.body.classList.remove('intro-active');
   const uiRoot = document.querySelector('.ui');
   if (uiRoot) {
     uiRoot.inert = false;
@@ -7062,7 +7076,7 @@ addEventListener('keydown', anyKeyStart);
     dot.style.background = cssHex(a.color);
     const name = document.createElement('span');
     name.className = 'chip-name';
-    name.textContent = a.name;
+    name.textContent = a.kor;
     const state = document.createElement('span');
     state.className = 'chip-state';
     state.textContent = a.status.state;
@@ -7079,7 +7093,7 @@ addEventListener('keydown', anyKeyStart);
       const st = chips[a.key].querySelector('.chip-state');
       if (st) {
         st.textContent = a.status.state;
-        st.style.color = statusColor(a.status.state);
+        st.style.setProperty('--state', statusColor(a.status.state));
       }
       // pulse the chip dot while the agent is actively working
       chips[a.key].classList.toggle('busy', isWorkingStatus(a.status.state));
@@ -7237,8 +7251,8 @@ addEventListener('keydown', anyKeyStart);
     if (opsLinkEl) opsLinkEl.dataset.state = fleet.state;
     if (opsLinkDetailEl) {
       opsLinkDetailEl.textContent = dashboardView.publicationMode === 'static-demo'
-        ? 'sample'
-        : ({ live: 'stream', polling: 'poll', loading: 'bridge', offline: 'retry' })[connectionState] || 'bridge';
+        ? '공개용 샘플'
+        : ({ live: '실시간', polling: '주기 확인', loading: '연결 중', offline: '다시 연결 중' })[connectionState] || '연결 중';
     }
     opsBeaconFleetSummary = fleet;
     syncOpsBeaconStatusVisuals(fleet);
@@ -7307,13 +7321,13 @@ addEventListener('keydown', anyKeyStart);
         const node = makeTeamElement(
           'span',
           'team-handoff-node',
-          (agent?.emoji || '•') + ' ' + (agent?.name || key),
+          (agent?.emoji || '•') + ' ' + (agent?.kor || key),
         );
         if (agent) node.style.setProperty('--node-color', cssHex(agent.color));
         path.appendChild(node);
         if (index < keys.length - 1) path.appendChild(makeTeamElement('i', '', '→'));
       });
-      row.append(path, makeTeamElement('small', '', clean(route.label, 80) || 'handoff'));
+      row.append(path, makeTeamElement('small', '', clean(route.label, 80) || '넘겨주기'));
       container.appendChild(row);
     }
   }
@@ -7321,7 +7335,7 @@ addEventListener('keydown', anyKeyStart);
     const container = el('teamTaskList');
     if (!container) return;
     container.replaceChildren();
-    el('teamTaskCount').textContent = tasks.length + (tasks.length === 1 ? ' task' : ' tasks');
+    el('teamTaskCount').textContent = tasks.length + '건';
     if (!tasks.length) {
       const copy = dashboardView.publicationMode === 'static-demo'
         ? '맥 미니 연결 후 공개 승인된 작업만 이곳에 표시됩니다.'
@@ -7336,7 +7350,7 @@ addEventListener('keydown', anyKeyStart);
       const ownerLabel = makeTeamElement('span', 'team-task-owner');
       const dot = makeTeamElement('i');
       dot.style.background = owner ? cssHex(owner.color) : '#9ba9a7';
-      ownerLabel.append(dot, document.createTextNode((owner?.emoji || '•') + ' ' + (owner?.name || task.ownerAgent || 'Unassigned')));
+      ownerLabel.append(dot, document.createTextNode((owner?.emoji || '•') + ' ' + (owner?.kor || task.ownerAgent || '담당 미정')));
       const state = makeTeamElement('span', 'team-task-status status-' + task.status, taskStatusLabel[task.status] || task.status);
       top.append(ownerLabel, state);
       article.append(top, makeTeamElement('strong', 'team-task-title', task.title));
@@ -7344,7 +7358,7 @@ addEventListener('keydown', anyKeyStart);
       const meta = makeTeamElement('div', 'team-task-meta');
       if (task.riskLevel) meta.appendChild(makeTeamElement('span', 'risk-' + task.riskLevel.toLowerCase(), task.riskLevel));
       const verifier = agentByKey.get(task.verifier);
-      if (task.verifier) meta.appendChild(makeTeamElement('span', '', (verifier?.name || task.verifier) + ' 검증'));
+      if (task.verifier) meta.appendChild(makeTeamElement('span', '', (verifier?.kor || task.verifier) + ' 검증'));
       if (task.dependencyIds.length) meta.appendChild(makeTeamElement('span', '', '의존 ' + task.dependencyIds.length));
       const updated = timeAgo(task.updatedAt);
       if (updated) meta.appendChild(makeTeamElement('span', '', updated.replace(' 갱신', '')));
@@ -7373,12 +7387,12 @@ addEventListener('keydown', anyKeyStart);
       const article = makeTeamElement('article', 'team-approval');
       const top = makeTeamElement('div', 'team-approval-top');
       top.append(
-        makeTeamElement('span', '', (requester?.emoji || '•') + ' ' + (requester?.name || approval.requestedBy || 'Rodi')),
+        makeTeamElement('span', '', (requester?.emoji || '•') + ' ' + (requester?.kor || approval.requestedBy || '로디')),
         makeTeamElement('b', '', approval.riskLevel || 'L4'),
       );
       article.append(top, makeTeamElement('strong', '', approval.actionSummary));
       if (approval.impactSummary) article.appendChild(makeTeamElement('p', '', approval.impactSummary));
-      if (approval.rollbackSummary) article.appendChild(makeTeamElement('small', '', 'ROLLBACK · ' + approval.rollbackSummary));
+      if (approval.rollbackSummary) article.appendChild(makeTeamElement('small', '', '되돌리기 · ' + approval.rollbackSummary));
       container.appendChild(article);
     }
   }
@@ -7798,10 +7812,11 @@ addEventListener('keydown', anyKeyStart);
       const icon = mobileInteractBtn.querySelector('span');
       if (icon) icon.textContent = activeBoatItem || boat ? '⛵' : spot ? spot.story.icon : '⌂';
     }
+    const press = touchOnly.matches ? '눌러서 ' : 'F ';
     const prompt = activeBoatItem || boat
-      ? ['⛵', activeBoatItem ? '배에서 내리기' : '어선 승선', activeBoatItem ? 'F 하선' : 'F 승선']
-      : best ? [svc ? svc.icon || '🚪' : '🚪', svc ? svc.name : `${best.kor}의 집`, 'F 입장']
-        : spot ? [spot.story.icon, spot.story.prompt || spot.story.title, 'F 이야기'] : null;
+      ? ['⛵', activeBoatItem ? '배에서 내리기' : '어선 승선', press + (activeBoatItem ? '하선' : '승선')]
+      : best ? [svc ? svc.icon || '🚪' : '🚪', svc ? svc.name : `${best.kor}의 집`, press + '입장']
+        : spot ? [spot.story.icon, spot.story.prompt || spot.story.title, press + '이야기'] : null;
     if (prompt) {
       const [icon, label, hint] = prompt.map((text, i) => {
         const part = document.createElement(i === 1 ? 'b' : 'span');
@@ -8737,6 +8752,4 @@ if (requestedVisit || !URL_PARAMS.has('dev')) {
   beginGame(dashboardVisit ? 'dashboard' : 'explore', { cinematic: false });
   if (!dashboardVisit) startWelcome();
   if (requestedVisit === 'studio') enterEditMode();
-} else {
-  document.body.classList.remove('village-loading');
 }

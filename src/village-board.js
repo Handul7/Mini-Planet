@@ -44,13 +44,13 @@ export async function createVillageBoard() {
   dialog.setAttribute('aria-labelledby', 'villageBoardTitle');
   dialog.setAttribute('role', 'dialog');
   // User content is assigned only through textContent, value, and canvas text.
-  dialog.innerHTML = `<header><span>VILLAGE NOTES</span><button type="button" id="boardClose" aria-label="게시판 닫기" title="닫기">×</button></header>
+  dialog.innerHTML = `<header><span>게시판</span><button type="button" id="boardClose" aria-label="게시판 닫기" title="닫기">×</button></header>
     <h2 id="villageBoardTitle"></h2><p id="boardBody" class="board-body"></p>
     <form id="boardForm" hidden><label for="boardTitleInput">제목</label><input id="boardTitleInput" maxlength="48" required>
     <label for="boardBodyInput">내용</label><textarea id="boardBodyInput" maxlength="600" rows="8" required></textarea>
-    <div class="board-counter" id="boardCounter"></div><p class="board-storage">수정한 글은 이 브라우저에만 저장됩니다. 공개 배포용 글은 JSON으로 내보낼 수 있습니다.</p>
-    <div class="board-actions"><button type="button" id="boardCancel">취소</button><button type="submit">저장</button></div></form>
-    <div class="board-actions" id="boardReadActions"><button type="button" id="boardReset">기본 글로 복원</button><button type="button" id="boardExport">JSON 내보내기</button><button type="button" id="boardEdit">글 수정</button></div>
+    <div class="board-counter" id="boardCounter"></div><p class="board-storage">쓴 글은 이 브라우저에만 저장되고, 다른 사람에게는 보이지 않습니다.</p>
+    <div class="board-actions"><button type="button" id="boardExport">파일로 내보내기</button><button type="button" id="boardCancel">취소</button><button type="submit">저장</button></div></form>
+    <div class="board-actions" id="boardReadActions"><button type="button" id="boardReset">기본 글로 되돌리기</button><button type="button" id="boardEdit">내 글 쓰기</button></div>
     <p id="boardStatus" class="board-status" role="status" aria-live="polite"></p>`;
   document.body.append(dialog);
   const el = (id) => dialog.querySelector(`#${id}`);
@@ -67,7 +67,7 @@ export async function createVillageBoard() {
   const render = () => {
     el('villageBoardTitle').textContent = content.title || '마을 게시판';
     el('boardBody').textContent = content.body;
-    el('boardReset').disabled = !local;
+    el('boardReset').hidden = !local;
     textures.forEach(draw);
   };
   const editing = (value) => {
@@ -86,7 +86,7 @@ export async function createVillageBoard() {
     if (dialog.open) return;
     opener = document.activeElement;
     editing(false); render();
-    el('boardStatus').textContent = local ? '이 브라우저에 저장된 글' : '공개 기본 글';
+    el('boardStatus').textContent = local ? '이 브라우저에 저장된 내 글입니다.' : '';
     dialog.showModal();
     document.dispatchEvent(new Event('village-board-open'));
   };
@@ -107,10 +107,12 @@ export async function createVillageBoard() {
   el('boardReset').onclick = () => {
     try { localStorage.removeItem(BOARD_STORAGE_KEY); }
     catch { el('boardStatus').textContent = '저장된 글을 복원하지 못했습니다.'; return; }
-    content = defaults; local = false; render(); el('boardStatus').textContent = '공개 기본 글로 복원했습니다.';
+    content = defaults; local = false; render(); el('boardStatus').textContent = '기본 글로 되돌렸습니다.';
   };
   el('boardExport').onclick = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2) + '\n'], { type: 'application/json' }));
+    // The exported file is what config/village-board.json holds for every visitor.
+    const draft = normalizeBoard({ title: el('boardTitleInput').value, body: el('boardBodyInput').value });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2) + '\n'], { type: 'application/json' }));
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'village-board.json'; anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };

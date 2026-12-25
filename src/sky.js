@@ -4,7 +4,7 @@ import { CITIES, WEATHER_PRESETS, weatherFactors, localClock, seoulSeason, solar
 import { createWeatherStore } from './weather-store.js?v=114';
 import { createClimateControls } from './climate-controls.js?v=114';
 import { createSnow } from './snow.js?v=114';
-import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=153';
+import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=154';
 
 /**
  * Owns every atmospheric concern: sky dome, stars, clouds, rain, lighting,
@@ -121,7 +121,8 @@ export function createSkySystem({
     const status = `${locationLabel}${temperature} · ${source}\n${SEASON_SURFACES[season].label} · ${seasonPreset ? '선택한 계절' : '서울 달력 기준'}`;
     if (climateStatus) climateStatus.textContent = status;
     const seasonChip=document.getElementById('seasonChip');
-    if (seasonChip) seasonChip.textContent=SEASON_SURFACES[season].label;
+    // Over the far side the panel follows the city there. It names that city: the season is Seoul's.
+    if (seasonChip) seasonChip.textContent = weather.active === 'seoul' ? SEASON_SURFACES[season].label : CITIES[weather.active].name;
     const toggle = document.getElementById('climateToggle');
     if (toggle) toggle.title = `${status}\n${weatherPreset || current ? description : '날씨 정보 없음'}`;
   }

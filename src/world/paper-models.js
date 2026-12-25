@@ -5,10 +5,10 @@
 // `paper` (coloured by its corners), or a slot that takes its own material, such
 // as `glass`, `glow`, `snow` or the visitor's `coat`.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { applyPaperSurface } from '../paper-style.js?v=153';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=153';
+import { applyPaperSurface } from '../paper-style.js?v=154';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=154';
 
-const FILE = '../../assets/paper/models.bin?v=153';
+const FILE = '../../assets/paper/models.bin?v=154';
 let models = null;
 
 /** Read the packed models once, before anything is built. Tests pass the bytes themselves. */

@@ -81,6 +81,7 @@ test('minimal Pages artifact contains runtime files and excludes development fil
 
     assert.deepEqual(readdirSync(directory).sort(), [
       'LICENSE',
+      '_headers',
       '_redirects',
       'agent-results.json',
       'agent-status.json',

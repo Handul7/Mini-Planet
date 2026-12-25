@@ -40,3 +40,14 @@
 - `?show=rodi,jarvis@180,home-anne` 모델과 돌린 각도
 - `&walk` 걷는 모습, `&night` 밤, `&snow` 겨울
 - `&wear=hair-bun,outfit-cape` 손님 차림
+
+## 아이콘과 로디 얼굴
+
+앱 아이콘, 브라우저 탭 아이콘, 첫 화면의 로디 얼굴은 `art/icon.html`이 같은 모델로 그립니다.
+화면의 그림을 저장해 아래 크기로 줄입니다. 북극성은 늘 장미 바로 위에 둡니다. 작은 탭 아이콘만 옆으로 비켜 둡니다.
+
+| 주소 | 쓰는 곳 |
+|------|---------|
+| `?shot=planet&size=2048` | `assets/icons/`의 512, 192, 180 |
+| `?shot=mark&size=2048` | `favicon.ico`의 16, 32, 48, 64 |
+| `?shot=rodi&size=1344` | `assets/home/rodi-face.webp` 156×168 |

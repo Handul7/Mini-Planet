@@ -39,7 +39,7 @@ test('static demo is explicitly labeled and keeps full sample coverage', () => {
     agents: [{ key: 'rodi', state: '대기 중' }, { key: 'jarvis', state: '대기 중' }],
   });
   assert.equal(fleet.state, 'demo');
-  assert.equal(fleet.stateLabel, 'DEMO');
+  assert.equal(fleet.stateLabel, '데모');
   assert.equal(fleet.coverageLabel, '2/2');
 });
 

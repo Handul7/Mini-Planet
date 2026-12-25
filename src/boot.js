@@ -41,12 +41,12 @@ if (ownerPage) {
 if (worldPage) {
   document.body.classList.remove('home-active');
   document.getElementById('planetHome').hidden = true;
-  import(`./main.js?${dev ? `dev=${Date.now()}` : 'v=153'}`).catch((error) => {
+  import(`./main.js?${dev ? `dev=${Date.now()}` : 'v=154'}`).catch((error) => {
     console.error('Mini Planet boot failed', error);
     showDirectory();
     const notice = document.createElement('p');
     notice.className = 'world-fallback';
-    notice.textContent = '이 기기에서 3D 마을을 열 수 없어 서비스 목록을 표시했어요.';
+    notice.textContent = '이 기기에서 3D 행성을 열 수 없어 서비스 목록을 표시했어요.';
     document.querySelector('.home-mast')?.after(notice);
     document.getElementById('serviceDirectory')?.scrollIntoView();
   });

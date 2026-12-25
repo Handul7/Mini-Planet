@@ -26,7 +26,8 @@
 <meta id="twitterDescription" name="twitter:description" content="한들의 홈페이지 미니플랜츠. 손님 아바타로 종이 행성을 산책하고, 서비스와 에이전트 관제실을 찾아가세요." />
 <meta id="twitterImage" name="twitter:image" content="https://handul.dev/assets/social/og-image.png" />
 
-<!-- Content Security Policy (delivered via meta since static hosts can't set headers).
+<!-- Content Security Policy. Who may frame the page is set by the _headers file that
+     scripts/build-site.mjs writes: browsers ignore that rule in a meta tag.
      Runtime code and visual assets are local; only the optional Open-Meteo
      weather API is allowed remotely. No eval, no arbitrary remote scripts. -->
 <meta http-equiv="Content-Security-Policy" content="
@@ -40,7 +41,6 @@
   worker-src 'self' blob:;
   base-uri 'self';
   object-src 'none';
-  frame-ancestors 'none';
 " />
 
 <title>Handul Mini Planet | 한들의 미니플랜츠</title>
@@ -48,11 +48,11 @@
 <link rel="icon" href="favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="manifest.json" />
-<link id="appStyles" rel="stylesheet" href="src/style.css?v=153" />
-<link rel="stylesheet" href="src/home.css?v=153" />
+<link id="appStyles" rel="stylesheet" href="src/style.css?v=154" />
+<link rel="stylesheet" href="src/home.css?v=154" />
 </head>
 <body class="intro-active village-loading">
-<div id="villageLoading" role="status"><span class="loading-star" aria-hidden="true">✷</span><span>종이 마을을 펼치는 중…</span></div>
+<div id="villageLoading" role="status"><span class="loading-star" aria-hidden="true">✷</span><span>종이 행성을 펼치는 중…</span></div>
 <main id="planetHome" class="planet-home">
   <div class="home-page">
     <header class="home-mast">
@@ -63,7 +63,7 @@
       <div class="cover-copy">
         <p class="cover-author">한들의 종이 행성</p>
         <h1 id="homeTitle">Mini<br><em>Planet</em><span aria-hidden="true">.</span></h1>
-        <p class="cover-description">로디가 반기는 작은 항구 마을이에요.<br>종이 골목을 걷고, 한들이 만든 서비스를 만나보세요.</p>
+        <p class="cover-description">로디가 반기는 작은 종이 행성이에요.<br>북극성을 따라 걷고, 한들이 만든 서비스를 만나보세요.</p>
         <div class="cover-actions"><a class="walk-link" href="?visit=walk">손님으로 산책하기 <b aria-hidden="true">→</b></a><a class="directory-link" href="#serviceDirectory">서비스 보기 <span aria-hidden="true">↓</span></a></div>
       </div>
       <figure class="rodi-plate">
@@ -128,7 +128,7 @@
 
 <div class="ui" aria-hidden="true" inert>
   <div class="hud card">
-    <a class="brand planet-return" href="./" aria-label="미니플랜츠 홈으로"><span class="planet-byline">한들의 종이 마을</span><span class="village-title" lang="en">Mini Planet<span>.</span></span></a>
+    <a class="brand planet-return" href="./" aria-label="미니플랜츠 홈으로"><span class="planet-byline">한들의 종이 행성</span><span class="village-title" lang="en">Mini Planet<span>.</span></span></a>
     <a class="village-directory" href="?visit=directory#serviceDirectory">서비스 목록 ↗</a>
     <div class="task">에이전트의 <b>상태와 작업</b>을 지켜보세요. 에이전트 카드는 현재 일, 집은 연결된 <b>결과 서비스</b>를 보여줍니다.</div>
     <p class="village-instruction">행성을 돌려 보고, 집을 누르거나 걸어서 놀러 가세요.</p>
@@ -186,7 +186,7 @@
     <div class="paper-kicker">VISITOR CHECKLIST</div>
     <h2 id="guideTitle">작은 행성 둘러보기</h2>
     <ol class="visit-list">
-      <li data-visit="explore"><span class="visit-check">1</span><span><b>행성을 산책하기</b><small>탐험 모드에서 마을을 둘러보세요.</small></span></li>
+      <li data-visit="explore"><span class="visit-check">1</span><span><b>행성을 산책하기</b><small>탐험 모드에서 행성을 둘러보세요.</small></span></li>
       <li data-visit="agent"><span class="visit-check">2</span><span><b>공명자 만나기</b><small>에이전트를 눌러 현재 상태를 확인하세요.</small></span></li>
       <li data-visit="service"><span class="visit-check">3</span><span><b>서비스 문 열기</b><small>집을 누르거나 문 앞에서 F를 누르세요.</small></span></li>
     </ol>
@@ -372,10 +372,10 @@
   </div>
 
   <section class="ops-strip card" id="opsStrip" aria-label="에이전트 운영 요약">
-    <div><span>FLEET</span><strong id="opsFleet">0/6</strong><small>coverage</small></div>
-    <div><span>ACTIVE</span><strong id="opsActive">0</strong><small>agents</small></div>
-    <div><span>APPROVAL</span><strong id="opsApproval">0</strong><small>pending</small></div>
-    <div class="ops-link" id="opsLink" data-state="loading"><span>LINK</span><strong id="opsPipeline">CONNECT</strong><small id="opsLinkDetail">bridge</small></div>
+    <div><span>에이전트</span><strong id="opsFleet">0/6</strong><small>표시 중</small></div>
+    <div><span>작업 중</span><strong id="opsActive">0</strong><small>명</small></div>
+    <div><span>승인 대기</span><strong id="opsApproval">0</strong><small>건</small></div>
+    <div class="ops-link" id="opsLink" data-state="loading"><span>연결 상태</span><strong id="opsPipeline">연결 중</strong><small id="opsLinkDetail">확인하는 중</small></div>
   </section>
 
   <div class="agent-card card" id="agentCard" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="agentName" inert>
@@ -397,10 +397,10 @@
     </div>
     <div class="agent-responsibilities" id="agentResponsibilities" aria-label="핵심 책임"></div>
     <details class="agent-profile-notes" id="agentProfileNotes">
-      <summary>PERSONA NOTES</summary>
-      <div><b>VOICE</b><span id="agentVoiceTraits"></span></div>
-      <div><b>VALUES</b><span id="agentValues"></span></div>
-      <div><b>HOME</b><span id="agentResultSpace"></span></div>
+      <summary>성격과 말투</summary>
+      <div><b>말투</b><span id="agentVoiceTraits"></span></div>
+      <div><b>가치</b><span id="agentValues"></span></div>
+      <div><b>집</b><span id="agentResultSpace"></span></div>
     </details>
     <div class="agent-status-row">
       <span class="agent-state" id="agentState">대기 중</span>
@@ -422,7 +422,7 @@
       <i><b id="agentProgressBar"></b></i>
     </div>
     <a class="agent-result" id="agentResult" target="_blank" rel="noopener noreferrer" hidden>
-      <span>RECENT RESULT ↗</span>
+      <span>최근 결과 ↗</span>
       <strong id="agentResultTitle"></strong>
       <small id="agentResultSummary"></small>
     </a>
@@ -433,7 +433,7 @@
     <button class="agent-close" id="teamOverviewClose" aria-label="팀 흐름 닫기">✕</button>
     <header class="team-panel-head">
       <div>
-        <div class="team-panel-kicker">RODI TEAM · READ ONLY</div>
+        <div class="team-panel-kicker">로디의 팀 · 읽기 전용</div>
         <h2 id="teamOverviewTitle">팀 흐름</h2>
       </div>
       <span class="team-panel-source" id="teamPanelSource">정적 상태</span>
@@ -441,15 +441,15 @@
     <p class="team-panel-summary" id="teamPanelSummary"></p>
 
     <div class="team-metrics" aria-label="팀 요약">
-      <div><span>TEAM</span><strong id="teamMetricAgents">6</strong><small>agents</small></div>
-      <div><span>ACTIVE</span><strong id="teamMetricActive">0</strong><small>now</small></div>
-      <div><span>APPROVAL</span><strong id="teamMetricApprovals">0</strong><small>pending</small></div>
-      <div><span>HEALTH</span><strong id="teamMetricHealth">준비</strong><small>runtime</small></div>
+      <div><span>팀</span><strong id="teamMetricAgents">6</strong><small>명</small></div>
+      <div><span>작업 중</span><strong id="teamMetricActive">0</strong><small>명</small></div>
+      <div><span>승인 대기</span><strong id="teamMetricApprovals">0</strong><small>건</small></div>
+      <div><span>연결</span><strong id="teamMetricHealth">준비</strong><small></small></div>
     </div>
 
     <section class="team-section team-network-section" aria-labelledby="teamNetworkTitle">
       <div class="team-section-head">
-        <h3 id="teamNetworkTitle">AGENT NETWORK</h3>
+        <h3 id="teamNetworkTitle">에이전트</h3>
         <span id="teamNetworkSummary">0 / 6 확인</span>
       </div>
       <div class="team-network" id="teamNetwork"></div>
@@ -457,7 +457,7 @@
 
     <section class="team-section" aria-labelledby="teamHandoffTitle">
       <div class="team-section-head">
-        <h3 id="teamHandoffTitle">HANDOFF ROUTES</h3>
+        <h3 id="teamHandoffTitle">일을 넘기는 순서</h3>
         <span>역할 계약</span>
       </div>
       <div class="team-handoffs" id="teamHandoffs"></div>
@@ -466,15 +466,15 @@
     <div class="team-columns">
       <section class="team-section team-task-section" aria-labelledby="teamTaskTitle">
         <div class="team-section-head">
-          <h3 id="teamTaskTitle">TASK FLOW</h3>
-          <span id="teamTaskCount">0 tasks</span>
+          <h3 id="teamTaskTitle">진행 중인 작업</h3>
+          <span id="teamTaskCount">0건</span>
         </div>
         <div class="team-task-list" id="teamTaskList"></div>
       </section>
       <section class="team-section team-approval-section" aria-labelledby="teamApprovalTitle">
         <div class="team-section-head">
-          <h3 id="teamApprovalTitle">APPROVAL INBOX</h3>
-          <span>L4 read only</span>
+          <h3 id="teamApprovalTitle">승인 대기</h3>
+          <span>읽기 전용</span>
         </div>
         <div class="team-approval-list" id="teamApprovalList"></div>
       </section>
@@ -533,6 +533,6 @@
   <button id="appNoticeAction" type="button" hidden></button>
 </div>
 
-<script type="module" src="src/boot.js?v=153"></script>
+<script type="module" src="src/boot.js?v=154"></script>
 </body>
 </html>

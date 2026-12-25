@@ -78,9 +78,9 @@ export function summarizeFleet({
   else if (connectionState === 'loading') state = 'loading';
 
   const stateLabel = ({
-    demo: 'DEMO', healthy: 'ONLINE', loading: 'CONNECT', stale: 'STALE',
-    offline: 'OFFLINE', incomplete: 'PARTIAL', error: 'ERROR', degraded: 'CHECK',
-  })[state] || 'CHECK';
+    demo: '데모', healthy: '정상', loading: '연결 중', stale: '오래됨',
+    offline: '끊김', incomplete: '일부 연결', error: '오류', degraded: '확인 필요',
+  })[state] || '확인 필요';
 
   return {
     expected,

@@ -8,6 +8,7 @@ const errors = [];
 
 const expectedTopLevel = new Set([
   'LICENSE',
+  '_headers',
   '_redirects',
   'services',
   'agent-results.json',
@@ -64,6 +65,7 @@ for (const entry of forbiddenTopLevel) {
 
 for (const relative of [
   'services/local-lab/index.html',
+  '_headers',
   '_redirects',
   'index.html',
   'manifest.json',

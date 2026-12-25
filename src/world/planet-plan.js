@@ -9,7 +9,7 @@
 //
 // Longitude 0 faces the opening camera and longitude grows to the right (east).
 // Everything here is plain data so terrain, nature and layout agree with each other.
-import { PLANET_RADIUS } from './world-scale.js?v=153';
+import { PLANET_RADIUS } from './world-scale.js?v=154';
 
 const DEG = Math.PI / 180;
 const unit = ([x, y, z]) => {
@@ -96,9 +96,9 @@ export const BRIDGES = Object.freeze([[place(10, 27), place(11, 38), 1.7]]);
 // ---- Landmarks that belong to the scenery ----------------------------------
 // [place, height, base radius] in world units
 export const PEAKS = Object.freeze([
-  // The tallest stand to either side of the rose, so she keeps the sky behind her.
-  [place(58, 150), 3.9, 1.85], [place(58, -168), 2.9, 1.4], [place(45, 135), 2.6, 1.4],
-  [place(31, 137), 1.9, 1.05], [place(69, 168), 1.4, 0.8],
+  // None stands straight behind the rose as the planet is first seen, so she keeps the sky to herself.
+  [place(58, 150), 3.9, 1.85], [place(42, -166), 2, 1], [place(45, 135), 2.6, 1.4],
+  [place(31, 137), 1.9, 1.05],
 ]);
 export const MESAS = Object.freeze([
   [place(47, 80), 2.3, 1.0], [place(33, 90), 2.8, 1.05], [place(45, 62), 1.35, 0.8],

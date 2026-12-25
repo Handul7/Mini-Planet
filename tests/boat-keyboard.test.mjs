@@ -51,6 +51,7 @@ test('holding a key, browser shortcuts and typing in UI never toggle the boat', 
   assert.equal(textControls.count(), 0);
 });
 
-test('visible boat shortcut labels remain F', () => {
-  assert.ok(source.includes("activeBoatItem ? 'F 하선' : 'F 승선'"));
+test('the boat hint names the F key, or a tap where there is no keyboard', () => {
+  assert.ok(source.includes("touchOnly.matches ? '눌러서 ' : 'F '"));
+  assert.ok(source.includes("press + (activeBoatItem ? '하선' : '승선')"));
 });

@@ -13,8 +13,8 @@
   ],
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#dceff7",
-  "theme_color": "#81bfbc",
+  "background_color": "#0a0f28",
+  "theme_color": "#0a0f28",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",

@@ -80,8 +80,11 @@ const lab = labRedirect(new URL('../', import.meta.url));
 mkdirSync(resolve(output, 'services/local-lab'), { recursive: true });
 writeFileSync(resolve(output, 'services/local-lab/index.html'), lab.html);
 writeFileSync(resolve(output, '_redirects'), `/services/local-lab/ ${lab.upstream} 302\n`);
-stats.files += 2;
-stats.bytes += Buffer.byteLength(lab.html) + Buffer.byteLength(`/services/local-lab/ ${lab.upstream} 302\n`);
+// Other sites may not put the planet in a frame; browsers only accept this rule as a header.
+const headers = "/*\n  Content-Security-Policy: frame-ancestors 'self'\n  X-Frame-Options: SAMEORIGIN\n";
+writeFileSync(resolve(output, '_headers'), headers);
+stats.files += 3;
+stats.bytes += Buffer.byteLength(lab.html) + Buffer.byteLength(headers) + Buffer.byteLength(`/services/local-lab/ ${lab.upstream} 302\n`);
 
 console.log(`정적 배포본 생성: ${output}`);
 console.log(`공개 파일 ${stats.files}개 · ${(stats.bytes / 1024 / 1024).toFixed(2)} MiB`);
