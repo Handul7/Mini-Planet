@@ -28,7 +28,7 @@ test('a broken download is reported instead of drawn', () => {
 test('every model unfolds into exactly the corners it was packed with, from a small file', async () => {
   const packed = await readFile(new URL('../assets/paper/models.bin', import.meta.url));
   assert.ok(packed.length < 900 * 1024, `models.bin is ${Math.round(packed.length / 1024)} KB`);
-  const { loadPaperModels, paperGeometry } = await import('../src/world/paper-models.js?v=159');
+  const { loadPaperModels, paperGeometry } = await import('../src/world/paper-models.js?v=160');
   const models = await loadPaperModels(packed);
   let parts = 0;
   for (const [name, list] of models) for (const part of list) {

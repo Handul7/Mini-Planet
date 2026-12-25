@@ -138,7 +138,7 @@ and up to six sanitized recent results without adding another central building.
 | Look / Zoom | Drag / Wheel | Drag / Pinch | Right stick |
 | Agent card | Click an agent, team bar, or press `1`–`6` | Tap | — |
 | Ambient sound | `♬` in the weather chip (muted by default) | Tap `♬` | — |
-| Edit mode | Header `편집`, intro button, or `E` | Header `편집` or the pencil tile | — |
+| Edit mode | Header `편집` or `E` | Header `편집` or the pencil tile | — |
 
 **Edit mode:** click to select, drag to move, `[` `]` rotate, `-` `=` scale,
 `Ctrl+D`/⧉ duplicate, `Delete` remove, `Ctrl/⌘+Z` undo and `Ctrl/⌘+Shift+Z` redo
@@ -259,7 +259,7 @@ The home-based exhibition direction is recorded in
 │   │   ├── places.js       # plaza, shelter, lookout, boats, landmarks
 │   │   ├── nature.js       # plants per region, seasons, mountains
 │   │   └── harbor-kit.js   # curbs, hedges, and quay rails
-│   └── style.css           # UI styling (HUD, cards, team bar, service panel, editor, intro)
+│   └── style.css           # UI styling (HUD, cards, team bar, service panel, editor)
 ├── config/
 │   ├── agents.json         # the roster — edit me!
 │   ├── services.json       # house→service map — edit me!

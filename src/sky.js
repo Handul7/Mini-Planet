@@ -4,8 +4,8 @@ import { CITIES, WEATHER_PRESETS, weatherFactors, localClock, seoulSeason, solar
 import { createWeatherStore } from './weather-store.js?v=114';
 import { createClimateControls } from './climate-controls.js?v=114';
 import { createSnow } from './snow.js?v=114';
-import { createConstellations } from './constellations.js?v=159';
-import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=159';
+import { createConstellations, skyMoment, highestTonight } from './constellations.js?v=160';
+import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=160';
 
 /**
  * Owns every atmospheric concern: sky dome, stars, clouds, rain, lighting,
@@ -29,7 +29,6 @@ export function createSkySystem({
   scene.fog = new THREE.FogExp2(theme.world.space.mid, 0.0012);
 
   const skyMaterial = createSkyDome(scene, theme, skyPaper);
-  const stars = createStars(scene);
   const constellations = createConstellations(scene);
   const air = createAir(scene, radius);
   const clouds = createClouds(scene, radius);
@@ -184,7 +183,6 @@ export function createSkySystem({
     celestial.sunHalo.material.opacity = 0.38 * day;
     celestial.moon.material.opacity = 0.90 * (1 - day);
     celestial.moonHalo.material.opacity = 0.18 * (1 - day);
-    stars.uniforms.glow.value = 0.80 + (1 - day) * 0.20;
 
     renderer.toneMappingExposure = 1.14 + day * 0.02
       - weatherVisual.cloud * 0.025
@@ -291,13 +289,11 @@ export function createSkySystem({
     updateClimate(elapsed);
     updateWeatherPanel(elapsed);
     updateDayNight(dt);
-    stars.uniforms.time.value = reducedMotion.matches ? 0 : elapsed;
-    stars.uniforms.pixels.value = renderer.getPixelRatio?.() || 1;
     updateWeatherVisuals(dt, elapsed, lastPlayerDirection);
     updateCelestialAnchors(polaris);
-    const lens = walkingLens();
-    constellations.update({ camera, polaris, lens, glow: stars.uniforms.glow.value, time: stars.uniforms.time.value,
-      pixels: stars.uniforms.pixels.value, names: THREE.MathUtils.smoothstep(lens, 0.8, 1) });
+    constellations.update({ camera, polaris, lens: walkingLens(), night: 1 - visibleDayFactor,
+      time: reducedMotion.matches ? 0 : elapsed, pixels: renderer.getPixelRatio?.() || 1,
+      moment: skyMoment(now(), seasonPreset), dt, planet: radius, calm: reducedMotion.matches });
   }
 
   function updateEdit(dt, elapsed = 0) {
@@ -402,6 +398,10 @@ export function createSkySystem({
       moon: celestial.moon,
       polaris: celestial.polaris,
     },
+    constellations,
+    /** What Seoul's sky holds now, or by day tonight. */
+    tonight: () => ({ night: Math.abs(localClock(now()).hour - 12) >= 6, season: SEASON_SURFACES[season].label,
+      constellation: `${highestTonight(skyMoment(now(), seasonPreset))}자리` }),
   };
 }
 
@@ -447,58 +447,6 @@ function createSkyDome(scene, theme, skyPaper) {
     fog: false,
   });
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), material));
-  return material;
-}
-
-// Stars of different sizes and tints, denser along one faint milky band.
-function createStars(scene) {
-  let seed = 20431;
-  const random = () => {
-    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const count = 2600, distance = 250;
-  const positions = new Float32Array(count * 3), look = new Float32Array(count * 2), colors = new Float32Array(count * 3);
-  const band = new THREE.Vector3(0.42, 0.80, -0.43).normalize(), v = new THREE.Vector3(), c = new THREE.Color();
-  const tints = [0xffffff, 0xfff1d0, 0xcfe0ff, 0xffdcc8];
-  for (let i = 0; i < count; i++) {
-    v.set(random() * 2 - 1, random() * 2 - 1, random() * 2 - 1).normalize();
-    if (i % 3 === 0) v.addScaledVector(band, -v.dot(band) * (0.82 + random() * 0.16)).normalize();
-    v.multiplyScalar(distance).toArray(positions, i * 3);
-    const bright = Math.pow(random(), 7);
-    look[i * 2] = 1.5 + random() * 1.3 + bright * 4.2;      // size in pixels
-    look[i * 2 + 1] = random() * Math.PI * 2;               // twinkle phase
-    c.set(tints[Math.floor(random() * tints.length)]).multiplyScalar(0.60 + 0.55 * random()).toArray(colors, i * 3);
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute('look', new THREE.BufferAttribute(look, 2));
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const material = new THREE.ShaderMaterial({
-    uniforms: { glow: { value: 1 }, time: { value: 0 }, pixels: { value: 1 } },
-    vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
-    vertexShader: `
-      attribute vec2 look;
-      uniform float time, pixels;
-      varying vec3 vColor;
-      void main(){
-        vColor = color * (0.80 + 0.20 * sin(time * 0.9 + look.y));
-        gl_PointSize = look.x * pixels;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform float glow;
-      varying vec3 vColor;
-      void main(){
-        float d = length(gl_PointCoord - 0.5) * 2.0;
-        gl_FragColor = vec4(vColor * glow, smoothstep(1.0, 0.25, d));
-      }
-    `,
-  });
-  const points = new THREE.Points(geometry, material);
-  points.name = 'stars';
-  scene.add(points);
   return material;
 }
 

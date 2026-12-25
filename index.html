@@ -50,8 +50,8 @@
 <link rel="icon" href="favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="manifest.json" />
-<link id="appStyles" rel="stylesheet" href="src/style.css?v=159" />
-<link rel="stylesheet" href="src/home.css?v=159" />
+<link id="appStyles" rel="stylesheet" href="src/style.css?v=160" />
+<link rel="stylesheet" href="src/home.css?v=160" />
 </head>
 <body class="intro-active village-loading">
 <div id="villageLoading" role="status"><span class="loading-star" aria-hidden="true">✷</span><span>종이 행성을 펼치는 중…</span><span id="loadingHelp" hidden>조금 오래 걸리고 있어요. <a href="">다시 불러오기</a> · <a href="?visit=directory">서비스 목록 보기</a></span></div>
@@ -69,7 +69,7 @@
         <div class="cover-actions"><a class="walk-link" href="?visit=walk">손님으로 산책하기 <b aria-hidden="true">→</b></a><a class="directory-link" href="#serviceDirectory">서비스 보기 <span aria-hidden="true">↓</span></a></div>
       </div>
       <figure class="rodi-plate">
-        <div class="island-window" role="group" aria-label="서비스로 연결되는 행성 지도"><div class="island-map"><img src="assets/home/planet-cover.webp" loading="lazy" decoding="async" width="1200" height="630" alt="북극성과 북두칠성, 카시오페이아 아래 집과 바다가 펼쳐진 한들의 미니 행성">
+        <div class="island-window" role="group" aria-label="서비스로 연결되는 행성 지도"><div class="island-map"><img src="assets/home/planet-cover.webp" loading="lazy" decoding="async" width="1200" height="630" alt="북극성과 별들 아래 집과 바다가 펼쳐진 한들의 미니 행성">
           <!-- map-doors:start -->
           <a class="map-door map-yul" href="https://insu.handul.dev/" aria-label="이음 열기"><span>이음</span></a>
           <a class="map-door map-jarvis" href="https://kyoboai.handul.dev/" aria-label="교보 뉴스브리핑 열기"><span>교보 뉴스브리핑</span></a>
@@ -106,26 +106,19 @@
   <p class="home-noscript">서비스 링크는 그대로 열 수 있어요. 3D 산책은 JavaScript가 필요해요.</p>
 </noscript>
 
-<!-- Public landing: the live 3D planet stays visible behind this lightweight title layer. -->
+<!-- The first screen: a title and three ways in, with the planet turning beside them. The links
+     work before the planet has loaded; src/boot.js keeps a choice made early. -->
 <div id="intro">
-  <div class="intro-content">
-    <div class="intro-kicker" id="introKicker">A LIVING AGENT VILLAGE</div>
-    <h1 id="introTitle"><span>HANDUL</span><span>MINI PLANET</span></h1>
-    <p id="introDescription">여섯 공명자가 일하고 결과를 쌓아가는 작은 종이 행성. 관제 화면에서 상태와 작업물을 천천히 지켜보세요.</p>
-    <div class="intro-actions">
-      <button class="start" id="startBtn" disabled>행성 빚는 중…</button>
-      <button class="dashboard-enter" id="exploreModeBtn" disabled>손님으로 산책하기</button>
-    </div>
-    <p class="intro-disclosure" id="introDisclosure">정적 데모 · 맥 미니 미연결 · 상태와 결과는 공개용 샘플입니다.</p>
-    <details class="intro-tools" data-owner-edit hidden>
-      <summary>행성 관리</summary>
-      <button class="edit-enter" id="editModeBtn">✏️ 편집 모드</button>
-      <p class="edit-storage-note">이 편집은 현재 브라우저에만 저장되며 공개 홈페이지 원본은 변경하지 않습니다.</p>
-    </details>
-    <div class="loading" id="introLoading" aria-live="polite">종이 행성을 펼치는 중…</div>
-    <button class="boot-retry" id="bootRetryBtn" type="button" hidden>다시 불러오기</button>
-  </div>
-  <a class="world-return" href="./">← 홈페이지</a><div class="intro-hint"><span>CLICK</span> 에이전트 보기 <i></i><span>WASD / 방향키</span> 직접 산책</div>
+  <header class="start-title">
+    <p>한들의 종이 행성</p>
+    <h1>Mini <span>Planet<i aria-hidden="true">.</i></span></h1>
+  </header>
+  <nav class="start-menu" aria-label="시작 메뉴">
+    <a href="?visit=walk" data-enter="explore"><span aria-hidden="true">✦</span><b>행성 산책하기</b><small>북극성을 따라 장미까지 걸어요</small><i aria-hidden="true">→</i></a>
+    <a href="?visit=directory#serviceDirectory"><span aria-hidden="true">✦</span><b>서비스 둘러보기</b><small>한들이 만든 서비스를 바로 열어요</small><i aria-hidden="true">→</i></a>
+    <a href="?visit=agents" data-enter="dashboard"><span aria-hidden="true">✦</span><b>여섯 공명자 만나기</b><small>에이전트의 일과 결과 샘플을 살펴봐요</small><i aria-hidden="true">→</i></a>
+  </nav>
+  <p class="start-sky" id="startSky" role="status">종이 행성을 펼치는 중…</p>
 </div>
 
 <div class="ui" aria-hidden="true" inert>
@@ -193,6 +186,7 @@
       <li data-visit="service"><span class="visit-check">3</span><span><b>서비스 문 열기</b><small>집을 누르거나 문 앞에서 F를 누르세요.</small></span></li>
     </ol>
     <div class="visit-progress"><span id="visitProgressText">0 / 3 완료</span><i><b id="visitProgressBar"></b></i></div>
+    <p class="guide-note" id="publicationNote">정적 데모 · 맥 미니 미연결 · 상태와 결과는 공개용 샘플입니다.</p>
     <nav class="public-links" id="publicLinks" hidden aria-label="외부 링크">
       <a id="homepageLink" hidden>홈페이지 ↗</a>
       <a id="githubLink" hidden>GitHub ↗</a>
@@ -535,6 +529,6 @@
   <button id="appNoticeAction" type="button" hidden></button>
 </div>
 
-<script type="module" src="src/boot.js?v=159"></script>
+<script type="module" src="src/boot.js?v=160"></script>
 </body>
 </html>

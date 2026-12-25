@@ -64,10 +64,10 @@ test('social image and install icons use production pixel dimensions', () => {
   assert.equal(favicon.subarray(0, 4).toString('hex'), '00000100');
 });
 
-test('public editor repeats the browser-only persistence boundary', () => {
+test('the editor says that its changes stay in this browser, and the page that its agents are samples', () => {
   const index = read('index.html');
   const notice = '이 편집은 현재 브라우저에만 저장되며 공개 홈페이지 원본은 변경하지 않습니다.';
-  assert.equal(index.split(notice).length - 1, 2);
+  assert.equal(index.split(notice).length - 1, 1);
   assert.match(index, /정적 데모 · 맥 미니 미연결 · 상태와 결과는 공개용 샘플입니다\./);
 });
 

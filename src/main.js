@@ -5,42 +5,42 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=159';
-import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=159';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=159';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=159';
-import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=159';
-import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=159';
-import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=159';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=159';
-import { createStoryDialog } from './story-dialog.js?v=159';
-import { PLACE_STORIES, agentStory } from './stories.js?v=159';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=160';
+import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=160';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=160';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=160';
+import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=160';
+import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=160';
+import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=160';
+import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=160';
+import { createStoryDialog } from './story-dialog.js?v=160';
+import { PLACE_STORIES, agentStory } from './stories.js?v=160';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=159';
+import { createVillageBoard } from './village-board.js?v=160';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=159';
+} from './world/spatial-structure.js?v=160';
 import {
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=159';
+} from './world/harbor-kit.js?v=160';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=159';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=159';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=159';
-import { createNature } from './world/nature.js?v=159';
-import { createSkySystem } from './sky.js?v=159';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=159';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=160';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=160';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=160';
+import { createNature } from './world/nature.js?v=160';
+import { createSkySystem } from './sky.js?v=160';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=160';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=159';
-import { createPerformanceGovernor } from './performance.js?v=159';
+import { createAgentActivityTools } from './agent-activity.js?v=160';
+import { createPerformanceGovernor } from './performance.js?v=160';
 import { createAgentSeparation } from './agent-separation.js?v=115';
-import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=159';
+import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=160';
 import {
   cleanPublicText,
   evaluateSnapshotFreshness,
@@ -49,7 +49,7 @@ import {
   normalizePublicDashboardView,
   selectPublicResultProjection,
 } from './public-dashboard.js?v=70';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=159';
+import { auditLayout, summarizeFleet } from './release-quality.js?v=160';
 import {
   formatResultDate,
   mergePublicResults,
@@ -140,7 +140,6 @@ let TEAM_CONFIG = {
 };
 let SITE_CONFIG = {
   title: 'Handul Mini Planet',
-  kicker: 'A LIVING AGENT VILLAGE',
   description: '여섯 공명자가 일하고 결과를 쌓아가는 작은 종이 행성. 관제 화면에서 상태와 작업물을 천천히 지켜보세요.',
   metaDescription: '여섯 AI 에이전트의 작업 상태와 결과물을 보여주는 인터랙티브 3D 종이 행성 대시보드.',
   publicUrl: '', homepageUrl: '', githubUrl: '',
@@ -196,10 +195,9 @@ try {
   };
 } catch (_) { /* optional until the Hermes bridge is enabled */ }
 
-const introDisclosure = document.getElementById('introDisclosure');
-if (introDisclosure) {
-  const publication = RUNTIME_CONFIG.publication || {};
-  introDisclosure.textContent = [publication.label, publication.notice].filter(Boolean).join(' · ');
+{
+  const { label, notice } = RUNTIME_CONFIG.publication || {};
+  document.getElementById('publicationNote').textContent = [label, notice].filter(Boolean).join(' · ');
 }
 try {
   const resultCfg = await fetchJSON(RUNTIME_CONFIG.results.snapshotUrl || 'agent-results.json');
@@ -278,7 +276,7 @@ const {
 const app = document.getElementById('app');
 const emojibarEl = document.getElementById('emojibar');
 const intro = document.getElementById('intro');
-const startBtn = document.getElementById('startBtn');
+const startScreenOpen = () => document.body.classList.contains('intro-active');
 const wxIconEl = document.getElementById('wxIcon');
 const wxTempEl = document.getElementById('wxTemp');
 const wxTimeEl = document.getElementById('wxTime');
@@ -315,17 +313,6 @@ function showAppNotice(message, { actionLabel = '', onAction = null, sticky = fa
   const title = safe(SITE_CONFIG.title, 'Handul Mini Planet');
   const description = safe(SITE_CONFIG.metaDescription, SITE_CONFIG.description);
   document.title = `${title} | 한들의 미니플랜츠`;
-  document.getElementById('introKicker').textContent = safe(SITE_CONFIG.kicker, 'A LIVING AGENT VILLAGE');
-  const titleWords = title.split(/\s+/);
-  const titleEl = document.getElementById('introTitle');
-  if (titleEl) {
-    const first = document.createElement('span');
-    const rest = document.createElement('span');
-    first.textContent = (titleWords.shift() || 'HANDUL').toUpperCase();
-    rest.textContent = (titleWords.join(' ') || 'MINI PLANET').toUpperCase();
-    titleEl.replaceChildren(first, rest);
-  }
-  document.getElementById('introDescription').textContent = safe(SITE_CONFIG.description);
   for (const selector of ['#siteDescription', '#ogDescription', '#twitterDescription']) {
     document.querySelector(selector)?.setAttribute('content', description);
   }
@@ -3272,7 +3259,7 @@ function createWorldLabel(text, {
     element.type = 'button';
     element.classList.add('interactive');
     element.setAttribute('aria-label', text);
-    element.inert = document.body.classList.contains('intro-active');
+    element.inert = startScreenOpen();
     element.title = `${text} 이야기`;
     element.addEventListener('click', onActivate);
   } else element.setAttribute('aria-hidden', 'true');
@@ -3330,7 +3317,7 @@ function storySpotAt(dir, range = 'reach', slack = 0) {
   return best;
 }
 function openStory(story) {
-  if (editMode || document.body.classList.contains('intro-active')) return false;
+  if (editMode || startScreenOpen()) return false;
   dashboardStopPatrol();
   dashboardCloseCard();
   dashboardCloseTeam();
@@ -4289,7 +4276,7 @@ addEventListener('keydown', e => {
     recoverPlayerToSafeSurface({ notify: true, force: true });
     return;
   }
-  if (cameraIntro) skipCameraIntro();
+  arriving = 0;
   if (movementKey || key === 'escape') {
     dashboardStopPatrol();
   }
@@ -4418,13 +4405,13 @@ const orbitGesture = createOrbitGesture();
 const touchPts = orbitGesture.pointers;
 let dashboardYaw = 0.25;   // open with the plaza, the harbour sea and the canyon in view
 const dashboardOrbitAxis = new THREE.Vector3(0, 1, 0);
-let cameraIntro = null;
+let arriving = 0;   // 1 as the camera sets out from the start screen, 0 once it has arrived
 renderer.domElement.addEventListener('pointerdown', e => {
   if (!orbitGesture.begin(e)) return;
   try { renderer.domElement.setPointerCapture(e.pointerId); } catch { orbitGesture.end(e); return; }
   if (editMode && touchPts.size > 1) finishEditPointer(true);
   if (editMode) return;
-  if (cameraIntro) skipCameraIntro();
+  arriving = 0;
   dashboardStopPatrol();
   dragging = true;
 });
@@ -4454,10 +4441,8 @@ addEventListener('pointermove', e => {
 // ---- zoom: mouse wheel + two-finger pinch ----
 const ZOOM_MIN = 4, ZOOM_MAX = 112;
 const DASHBOARD_ZOOM_MIN = PLANET_R + 12;
-const DESKTOP_CINEMATIC_CAM_DIST = 68;
 const DASHBOARD_CAM_DIST = 55;
 const MOBILE_DASHBOARD_CAM_DIST = 88.0;
-const MOBILE_INTRO_CAM_DIST = 104.0;
 const EXPLORE_CAM_DIST = 14.2;
 const MOBILE_EXPLORE_CAM_DIST = 18.5;
 const DASHBOARD_CAM_PITCH = 0.87;            // looks down on latitude ~12, so the rose crowns the outline
@@ -4490,8 +4475,25 @@ function dashboardCameraDistance() {
     DASHBOARD_CAM_DIST * Math.max(1, 1.1 / aspect));
 }
 
-function introCameraDistance() {
-  return innerWidth <= 520 ? MOBILE_INTRO_CAM_DIST : dashboardCameraDistance();
+// On the start screen the planet fills the room its title and menu leave free: beside them
+// on a wide screen, between them on a tall one. `share` eases that away once a visitor goes in.
+const startView = { x: 0, y: 0, distance: DASHBOARD_CAM_DIST, share: 1 };
+function frameStartScreen() {
+  const title = intro.querySelector('.start-title').getBoundingClientRect(), menu = intro.querySelector('.start-menu').getBoundingClientRect();
+  const wide = innerWidth > innerHeight;   // as in src/home.css
+  const left = wide ? Math.max(title.right, menu.right) : 0, top = wide ? 0 : title.bottom;
+  const width = innerWidth - left, height = (wide ? innerHeight : menu.top) - top;
+  const radius = Math.max(48, wide ? Math.min(height * 0.355, width * 0.385) : Math.min(height * 0.335, width * 0.37));
+  startView.x = left + width * (wide ? 0.52 : 0.5) - innerWidth / 2;
+  startView.y = top + height * (wide ? 0.535 : 0.56) - innerHeight / 2;
+  startView.distance = PLANET_R / Math.sin(Math.atan(radius / (innerHeight / 2) * Math.tan(THREE.MathUtils.degToRad(OVERVIEW_FOV / 2))));
+}
+function updateStartView(dt) {
+  if (!startView.share) return;
+  if (!startScreenOpen()) startView.share = Math.max(0, startView.share - dt / 1.7);
+  const share = THREE.MathUtils.smoothstep(startView.share, 0, 1);
+  if (share) camera.setViewOffset(innerWidth, innerHeight, -startView.x * share, -startView.y * share, innerWidth, innerHeight);
+  else camera.clearViewOffset();
 }
 
 function exploreCameraDistance() {
@@ -4530,7 +4532,8 @@ const reducedMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 // way to her: walk towards it and she rises underneath.
 const _eye = new THREE.Vector3(), _heading = new THREE.Vector3(), _below = new THREE.Vector3(), _toRose = new THREE.Vector3(), _aim = new THREE.Vector3();
 const polaris = { direction: new THREE.Vector3(0, 1, 0), strength: 1, arrival: 0 };
-function polarisOverRose() {
+let _shownWay = null;
+function polarisOverRose(dt = 0) {
   const overview = overviewActive(), away = camera.position.length(), lens = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   _eye.copy(camera.position).divideScalar(away);
   const from = overview ? _eye : playerDir;
@@ -4543,13 +4546,23 @@ function polarisOverRose() {
   const way = THREE.MathUtils.clamp(seen, 0, left);
   _below.copy(from).multiplyScalar(Math.cos(way)).addScaledVector(_heading, Math.sin(way));
   _below.addScaledVector(_eye, -_below.dot(_eye)).normalize();
+  // Passing over a pole turns north right around: the whole sky follows, but not in one frame.
+  if (_shownWay) {
+    _shownWay.addScaledVector(_eye, -_shownWay.dot(_eye)).normalize();
+    const turn = Math.atan2(_aim.crossVectors(_shownWay, _below).dot(_eye), _shownWay.dot(_below));
+    _shownWay.applyAxisAngle(_eye, THREE.MathUtils.clamp(turn, -dt * 2.4, dt * 2.4));
+    _below.copy(_shownWay);
+  } else _shownWay = _below.clone();
   // Angles from the planet's centre, as the camera sees them.
   let angle = Math.asin(Math.min(1, rim));
   if (seen >= left) {
     _toRose.copy(NORTH_POLE).multiplyScalar(ROSE_TOP).sub(camera.position);
     angle = Math.max(angle, Math.atan2(_toRose.dot(_below), -_toRose.dot(_eye)));
   }
-  if (overview) angle += Math.atan(136 / innerHeight * lens);   // clear of her name
+  if (overview) {   // clear of her name, which the start screen leaves out
+    const gap = THREE.MathUtils.lerp(136, Math.min(120, innerHeight * 0.14), startView.share);
+    angle += Math.atan(gap / innerHeight * lens);
+  }
   else {
     const forward = Math.PI - camera.getWorldDirection(_aim).angleTo(_eye);
     angle = THREE.MathUtils.clamp(angle + 0.16, forward + Math.atan(0.62 * lens), forward + Math.atan(0.80 * lens));
@@ -4563,7 +4576,7 @@ function polarisOverRose() {
 let dashboardTouchedAt = -Infinity;
 let dashboardSpin = 0;
 function updateDashboardSpin(dt) {
-  const idle = !dragging && !cameraIntro && !reducedMotionQuery.matches
+  const idle = !dragging && !reducedMotionQuery.matches
     && performance.now() - dashboardTouchedAt > DASHBOARD_SPIN_REST_MS;
   dashboardSpin += ((idle ? DASHBOARD_SPIN : 0) - dashboardSpin) * Math.min(1, dt * 1.2);
   dashboardYaw = wrappedAngle(dashboardYaw + dashboardSpin * dt);
@@ -4592,47 +4605,6 @@ function snapFollowCamera() {
     : exploreLookTarget());
 }
 
-function startCameraIntro() {
-  cameraIntro = {
-    startedAt: performance.now(),
-    duration: 2500,
-    fromDist: innerWidth <= 520 ? MOBILE_INTRO_CAM_DIST : DESKTOP_CINEMATIC_CAM_DIST,
-    toDist: experienceMode === 'dashboard' ? dashboardCameraDistance() : exploreCameraDistance(),
-    fromPitch: 0.9,
-    toPitch: experienceMode === 'dashboard' ? DASHBOARD_CAM_PITCH : exploreCameraPitch(),
-  };
-  camDist = cameraIntro.fromDist;
-  camPitch = cameraIntro.fromPitch;
-  snapFollowCamera();
-}
-
-function skipCameraIntro() {
-  if (!cameraIntro) return;
-  camDist = cameraIntro.toDist;
-  camPitch = cameraIntro.toPitch;
-  cameraIntro = null;
-  snapFollowCamera();
-}
-
-function stepCameraIntro(now) {
-  if (!cameraIntro) return;
-  const t = THREE.MathUtils.clamp((now - cameraIntro.startedAt) / cameraIntro.duration, 0, 1);
-  const eased = 1 - Math.pow(1 - t, 3);
-  camDist = THREE.MathUtils.lerp(cameraIntro.fromDist, cameraIntro.toDist, eased);
-  camPitch = THREE.MathUtils.lerp(cameraIntro.fromPitch, cameraIntro.toPitch, eased);
-  if (t >= 1) cameraIntro = null;
-}
-
-// The initiating intro click happens before cameraIntro exists. Any later
-// pointer/wheel input skips the cinematic immediately.
-addEventListener('pointerdown', () => { if (cameraIntro) skipCameraIntro(); }, { capture: true });
-addEventListener('wheel', e => {
-  if (!cameraIntro) return;
-  skipCameraIntro();
-  e.preventDefault();
-  e.stopPropagation();
-}, { capture: true, passive: false });
-
 function setExperienceMode(mode) {
   dashboardCloseTeam();
   joystickControls.reset();
@@ -4648,11 +4620,9 @@ function setExperienceMode(mode) {
   document.body.classList.toggle('explore-mode', experienceMode === 'explore');
   const dashboardBtn = document.getElementById('dashboardModeBtn');
   const exploreBtn = document.getElementById('exploreModeSwitchBtn');
-  const introExploreBtn = document.getElementById('exploreModeBtn');
   for (const [button, active] of [
     [dashboardBtn, experienceMode === 'dashboard'],
     [exploreBtn, experienceMode === 'explore'],
-    [introExploreBtn, experienceMode === 'explore'],
   ]) {
     if (!button) continue;
     button.classList.toggle('active', active);
@@ -4667,6 +4637,8 @@ function setExperienceMode(mode) {
 }
 
 function applyZoom(delta) {
+  if (startScreenOpen()) return;
+  arriving = 0;
   dashboardStopPatrol();
   const dashboard = overviewActive();
   dashboardTouchedAt = performance.now();
@@ -4676,7 +4648,6 @@ function applyZoom(delta) {
 renderer.domElement.addEventListener('wheel', e => {
   e.preventDefault();
   if (editMode) return;
-  if (cameraIntro) { skipCameraIntro(); return; }
   applyZoom(wheelPixels(e, innerHeight) * 0.012);
 }, { passive: false });
 
@@ -4817,6 +4788,19 @@ function stepBubble(ud, dt) {
   ud.bubble.alpha = Math.max(0, Math.min(1, t))
     * Math.max(0, Math.min(1, (maxLife - t) * 3));
   if (t <= 0) { removeWorldLabel(ud.bubble); ud.bubble = null; }
+}
+
+function speak(c, line, seconds) {
+  const ud = c.userData;
+  if (ud.bubble) removeWorldLabel(ud.bubble);
+  ud.bubble = createWorldLabel(line, {
+    target: c,
+    offset: new THREE.Vector3(0, (ud.labelHeight || 1.62) + 0.56, 0),
+    direction: () => ud.dir,
+    bubble: true,
+  });
+  ud.bubble.life = ud.bubble.maxLife = seconds;
+  ud.bubbleTimer = Math.max(ud.bubbleTimer, seconds + 4);   // hear this out before the next idle line
 }
 
 function chooseNpcAvoidanceHeading(dir, basis, heading) {
@@ -5041,15 +5025,7 @@ function updateNPCs(dt) {
       const line = (ud.agent?.status?.task && Math.random() < taskChance)
         ? `${ud.agent.status.task} 중…`
         : ud.lines[(Math.random() * ud.lines.length) | 0];
-      const bub = createWorldLabel(line, {
-        target: c,
-        offset: new THREE.Vector3(0, (ud.labelHeight || 1.62) + 0.56, 0),
-        direction: () => ud.dir,
-        bubble: true,
-      });
-      bub.life = 3.0;
-      bub.maxLife = 3.0;
-      ud.bubble = bub;
+      speak(c, line, 3);
       ud.bubbleTimer = working ? 5 + Math.random() * 6 : 9 + Math.random() * 10;
     }
     stepBubble(ud, dt);
@@ -5650,7 +5626,7 @@ const landmarkCompass = createLandmarkCompass(document.getElementById('planetCom
 const compassRight = new THREE.Vector3();
 let lastCompassFrame = -Infinity;
 function updateLandmarkCompass(now) {
-  if (now - lastCompassFrame < 50 || document.body.classList.contains('intro-active')) return;
+  if (now - lastCompassFrame < 50 || startScreenOpen()) return;
   lastCompassFrame = now;
   camera.updateMatrixWorld();
   compassRight.setFromMatrixColumn(camera.matrixWorld, 0);
@@ -5707,6 +5683,7 @@ function animate(dt, elapsed, now) {
   performanceGovernor.sample(now);
   const gamepad = pollGamepadInput(dt);
   updateLens(dt);
+  updateStartView(dt);
 
   if (editMode) {
     // WASD/arrows pan the edit camera target ANYWHERE on the planet —
@@ -5854,7 +5831,6 @@ function animate(dt, elapsed, now) {
   // ---- 집 문 앞 감지: 가까우면 입장 프롬프트가 뜬다 (F / 탭) ----
   updateServiceProximity();
 
-  stepCameraIntro(performance.now());
   dashboardUpdatePatrol(dt);
 
   // ---- camera: track the focused agent (card open) or follow the player ----
@@ -5915,7 +5891,8 @@ function animate(dt, elapsed, now) {
     const camOffset = cameraUp.clone().multiplyScalar(Math.sin(camPitch) * viewDist)
                       .add(back.multiplyScalar(Math.cos(camPitch) * viewDist));
     const camTarget = dashboard ? camOffset : player.position.clone().add(camOffset);
-    const followAlpha = 1 - Math.pow(0.001, dt);
+    arriving = Math.max(0, arriving - dt / 2.4);
+    const followAlpha = 1 - Math.pow(THREE.MathUtils.lerp(0.001, 0.3, arriving), dt);   // from the start screen, a slow descent
     // Coming down from the overview, go around the planet instead of through it.
     if (dashboard || camera.position.angleTo(camTarget) > 0.3) moveCameraAroundPlanet(camTarget, followAlpha);
     else camera.position.lerp(camTarget, followAlpha);
@@ -5951,7 +5928,7 @@ function animate(dt, elapsed, now) {
   updateNPCs(dt);
   skySystem.update({ dt, elapsed, playerDirection: playerDir,
     viewDirection: overviewActive() ? camera.position : playerDir,
-    polaris: polarisOverRose() });
+    polaris: polarisOverRose(dt) });
   const atmosphere = skySystem.ambientState();
   updateHorizonCulling();
   updateAmbientScene(elapsed, atmosphere);
@@ -5980,10 +5957,11 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   performanceGovernor.resize(width, height);
   paperPixelSamples = 0;
-  if (overviewActive() && !cameraIntro) {
-    camDist = document.body.classList.contains('intro-active')
-      ? introCameraDistance()
-      : dashboardCameraDistance();
+  if (startScreenOpen()) {
+    frameStartScreen();
+    camDist = startView.distance;
+  } else if (overviewActive()) {
+    camDist = dashboardCameraDistance();
   } else if (!overviewActive()) {
     // A turned phone keeps the visitor's own zoom, measured against what suits the new shape.
     const distance = exploreCameraDistance(), pitch = exploreCameraPitch();
@@ -5993,8 +5971,6 @@ addEventListener('resize', () => {
   exploreFraming = { distance: exploreCameraDistance(), pitch: exploreCameraPitch() };
 });
 
-// kick off — start the render loop immediately so the intro shows a live world behind it,
-// then enable the Start button and let the user dismiss the intro with a soft fade.
 // The cover lifts once the planet is on screen: labels have no place before the first frame.
 let framesUntilShown = 2;
 const worldLoop = createVisibilityLoop({
@@ -6017,14 +5993,8 @@ renderer.domElement.addEventListener('webglcontextlost', () => worldLoop.refresh
 renderer.domElement.addEventListener('webglcontextrestored', () => worldLoop.refresh());
 worldLoop.start();
 
-document.getElementById('introLoading').textContent = '';
-startBtn.disabled = false;
-startBtn.textContent = '에이전트 관제하기';
-const introExploreBtn = document.getElementById('exploreModeBtn');
-if (introExploreBtn) {
-  introExploreBtn.disabled = false;
-  introExploreBtn.textContent = '손님으로 산책하기';
-}
+const tonight = skySystem.tonight();
+document.getElementById('startSky').textContent = `${tonight.night ? '지금' : '오늘 밤'} 서울 하늘 · ${tonight.season} · ${tonight.constellation}`;
 if (STARTUP_WARNINGS.length) {
   setTimeout(() => showAppNotice(STARTUP_WARNINGS.join(' '), {
     actionLabel: '다시 시도',
@@ -6040,13 +6010,15 @@ addEventListener('mini-planet-update-ready', () => showAppNotice('새 버전의 
   sticky: true,
 }));
 
-function beginGame(mode = 'dashboard', { cinematic = true } = {}) {
+/** `glide` leaves the start screen in one slow movement; without it the view is simply there. */
+function beginGame(mode = 'dashboard', { glide = false } = {}) {
   for (const label of worldLabels) label.element.inert = false;
   setExperienceMode(mode);
-  if (cinematic) startCameraIntro();
+  player.position.copy(playerDir).multiplyScalar(terrainRadius(playerDir) + 0.05);
+  if (glide && !reducedMotionQuery.matches) arriving = 1;
   else {
-    cameraIntro = null;
-    player.position.copy(playerDir).multiplyScalar(terrainRadius(playerDir) + 0.05);
+    startView.share = 0;
+    camera.clearViewOffset();
     snapFollowCamera();
   }
   document.body.classList.remove('intro-active');
@@ -6057,30 +6029,41 @@ function beginGame(mode = 'dashboard', { cinematic = true } = {}) {
     uiRoot.setAttribute('aria-hidden', 'false');
   }
   intro.classList.add('hide');
+  intro.inert = true;
   setTimeout(() => intro.remove(), 850);   // remove after the fade finishes
   removeEventListener('keydown', anyKeyStart);
+}
+function enterFromStart(mode) {
+  if (!startScreenOpen()) return;
+  beginGame(mode, { glide: true });
+  if (mode === 'explore') setTimeout(greetVisitor, 1600);
+}
+function greetVisitor() {
+  const guide = npcs.find((npc) => npc.userData.agent?.key === 'rodi');
+  if (!guide || dialogOpen() || experienceMode !== 'explore') return;
+  for (const { userData } of npcs) if (userData.bubble) { removeWorldLabel(userData.bubble); userData.bubble = null; }
+  speak(guide, '어서 오세요! 북극성을 따라가면 장미가 있어요.', 5.5);
 }
 function anyKeyStart(e) {
   if (isUiInteractionTarget(e.target)) return;
   const key = e.key.toLowerCase();
-  if (e.key === 'Enter') beginGame('dashboard');
-  else if (MOVEMENT_KEYS.has(key)) {
+  if (e.key === 'Enter' || MOVEMENT_KEYS.has(key)) {
     e.preventDefault();
-    beginGame('explore', { cinematic: false });
+    enterFromStart('explore');
   }
 }
-startBtn.addEventListener('click', () => beginGame('dashboard'));
-introExploreBtn?.addEventListener('click', () => beginGame('explore'));
 document.getElementById('dashboardModeBtn')?.addEventListener('click', () => setExperienceMode('dashboard'));
 document.getElementById('exploreModeSwitchBtn')?.addEventListener('click', () => setExperienceMode('explore'));
 setExperienceMode('dashboard');
-camDist = introCameraDistance();
+frameStartScreen();
+camDist = startView.distance;
+updateStartView(0);
 camPitch = DASHBOARD_CAM_PITCH;
 snapFollowCamera();
 addEventListener('keydown', anyKeyStart);
 
 // ===========================================================================
-// EDIT-MODE UI wiring — connects the toolbar / palette / intro button to the
+// EDIT-MODE UI wiring — connects the toolbar / palette to the
 // editor functions defined above. The editor exposes a few on* callbacks that
 // this section implements to keep the DOM and the 3D editor in sync.
 // ===========================================================================
@@ -6088,7 +6071,6 @@ addEventListener('keydown', anyKeyStart);
   const editorBar   = document.getElementById('editorBar');
   const paletteEl   = document.getElementById('palette');
   const inspectorEl = document.getElementById('inspector');
-  const editBtn     = document.getElementById('editModeBtn');     // on the intro screen
   const quickEditBtn = document.getElementById('editModeQuickBtn');
   const modeEditBtn = document.getElementById('editModeSwitchBtn');
   const exitBtn     = document.getElementById('editExitBtn');
@@ -6358,15 +6340,9 @@ addEventListener('keydown', anyKeyStart);
     if (done) done.disabled = n < (PATH_DEFS[drawingType]?.minPoints || 2);
   };
 
-  // enter edit mode from the intro (also dismisses the intro)
-  if (editBtn) editBtn.addEventListener('click', () => {
-    editorOpener = editBtn;
-    beginGame('dashboard', { cinematic: false });
-    enterEditMode();
-  });
   const openEditorFromApp = () => {
     editorOpener = document.activeElement instanceof HTMLElement ? document.activeElement : modeEditBtn;
-    if (intro.isConnected) beginGame('dashboard', { cinematic: false });
+    if (intro.isConnected) beginGame('dashboard');
     enterEditMode();
   };
   quickEditBtn?.addEventListener('click', openEditorFromApp);
@@ -7034,7 +7010,7 @@ addEventListener('keydown', anyKeyStart);
   let clickStart = null;
   renderer.domElement.addEventListener('pointerdown', (e) => {
     if (touchPts.size > 1) { clickStart = null; return; }
-    if (editMode || e.button !== 0) return;
+    if (editMode || e.button !== 0 || startScreenOpen()) return;
     clickStart = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
   });
   addEventListener('pointermove', (e) => {
@@ -7793,12 +7769,12 @@ if (URL_PARAMS.has('dev')) {
     DASHBOARD_VIEW_FORWARD.set(0, 0, -1);
   }
   if (URL_PARAMS.get('qaView') === 'dashboard') {
-    queueMicrotask(() => startBtn.click());
+    queueMicrotask(() => beginGame('dashboard'));
   } else if (URL_PARAMS.get('qaView') === 'explore') {
-    queueMicrotask(() => document.getElementById('exploreModeBtn')?.click());
+    queueMicrotask(() => beginGame('explore'));
   } else if (URL_PARAMS.get('qaView') === 'rose') {
     queueMicrotask(() => {
-      beginGame('explore', { cinematic: false });
+      beginGame('explore');
       commitPlayerSurfaceDirection(shiftSurfaceDir(NORTH_POLE, new THREE.Vector3(1, 0, 0), 0.20));
       playerForward.copy(NORTH_POLE).addScaledVector(playerDir, -NORTH_POLE.dot(playerDir)).normalize();
       camDir.copy(playerForward);
@@ -7819,7 +7795,7 @@ if (URL_PARAMS.has('dev')) {
   };
   if (URL_PARAMS.get('qaView') === 'place') {
     queueMicrotask(() => {
-      beginGame('explore', { cinematic: false });
+      beginGame('explore');
       standBefore(URL_PARAMS.get('qaPlace'));
     });
   }
@@ -7832,6 +7808,7 @@ if (URL_PARAMS.has('dev')) {
     };
   };
   window.devPlanet = {
+    sky: () => skySystem.constellations.state(),
     teleport(x, y, z) {
       playerDir = new THREE.Vector3(x, y, z).normalize();
       return playerDir.toArray();
@@ -8282,7 +8259,7 @@ if (URL_PARAMS.has('dev')) {
         transitionMinClearance: Number.isFinite(cameraTransitionMinClearance)
           ? +cameraTransitionMinClearance.toFixed(3)
           : null,
-        cinematic: !!cameraIntro,
+        arriving: +arriving.toFixed(3),
         mode: experienceMode,
         dashboardYaw: +dashboardYaw.toFixed(3),
         playerDirection: playerDir.toArray().map(value => +value.toFixed(4)),
@@ -8666,9 +8643,19 @@ if (URL_PARAMS.has('dev')) {
 }
 
 const requestedVisit = URL_PARAMS.get('visit');
-if (requestedVisit || !URL_PARAMS.has('dev')) {
+if (requestedVisit) {
   const dashboardVisit = ['agents', 'studio'].includes(requestedVisit);
-  beginGame(dashboardVisit ? 'dashboard' : 'explore', { cinematic: false });
+  beginGame(dashboardVisit ? 'dashboard' : 'explore');
   if (!dashboardVisit) startWelcome();
+  if (requestedVisit === 'walk') setTimeout(() => {   // from the service list: a look at the planet, then down to it
+    if (!welcoming) return;
+    if (!reducedMotionQuery.matches) arriving = 1;
+    endWelcome();
+    setTimeout(greetVisitor, 1600);
+  }, 1500);
   if (requestedVisit === 'studio') enterEditMode();
+} else {
+  // src/boot.js passes on the choices of the start screen, one made while the planet loaded included.
+  globalThis.miniPlanetEnter = enterFromStart;
+  if (globalThis.miniPlanetChoice) enterFromStart(globalThis.miniPlanetChoice);
 }

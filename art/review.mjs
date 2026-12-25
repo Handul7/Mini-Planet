@@ -3,8 +3,8 @@
 //   &rows=2 &gap=1.2 &height=1.8 &pitch=8        how it is framed
 //   &night &snow &walk &wear=hair-bun,outfit-cape
 import * as THREE from '../vendor/three/build/three.module.min.js';
-import { loadPaperModels, makePaperModel, foldedPaper, litPaper, paperModelNames } from '../src/world/paper-models.js?v=159';
-import { makePerson, dressVisitor, animateWalk } from '../src/world/people.js?v=159';
+import { loadPaperModels, makePaperModel, foldedPaper, litPaper, paperModelNames } from '../src/world/paper-models.js?v=160';
+import { makePerson, dressVisitor, animateWalk } from '../src/world/people.js?v=160';
 
 const query = new URLSearchParams(location.search), night = query.has('night');
 await loadPaperModels(new Uint8Array(await (await fetch(`../assets/paper/models.bin?${Date.now()}`)).arrayBuffer()));

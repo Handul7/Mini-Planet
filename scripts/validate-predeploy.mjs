@@ -212,7 +212,7 @@ if (!index.includes('<link rel="apple-touch-icon" href="assets/icons/apple-touch
   errors.push('index.html: apple-touch-icon 링크가 없습니다');
 }
 const localEditNotice = '이 편집은 현재 브라우저에만 저장되며 공개 홈페이지 원본은 변경하지 않습니다.';
-if (index.split(localEditNotice).length - 1 < 2) errors.push('index.html: 편집 진입부와 편집 도구에 브라우저 전용 저장 안내가 모두 필요합니다');
+if (!index.includes(localEditNotice)) errors.push('index.html: 편집 도구에 브라우저 전용 저장 안내가 필요합니다');
 if (runtimeConfig?.publication?.mode === 'static-demo'
   && !index.includes('정적 데모 · 맥 미니 미연결 · 상태와 결과는 공개용 샘플입니다.')) {
   errors.push('index.html: static-demo 공개 고지가 없습니다');
