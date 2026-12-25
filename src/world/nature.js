@@ -6,12 +6,12 @@
 // Where things grow comes from the plan: each region has its own mix, and
 // nothing is planted on roads, yards, water or props.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=155';
-import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=155';
-import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=155';
-import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=155';
-import { landField, regionAt, fbm } from './terrain.js?v=155';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=155';
+import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=156';
+import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=156';
+import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=156';
+import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=156';
+import { landField, regionAt, fbm } from './terrain.js?v=156';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=156';
 
 /**
  * One species from the model pack, ready for instancing. Facets are taken apart so

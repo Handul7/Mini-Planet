@@ -198,16 +198,43 @@ def triangles(piece):
     bm.free()
     return out, hull
 
-def refine(tris, longest):
-    done, queue = [], list(tris)
-    while queue:
-        a, b, c, color, role = queue.pop()
-        sides = [((a - b).length, a, b, c), ((b - c).length, b, c, a), ((c - a).length, c, a, b)]
-        size, p, q, r = max(sides, key=lambda s: s[0])
-        if size <= longest: done.append((a, b, c, color, role)); continue
-        m = (p + q) / 2
-        queue += [(p, m, r, color, role), (m, q, r, color, role)]
-    return done
+STEPS = 16                                  # places between two 16-bit positions where the middle of a side may land
+SHADE = (0.40, 0.36, 0.50)                  # what is left of red, green and blue in the deepest corner
+DEEPEST = 63                                # shade is kept in this many steps: finer than an eye can tell on paper
+
+def facing(a, b, c):
+    """Which way a triangle faces, to one decimal, as one number. The browser does these very sums: keep them in this order."""
+    u, v = [y - x for x, y in zip(a, b)], [y - x for x, y in zip(a, c)]
+    x, y, z = float(u[1] * v[2] - u[2] * v[1]), float(u[2] * v[0] - u[0] * v[2]), float(u[0] * v[1] - u[1] * v[0])
+    length = math.sqrt(x * x + y * y + z * z)
+    if not length: return 9261
+    return (math.floor(x / length * 10 + 0.5) + 10) * 441 + (math.floor(y / length * 10 + 0.5) + 10) * 21 + math.floor(z / length * 10 + 0.5) + 10
+
+def unfold(rows, faces, longest):
+    """
+    Halves the longest side of every triangle until none is longer than `longest`, so that shade has corners to sit on.
+    Whole numbers only: src/world/paper-models.js does the same sums and must arrive at the very same corners,
+    because the file keeps the triangles as they were cut and, of the corners that unfolding adds, only the shade.
+    """
+    middles, parents, out, limit = {}, {}, [], longest * longest
+    for number, face in enumerate(faces):
+        queue = [face]
+        while queue:
+            a, b, c = queue.pop()
+            A, B, C = rows[a], rows[b], rows[c]
+            side, p, q, r = sum((x - y) ** 2 for x, y in zip(A, B)), a, b, c
+            bc = sum((x - y) ** 2 for x, y in zip(B, C))
+            if bc > side: side, p, q, r = bc, b, c, a
+            ca = sum((x - y) ** 2 for x, y in zip(C, A))
+            if ca > side: side, p, q, r = ca, c, a, b
+            if not longest or side <= limit: out.append((a, b, c, number)); continue
+            key = (p, q) if p < q else (q, p)
+            m = middles.get(key)
+            if m is None:
+                m = middles[key] = len(rows); parents[m] = (p, q)
+                rows.append(tuple((x + y) >> 1 for x, y in zip(rows[p], rows[q])))
+            queue += [(p, m, r), (m, q, r)]
+    return out, parents
 
 def hemisphere(count):
     golden = math.pi * (3 - math.sqrt(5))
@@ -225,14 +252,13 @@ def finish(name, parts, reach, longest, outline, strength=0.75, ground=True, ray
         tris, hulls = [], []
         for piece in pieces:
             t, h = triangles(piece); tris += t; hulls += h
-        if part.split(':')[-1] not in LIGHT: tris = refine(tris, longest)
         built[part] = (tris, hulls); every += [t for t in tris if part.split(':')[-1] != 'snow']
     points = [p for t in every for p in t[:3]]
     faces = [(i, i + 1, i + 2) for i in range(0, len(points), 3)]
     if ground:
         k = len(points); points += [Vector((-50, 0, -50)), Vector((-50, 0, 50)), Vector((50, 0, 50)), Vector((50, 0, -50))]
         faces += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
-    tree, dirs, tint = BVHTree.FromPolygons(points, faces), hemisphere(rays), Vector((0.40, 0.36, 0.50))
+    tree, dirs = BVHTree.FromPolygons(points, faces), hemisphere(rays)
     def open_sky(p, n):
         t = n.orthogonal().normalized(); b = n.cross(t); light = 0
         for d in dirs:
@@ -243,51 +269,77 @@ def finish(name, parts, reach, longest, outline, strength=0.75, ground=True, ray
     for part, (pivot, parent, _) in parts.items():
         tris, hulls = built[part]; joint, _, slot = part.partition(':'); lit = slot in LIGHT
         pivot = Vector(parts[joint][0] if joint in parts else pivot)
-        normals = [(t[1] - t[0]).cross(t[2] - t[0]).normalized() for t in tris]
-        seen, keys = {}, []
-        for t, n in zip(tris, normals):
-            middle = (t[0] + t[1] + t[2]) / 3
-            for p in t[:3]:
-                key = (*(round(x, 4) for x in p), *(round(x, 1) for x in n))
-                if key not in seen: seen[key] = [0, 0]
-                if not lit:
-                    seen[key][0] += open_sky(p.lerp(middle, 0.14) + n * reach * 0.004, n); seen[key][1] += 1
-                keys.append(key)
-        corners = []
-        for index, t in enumerate(tris):
-            for k in range(3):
-                light, count = seen[keys[index * 3 + k]]
-                dark = 0 if not count else (1 - light / count) * strength
-                corners.append((t[k] - pivot, [c * (1 - dark * (1 - tint[i])) for i, c in enumerate(t[3])], t[4]))
-        solid = len(corners)                      # what casts a shadow: the paper without its ink line
-        if outline:
-            for tri in hulls: corners += [(p + n * outline - pivot, ink, 0) for p, n in reversed(tri)]
-        if not corners: continue
+        hulls = [[p + n * outline - pivot for p, n in reversed(tri)] for tri in hulls] if outline else []
+        cut = [[v - pivot for v in t[:3]] for t in tris]
+        if not cut and not hulls: continue
+        size = math.ceil(max(abs(x) for t in cut + hulls for p in t for x in p) * 1e5) / 1e5 or 1
+        grid = lambda p: tuple(round(x / size * 32767) * STEPS for x in p)
+        # The file keeps every place once and every triangle as three places, a colour and a role.
+        # A corner (`row`) is a place seen in one colour, role and facing; the browser finds them again in this order.
+        places, points, colours = [], {}, {}
+        rows, index, tones, roles, kinds, spots = [], {}, [], [], [], {}
+        def point(place):
+            if place not in points: points[place] = len(places); places.append(place)
+            return points[place]
+        def tone(colour): return colours.setdefault(tuple(min(65535, max(0, round(math.sqrt(max(0, x)) * 65535))) for x in colour), len(colours))
+        def corner(at, colour, role, way):
+            key = (at, colour, role, way)
+            if key not in index:
+                if way is not None: spots.setdefault((at, way), len(rows))          # shade is shared by all colours of a spot
+                index[key] = len(rows); rows.append(places[at]); tones.append(colour); roles.append(role); kinds.append(way)
+            return index[key]
+        faces, normals, edge = [], [], []
+        for (a, b, c, colour, role), t in zip(tris, cut):
+            around = [grid(p) for p in t]
+            if len(set(around)) < 3: continue
+            n = (b - a).cross(c - a).normalized()
+            faces.append((*(point(p) for p in around), tone(colour), role, facing(*([x // STEPS for x in p] for p in around)))); normals.append(n)
+        for tri in hulls:                         # the ink line comes last and is never halved
+            around = [grid(p) for p in tri]
+            if len(set(around)) == 3: edge.append(tuple(point(p) for p in around))
+        if not faces and not edge: continue
+        black = tone(ink) if edge else 0
+        cut = [tuple(corner(at, f[3], f[4], f[5]) for at in f[:3]) for f in faces]
+        for tri in edge: [corner(at, black, 0, None) for at in tri]
+        kept, halve = len(rows), 0 if lit else round(longest / size * 32767 * STEPS)
+        assert lit or halve >= 64, 'too fine to halve in whole numbers'
+        made, parents = unfold(rows, cut, halve)
+        assert len(rows) < 65536 and len(colours) < 65536, 'split this mesh'
+        for m in range(kept, len(rows)): p = parents[m][0]; tones.append(tones[p]); roles.append(roles[p]); kinds.append(kinds[p])
+        dark = [0] * len(rows)
+        if not lit:
+            seen, scale = {}, size / (32767 * STEPS)
+            for a, b, c, number in made:
+                n = normals[number]; around = [Vector(rows[i]) * scale + pivot for i in (a, b, c)]; middle = (around[0] + around[1] + around[2]) / 3
+                for i, p in zip((a, b, c), around):
+                    light = seen.setdefault((rows[i], kinds[i]), [0, 0]); light[0] += open_sky(p.lerp(middle, 0.14) + n * reach * 0.004, n); light[1] += 1
+            for i, key in enumerate(zip(rows, kinds)):
+                if key in seen: dark[i] = round((1 - seen[key][0] / seen[key][1]) * strength * DEEPEST)
+        codes, high = [], 0                       # a place is named by how far back it was first used; 0 is a new one
+        for at in (at for f in faces + edge for at in f[:3]):
+            codes.append(high - at); high += at == high
+        data = b''.join(planes(steps([place[k] // STEPS for place in places])) for k in range(3))
+        data += b''.join(planes([c[k] for c in colours], 2) for k in range(3)) + planes(codes, 2)
+        data += planes([f[3] for f in faces], 2) + bytes(f[4] for f in faces)
+        if not lit:                               # a spot's shade follows the spot before; a middle's follows its two ends
+            order = [dark[row] for row in spots.values()]
+            data += bytes((v - (order[i - 1] if i else 0)) & 255 for i, v in enumerate(order))
+            data += bytes((dark[m] - ((dark[parents[m][0]] + dark[parents[m][1]] + 1) >> 1)) & 255 for m in range(kept, len(rows)))
         parent_pivot = Vector(parts[parent][0]) if parent else Vector()
-        info, data = squeeze(corners); drawn += info['corners'] // 3
-        out.append(dict(name=joint, slot=slot or 'paper', parent=parent or '', solid=solid, at=[round(x, 5) for x in pivot - parent_pivot], **info)); blob += data
+        out.append(dict(name=joint, slot=slot or 'paper', parent=parent or '', at=[round(x, 5) for x in pivot - parent_pivot], size=size,
+                        points=len(places), faces=len(faces), hull=len(edge), colors=len(colours), ink=black, longest=halve,
+                        spots=0 if lit else len(spots), rows=kept, folded=len(rows), made=len(made)))
+        blob += data; drawn += len(made) + len(edge)
     os.makedirs(WORKBENCH, exist_ok=True)
-    with open(os.path.join(WORKBENCH, name + '.pickle'), 'wb') as f: pickle.dump((out, bytes(blob)), f)
+    with open(os.path.join(WORKBENCH, name + '.pickle'), 'wb') as f: pickle.dump((out, bytes(blob), drawn), f)
     print(f'MADE {name}: {drawn} triangles, {len(out)} meshes, {len(blob) / 1024:.0f} KB')
 
-def squeeze(corners):
-    """Shared corners, 16-bit positions, 8-bit colours (square root) and steps instead of values, so gzip finds the pattern."""
-    size = max(max(abs(x) for x in p) for p, _, _ in corners) or 1
-    index, order = {}, []
-    for p, c, role in corners:
-        key = (*(round(x / size * 32767) for x in p), *(min(255, max(0, round(math.sqrt(max(0, x)) * 255))) for x in c), role)
-        order.append(index.setdefault(key, len(index)))
-    rows = list(index)
-    def steps(values):
-        last, out = 0, []
-        for v in values: d = v - last; last = v; out.append(d * 2 if d >= 0 else -d * 2 - 1)
-        return out
-    assert len(rows) < 32768, 'split this mesh'
-    data = b''.join(planes(steps([r[k] for r in rows])) for k in range(3))
-    data += b''.join(bytes((v - (rows[i - 1][k] if i else 0)) & 255 for i, v in enumerate(r[k] for r in rows)) for k in range(3, 6))
-    data += bytes(r[6] for r in rows) + planes(steps(order))
-    return dict(size=round(size, 5), rows=len(rows), corners=len(order)), data
+def steps(values):
+    """Steps from the number before, with the sign in the lowest bit, so that gzip finds the pattern."""
+    last, out = 0, []
+    for v in values: d = v - last; last = v; out.append(d * 2 if d >= 0 else -d * 2 - 1)
+    return out
 
-def planes(values):
-    """Low bytes, then the next eight bits, then the odd last bit: three planes of a 17-bit step."""
-    return b''.join(bytes((v >> s) & 255 for v in values) for s in (0, 8, 16))
+def planes(values, count=3):
+    """All the low bytes, then all the next ones: `count` planes."""
+    return b''.join(bytes((v >> s) & 255 for v in values) for s in range(0, count * 8, 8))

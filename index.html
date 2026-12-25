@@ -50,8 +50,8 @@
 <link rel="icon" href="favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="manifest.json" />
-<link id="appStyles" rel="stylesheet" href="src/style.css?v=155" />
-<link rel="stylesheet" href="src/home.css?v=155" />
+<link id="appStyles" rel="stylesheet" href="src/style.css?v=156" />
+<link rel="stylesheet" href="src/home.css?v=156" />
 </head>
 <body class="intro-active village-loading">
 <div id="villageLoading" role="status"><span class="loading-star" aria-hidden="true">✷</span><span>종이 행성을 펼치는 중…</span><span id="loadingHelp" hidden>조금 오래 걸리고 있어요. <a href="">다시 불러오기</a> · <a href="?visit=directory">서비스 목록 보기</a></span></div>
@@ -176,16 +176,16 @@
     <p id="climateStatus" role="status"></p>
     <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo</a>
   </aside>
-  <button class="board-launch" id="villageBoardBtn" type="button" aria-label="마을 게시판 열기" title="마을 게시판">▤</button>
+  <button class="board-launch" id="villageBoardBtn" type="button" aria-label="행성 게시판 열기" title="행성 게시판"><span aria-hidden="true">▤</span><small>게시판</small></button>
   <div class="visitor-rail" aria-label="방문자 메뉴">
-    <button id="guideToggle" aria-label="방문 안내 열기" aria-expanded="false">☷</button>
-    <button id="appearanceToggle" aria-label="캐릭터 꾸미기 열기" aria-expanded="false">♟</button>
+    <button id="guideToggle" aria-label="방문 안내 열기" title="방문 안내" aria-expanded="false"><span aria-hidden="true">☷</span><small>안내</small></button>
+    <button id="appearanceToggle" aria-label="캐릭터 꾸미기 열기" title="캐릭터 꾸미기" aria-expanded="false"><span aria-hidden="true">♟&#xFE0E;</span><small>꾸미기</small></button>
     <button id="editModeQuickBtn" data-owner-edit hidden aria-label="행성 편집 모드 열기" title="행성 편집">✎</button>
   </div>
 
   <aside class="paper-panel visitor-guide" id="visitorGuide" hidden aria-labelledby="guideTitle">
     <button class="paper-close" id="guideClose" aria-label="방문 안내 닫기">✕</button>
-    <div class="paper-kicker">VISITOR CHECKLIST</div>
+    <div class="paper-kicker">방문 안내</div>
     <h2 id="guideTitle">작은 행성 둘러보기</h2>
     <ol class="visit-list">
       <li data-visit="explore"><span class="visit-check">1</span><span><b>행성을 산책하기</b><small>탐험 모드에서 행성을 둘러보세요.</small></span></li>
@@ -201,7 +201,7 @@
 
   <aside class="paper-panel appearance-panel" id="appearancePanel" hidden aria-labelledby="appearanceTitle">
     <button class="paper-close" id="appearanceClose" aria-label="꾸미기 닫기">✕</button>
-    <div class="paper-kicker">YOUR RESONATOR</div>
+    <div class="paper-kicker">내 여행자</div>
     <h2 id="appearanceTitle">산책 옷장</h2>
     <p>내 여행자의 모습을 골라보세요. 이 브라우저에 저장돼요.</p>
     <label class="wardrobe-row">머리<select id="guestHair"><option value="crop">짧은 머리</option><option value="bob">단발</option><option value="bun">묶은 머리</option></select></label>
@@ -307,7 +307,7 @@
       <details class="editor-manage">
         <summary>배치 관리</summary>
         <div class="layout-audit" id="layoutAudit" data-state="loading">
-          <div><span>LAYOUT SAFETY</span><strong id="layoutAuditScore">--</strong></div>
+          <div><span>배치 점검</span><strong id="layoutAuditScore">--</strong></div>
           <p id="layoutAuditSummary">필수 오브젝트와 이동 충돌을 확인하는 중입니다.</p>
         </div>
         <div class="editor-manage-actions">
@@ -519,7 +519,7 @@
     <section class="service-pane result-space" id="resultsPane" role="tabpanel" aria-labelledby="resultsTabBtn" hidden>
       <div class="result-space-head">
         <div>
-          <div class="result-space-kicker">AGENT HOME ARCHIVE</div>
+          <div class="result-space-kicker">에이전트 집 보관함</div>
           <h3 id="resultSpaceName">작은 결과 공간</h3>
         </div>
         <span id="resultSpaceCount">0 / 6</span>
@@ -535,6 +535,6 @@
   <button id="appNoticeAction" type="button" hidden></button>
 </div>
 
-<script type="module" src="src/boot.js?v=155"></script>
+<script type="module" src="src/boot.js?v=156"></script>
 </body>
 </html>

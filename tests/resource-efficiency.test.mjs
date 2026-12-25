@@ -108,3 +108,32 @@ test('static module graph does not load the same source under different versions
   await visit(resolve(root, 'src/main.js'));
   assert.ok(versions.size > 20);
 });
+
+test('the first page asks at once for every module the planet imports, and for its models', async () => {
+  const boot = await readFile(resolve(root, 'src/boot.js'), 'utf8');
+  const asked = [...boot.slice(boot.indexOf('const WORLD_MODULES = ['), boot.indexOf('];', boot.indexOf('const WORLD_MODULES = ['))).matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  const imported = new Map([[resolve(root, 'src/main.js'), boot.match(/main\.js\?\$\{dev \? `dev=\$\{Date\.now\(\)\}` : '(v=\d+)'\}/)[1]]]);
+  async function visit(path) {
+    for (const [, specifier] of (await readFile(path, 'utf8')).matchAll(/\bfrom\s+['"](\.[^'"]+)['"]/g)) {
+      const url = new URL(specifier, `file://${path}`), target = fileURLToPath(url);
+      if (imported.has(target)) continue;
+      imported.set(target, url.search.slice(1));
+      await visit(target);
+    }
+  }
+  await visit(resolve(root, 'src/main.js'));
+  const expected = [...imported].map(([path, version]) => relative(root, path).replaceAll('\\', '/') + (version ? `?${version}` : ''));
+  assert.deepEqual([...asked].sort(), expected.sort());   // a wrong version here is a second download of the same file
+  assert.equal(new Set(asked).size, asked.length);
+
+  // The models are the largest download: boot.js starts it, and the reader takes that answer over.
+  const reader = await readFile(resolve(root, 'src/world/paper-models.js'), 'utf8');
+  const file = reader.match(/const FILE = '\.\.\/\.\.\/(assets\/paper\/models\.bin\?v=\d+)'/)[1];
+  assert.ok(boot.includes(`globalThis.miniPlanetModels = fetch(new URL('../${file}', import.meta.url))`));
+  assert.match(reader, /const early = globalThis\.miniPlanetModels;[\s\S]*?await \(early \? early\.catch\(ask\) : ask\(\)\)/);
+  assert.match(boot, /if \(!dev\) askForTheWorldAtOnce\(\);/);
+  assert.ok((await readFile(resolve(root, 'sw.js'), 'utf8')).includes(`'./${file}'`));
+
+  // Nothing waits in line behind the notice board: the models and both lists are asked for before it.
+  assert.ok(source.indexOf('const startupFiles = [') < source.indexOf('const villageBoard = await createVillageBoard();'));
+});

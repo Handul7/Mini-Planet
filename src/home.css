@@ -126,11 +126,13 @@ body.explore-mode .village-directory {display:inline-flex;color:#3e513e;backgrou
 body.explore-mode .hud .mode-switch {display:inline-flex;margin:4px 0 0 3px;vertical-align:top;padding:0;background:none;pointer-events:auto}
 body.explore-mode .mode-switch button {height:36px;min-width:48px;background:#fff5dbbb;color:#43513e;border:1px solid #aa9d80;border-radius:4px}
 body.explore-mode #exploreModeSwitchBtn {display:none}
+/* alone beside the service list, the one word 관제 does not say what is being watched */
+body.explore-mode #dashboardModeBtn::before {content:'에이전트 '}
 body.explore-mode .help {border-color:#c3ab82;background:#fff6e0df;color:#424a3e;box-shadow:none}
 body.explore-mode .weather {color:#42503e;background:#fff7e5ed;border-color:#c3ae8e}
 #climateToggle {display:inline-flex;width:auto;align-items:center;justify-content:center;gap:3px;padding:0 5px}
 #seasonChip {font:700 13px/1.2 system-ui,sans-serif;color:#534c37;white-space:nowrap}
-body.explore-mode .board-launch {top:191px}
+body.explore-mode .board-launch {top:186px}
 body.explore-mode .visitor-rail button,body.explore-mode .board-launch {background:#fff6e2ed;border-color:#b49f7d}
 body.explore-mode .emojibar {display:none}
 body.explore-mode .world-label.service-door-label {font:750 13px/1.2 system-ui,sans-serif;padding:5px 11px;min-height:32px}

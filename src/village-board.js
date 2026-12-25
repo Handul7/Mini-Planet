@@ -27,7 +27,7 @@ export function wrapBoardText(context, text, width, maxLines) {
 }
 
 export async function createVillageBoard() {
-  let defaults = { title: '마을 게시판', body: '오늘의 소식과 함께 나누고 싶은 이야기를 남겨주세요.' };
+  let defaults = { title: '행성 게시판', body: '오늘의 소식과 함께 나누고 싶은 이야기를 남겨주세요.' };
   try {
     const response = await fetch('config/village-board.json', { cache: 'no-store' });
     if (response.ok) defaults = normalizeBoard(await response.json()) || defaults;
@@ -59,13 +59,13 @@ export async function createVillageBoard() {
     context.fillStyle = '#f7f6ef'; context.fillRect(0, 0, 1024, 640);
     context.fillStyle = '#688a80'; context.fillRect(48, 50, 8, 55);
     context.fillStyle = '#36514f'; context.font = 'bold 46px sans-serif';
-    wrapBoardText(context, content.title || '마을 게시판', 890, 2).forEach((line, i) => context.fillText(line, 78, 88 + i * 56));
+    wrapBoardText(context, content.title || '행성 게시판', 890, 2).forEach((line, i) => context.fillText(line, 78, 88 + i * 56));
     context.fillStyle = '#56645f'; context.font = '34px sans-serif';
     wrapBoardText(context, content.body, 870, 7).forEach((line, i) => context.fillText(line, 78, 226 + i * 49));
     texture.needsUpdate = true;
   };
   const render = () => {
-    el('villageBoardTitle').textContent = content.title || '마을 게시판';
+    el('villageBoardTitle').textContent = content.title || '행성 게시판';
     el('boardBody').textContent = content.body;
     el('boardReset').hidden = !local;
     textures.forEach(draw);

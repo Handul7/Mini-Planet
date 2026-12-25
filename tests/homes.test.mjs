@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 import { agents, agentOf, lookAt, measure } from './paper-fixture.mjs';
-import { makeHome, moveSignature, settleFoundation } from '../src/world/homes.js?v=155';
-import { makeShelter, makePlace, makeFloating, makeWindLookout, makeBeacon } from '../src/world/places.js?v=155';
-import { setSurfaceSeason, setSurfaceWeather } from '../src/seasonal-surfaces.js?v=155';
+import { makeHome, moveSignature, settleFoundation } from '../src/world/homes.js?v=156';
+import { makeShelter, makePlace, makeFloating, makeWindLookout, makeBeacon } from '../src/world/places.js?v=156';
+import { setSurfaceSeason, setSurfaceWeather } from '../src/seasonal-surfaces.js?v=156';
 
 const homeOf = (key) => makeHome({ agent: agentOf(key), tower: key === 'argos' });
 

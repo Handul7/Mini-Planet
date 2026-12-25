@@ -24,3 +24,22 @@ test('a broken download is reported instead of drawn', () => {
   assert.throws(() => gunzip(packed.subarray(0, packed.length - 12)));
   assert.throws(() => gunzip(new TextEncoder().encode('<!doctype html><title>not found</title>')), /gzip/);
 });
+
+test('every model unfolds into exactly the corners it was packed with, from a small file', async () => {
+  const packed = await readFile(new URL('../assets/paper/models.bin', import.meta.url));
+  assert.ok(packed.length < 900 * 1024, `models.bin is ${Math.round(packed.length / 1024)} KB`);
+  const { loadPaperModels, paperGeometry } = await import('../src/world/paper-models.js?v=156');
+  const models = await loadPaperModels(packed);
+  let parts = 0;
+  for (const [name, list] of models) for (const part of list) {
+    const geometry = paperGeometry(name, part.name, part.slot), { position, color, role } = geometry.attributes;   // throws if the two sides disagree
+    assert.equal(position.count, part.folded, `${name}/${part.name}`);
+    assert.equal(geometry.index.count, (part.made + part.hull) * 3);
+    assert.equal(geometry.userData.solid, part.made * 3);
+    assert.ok(color.count === position.count && role.count === position.count);
+    for (const value of [position.array[0], color.array[0], color.array[color.array.length - 1]]) assert.ok(Number.isFinite(value));
+    for (let i = 0, top = 0; i < geometry.index.count; i++) assert.ok((top = geometry.index.array[i]) < position.count);
+    parts++;
+  }
+  assert.ok(parts > 100);
+});

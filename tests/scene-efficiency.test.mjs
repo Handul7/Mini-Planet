@@ -7,7 +7,7 @@ import { mergeGeometries } from '../vendor/three/examples/jsm/utils/BufferGeomet
 import { applyPaperSurface } from '../src/paper-style.js';
 import { stabilizePaperShadows } from '../src/render-stability.js';
 import './paper-fixture.mjs';
-import { makePaperModel } from '../src/world/paper-models.js?v=155';
+import { makePaperModel } from '../src/world/paper-models.js?v=156';
 import { createNature } from '../src/world/nature.js';
 import { walkHeight } from '../src/world/terrain.js';
 import { PLANET_RADIUS } from '../src/world/world-scale.js';

@@ -5,42 +5,42 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=155';
-import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=155';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=155';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=155';
-import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=155';
-import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=155';
-import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=155';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=155';
-import { createStoryDialog } from './story-dialog.js?v=155';
-import { PLACE_STORIES, agentStory } from './stories.js?v=155';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=156';
+import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=156';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=156';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=156';
+import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=156';
+import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=156';
+import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=156';
+import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=156';
+import { createStoryDialog } from './story-dialog.js?v=156';
+import { PLACE_STORIES, agentStory } from './stories.js?v=156';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=155';
+import { createVillageBoard } from './village-board.js?v=156';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=155';
+} from './world/spatial-structure.js?v=156';
 import {
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=155';
+} from './world/harbor-kit.js?v=156';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=155';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=155';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=155';
-import { createNature } from './world/nature.js?v=155';
-import { createSkySystem } from './sky.js?v=155';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=155';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=156';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=156';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=156';
+import { createNature } from './world/nature.js?v=156';
+import { createSkySystem } from './sky.js?v=156';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=156';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=155';
+import { createAgentActivityTools } from './agent-activity.js?v=156';
 import { createPerformanceGovernor } from './performance.js?v=119';
 import { createAgentSeparation } from './agent-separation.js?v=115';
-import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=155';
+import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=156';
 import {
   cleanPublicText,
   evaluateSnapshotFreshness,
@@ -49,7 +49,7 @@ import {
   normalizePublicDashboardView,
   selectPublicResultProjection,
 } from './public-dashboard.js?v=70';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=155';
+import { auditLayout, summarizeFleet } from './release-quality.js?v=156';
 import {
   formatResultDate,
   mergePublicResults,
@@ -72,6 +72,9 @@ if (URL_PARAMS.get('visit') === 'studio') {
 if (ownerExpires > Date.now()) {
   document.querySelectorAll('[data-owner-edit]').forEach(item => { item.hidden = false; });
 }
+// Everything the planet waits for is asked for at once; each answer is read where it is needed.
+const startupFiles = [fetchJSON('config/agents.json'), fetchJSON('config/services.json'), loadPaperModels()];
+for (const file of startupFiles) file.catch(() => {});
 const villageBoard = await createVillageBoard();
 const DEV_TIME_SHIFT_MS = URL_PARAMS.has('dev')
   ? Number(URL_PARAMS.get('timeShiftHours') || 0) * 3600000
@@ -152,13 +155,8 @@ let RUNTIME_CONFIG = {
   results: { snapshotUrl: 'agent-results.json' },
 };
 {
-  const models = loadPaperModels();   // a planet without its models cannot start; boot.js then shows the service list
-  const [agentsResult, servicesResult] = await Promise.allSettled([
-    fetchJSON('config/agents.json'),
-    fetchJSON('config/services.json'),
-    models,
-  ]);
-  await models;
+  const [agentsResult, servicesResult] = await Promise.allSettled(startupFiles);
+  await startupFiles[2];   // a planet without its models cannot start; boot.js then shows the service list
   if (agentsResult.status === 'fulfilled') {
     const agentsCfg = agentsResult.value;
     AGENT_CONFIG = Array.isArray(agentsCfg.agents) ? agentsCfg.agents : [];
@@ -244,7 +242,7 @@ const THEME = {
   // agent identity colors now live in config/agents.json (per-agent `color`)
   ui: {
     accent: '#81bfbc', accentDark: '#5fa3a0', ink: '#36514f',
-    panel: 'rgba(255,255,255,0.94)', rose: '#d91f4e',
+    panel: '#fff8e8', rose: '#d91f4e',
   },
   status: {   // agent state badge colors, matched by keyword (see statusColor)
     idle:    '#7fb98a',

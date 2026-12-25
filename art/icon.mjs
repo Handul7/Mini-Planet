@@ -4,9 +4,9 @@
 //   art/icon.html?shot=rodi              Rodi's face for the first page
 //   &size=1024                           pixels along the longer side
 import * as THREE from '../vendor/three/build/three.module.min.js';
-import { loadPaperModels, makePaperModel, foldedPaper, litPaper } from '../src/world/paper-models.js?v=155';
-import { makePaperRose } from '../src/world/paper-assets.js?v=155';
-import { makePerson } from '../src/world/people.js?v=155';
+import { loadPaperModels, makePaperModel, foldedPaper, litPaper } from '../src/world/paper-models.js?v=156';
+import { makePaperRose } from '../src/world/paper-assets.js?v=156';
+import { makePerson } from '../src/world/people.js?v=156';
 
 const query = new URLSearchParams(location.search), shot = query.get('shot') || 'planet', size = Number(query.get('size') || 1024);
 await loadPaperModels();

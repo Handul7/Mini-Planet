@@ -239,7 +239,7 @@ The home-based exhibition direction is recorded in
 .
 ├── index.html              # markup, strict script CSP, HUD + dashboard + service panel + editor UI
 ├── src/
-│   ├── boot.js             # module boot, friendly failure state, service-worker lifecycle
+│   ├── boot.js             # module boot, asks for every module and the models at once, friendly failure state, service-worker lifecycle
 │   ├── main.js             # scene orchestration, world, agents, dashboard, services, editor
 │   ├── sky.js              # weather, clouds, rain, lighting, celestial bodies, day/night
 │   ├── ambient-audio.js    # opt-in procedural ocean/wind/rain + completion chime
