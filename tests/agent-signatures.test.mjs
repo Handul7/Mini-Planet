@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 import './paper-fixture.mjs';
-import { paperModelNames } from '../src/world/paper-models.js?v=158';
+import { paperModelNames } from '../src/world/paper-models.js?v=159';
 import { AGENT_SIGNATURES, auditSignatureRoster, signatureForAgent } from '../src/agent-signatures.js';
 
 const agentsConfig = JSON.parse(await readFile(new URL('../config/agents.json', import.meta.url), 'utf8'));

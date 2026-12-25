@@ -5,42 +5,42 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=158';
-import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=158';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=158';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=158';
-import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=158';
-import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=158';
-import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=158';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=158';
-import { createStoryDialog } from './story-dialog.js?v=158';
-import { PLACE_STORIES, agentStory } from './stories.js?v=158';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=159';
+import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=159';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=159';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=159';
+import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=159';
+import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=159';
+import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=159';
+import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=159';
+import { createStoryDialog } from './story-dialog.js?v=159';
+import { PLACE_STORIES, agentStory } from './stories.js?v=159';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=158';
+import { createVillageBoard } from './village-board.js?v=159';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=158';
+} from './world/spatial-structure.js?v=159';
 import {
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=158';
+} from './world/harbor-kit.js?v=159';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=158';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=158';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=158';
-import { createNature } from './world/nature.js?v=158';
-import { createSkySystem } from './sky.js?v=158';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=158';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=159';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=159';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=159';
+import { createNature } from './world/nature.js?v=159';
+import { createSkySystem } from './sky.js?v=159';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=159';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=158';
-import { createPerformanceGovernor } from './performance.js?v=158';
+import { createAgentActivityTools } from './agent-activity.js?v=159';
+import { createPerformanceGovernor } from './performance.js?v=159';
 import { createAgentSeparation } from './agent-separation.js?v=115';
-import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=158';
+import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=159';
 import {
   cleanPublicText,
   evaluateSnapshotFreshness,
@@ -49,7 +49,7 @@ import {
   normalizePublicDashboardView,
   selectPublicResultProjection,
 } from './public-dashboard.js?v=70';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=158';
+import { auditLayout, summarizeFleet } from './release-quality.js?v=159';
 import {
   formatResultDate,
   mergePublicResults,
@@ -141,8 +141,8 @@ let TEAM_CONFIG = {
 let SITE_CONFIG = {
   title: 'Handul Mini Planet',
   kicker: 'A LIVING AGENT VILLAGE',
-  description: '여섯 공명자가 일하고 결과를 쌓아가는 작은 항구 행성. 관제 화면에서 상태와 작업물을 천천히 지켜보세요.',
-  metaDescription: '여섯 AI 에이전트의 작업 상태와 결과물을 보여주는 인터랙티브 3D 항구 행성 대시보드.',
+  description: '여섯 공명자가 일하고 결과를 쌓아가는 작은 종이 행성. 관제 화면에서 상태와 작업물을 천천히 지켜보세요.',
+  metaDescription: '여섯 AI 에이전트의 작업 상태와 결과물을 보여주는 인터랙티브 3D 종이 행성 대시보드.',
   publicUrl: '', homepageUrl: '', githubUrl: '',
 };
 let RUNTIME_CONFIG = {
