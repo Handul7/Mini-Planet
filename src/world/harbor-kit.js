@@ -1,6 +1,6 @@
 import * as THREE from '../../vendor/three/build/three.module.min.js';
 import { mergeGeometries } from '../../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { makePaperCanopy } from '../paper-style.js?v=157';
+import { makePaperCanopy } from '../paper-style.js?v=158';
 
 function offsetPath(points, worldOffset, radius, closed = false) {
   return points.map((dir, index) => {

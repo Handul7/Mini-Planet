@@ -4,7 +4,8 @@ import { CITIES, WEATHER_PRESETS, weatherFactors, localClock, seoulSeason, solar
 import { createWeatherStore } from './weather-store.js?v=114';
 import { createClimateControls } from './climate-controls.js?v=114';
 import { createSnow } from './snow.js?v=114';
-import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=157';
+import { createConstellations } from './constellations.js?v=158';
+import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=158';
 
 /**
  * Owns every atmospheric concern: sky dome, stars, clouds, rain, lighting,
@@ -29,6 +30,7 @@ export function createSkySystem({
 
   const skyMaterial = createSkyDome(scene, theme, skyPaper);
   const stars = createStars(scene);
+  const constellations = createConstellations(scene);
   const air = createAir(scene, radius);
   const clouds = createClouds(scene, radius);
   const rain = createRain(scene, radius);
@@ -197,6 +199,9 @@ export function createSkySystem({
     vignettePass.uniforms.darkness.value = 1.045 + day * 0.025;
   }
 
+  // How wide the camera sees next to the walking lens, which counts as 1.
+  const walkingLens = () => Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) / Math.tan(THREE.MathUtils.degToRad(27.5));
+
   function updateWeatherVisuals(dt, elapsed, playerDirection = lastPlayerDirection) {
     const factors = weatherTarget;
     weatherVisual.precip += (factors.precip - weatherVisual.precip) * Math.min(1, dt * 1.5);
@@ -242,7 +247,7 @@ export function createSkySystem({
       cloud.scale.setScalar(cloud.userData.baseScale * presence * driftBreath);
     }
 
-    const lens = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) / Math.tan(THREE.MathUtils.degToRad(27.5));
+    const lens = walkingLens();
     celestial.polaris.scale.setScalar(48 * lens);   // the same size on screen through either lens
     celestial.polaris.material.uniforms.time.value = reducedMotion.matches ? 0 : elapsed;
 
@@ -290,6 +295,9 @@ export function createSkySystem({
     stars.uniforms.pixels.value = renderer.getPixelRatio?.() || 1;
     updateWeatherVisuals(dt, elapsed, lastPlayerDirection);
     updateCelestialAnchors(polaris);
+    const lens = walkingLens();
+    constellations.update({ camera, polaris, lens, glow: stars.uniforms.glow.value, time: stars.uniforms.time.value,
+      pixels: stars.uniforms.pixels.value, names: THREE.MathUtils.smoothstep(lens, 0.8, 1) });
   }
 
   function updateEdit(dt, elapsed = 0) {

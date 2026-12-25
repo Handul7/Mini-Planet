@@ -99,6 +99,8 @@ function fixture(t, { timestamp = NOON, storage = 'absent', transport, ...option
   globalValue('clearTimeout', id => timers.delete(id));
   globalValue('clearInterval', id => timers.delete(id));
   globalValue('document', doc);
+  globalValue('innerWidth', 1600);
+  globalValue('innerHeight', 900);
   globalValue('matchMedia', query => {
     assert.equal(query, motion.media);
     return motion;

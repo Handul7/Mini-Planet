@@ -92,9 +92,7 @@ and up to six sanitized recent results without adding another central building.
 - **You appear too** — walk the planet as 한들 with a follow camera, jump, and emoji reactions.
 - **Edit mode** — rearrange the whole PLANET: every lake, bridge, forest tree
   and building is an editable object (only the pole rose stays put).
-  Drag/rotate/scale/delete 20+ prop types (hand-built primitives plus bundled
-  CC0 KayKit models — wells, windmills, watermills, lanterns, benches…; see
-  [`assets/models/ATTRIBUTION.md`](assets/models/ATTRIBUTION.md)), draw
+  Drag/rotate/scale/delete the planet's own folded-paper props, draw
   spline-smoothed roads/rivers and free-form ponds/sand/grass. Desktop editors can also open
   **고급 세계 구조** to draw islands, sea, decks, market paths, breakwaters, wave bands,
   and camellia trails; these structural edits create a safety backup before drawing. Everything is auto-saved
@@ -285,7 +283,7 @@ The home-based exhibition direction is recorded in
 ├── scripts/
 │   ├── build-site.mjs      # allowlisted runtime files → _site
 │   ├── validate-site-artifact.mjs # relative-path and artifact-boundary checks
-│   └── validate-predeploy.mjs # schema/cache/syntax/privacy/GLTF checks
+│   └── validate-predeploy.mjs # schema/cache/syntax/privacy checks
 ├── tests/
 │   └── *.test.mjs          # public contract, transport, and release-quality tests
 ├── vendor/three/           # pinned Three.js core + only the add-ons we import

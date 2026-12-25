@@ -5,7 +5,7 @@
 // water, zero on the shore. Seas, the lake and the stream are cut out of an
 // all-land planet, with a little noise so no shore is a perfect circle.
 // Everything is deterministic and free of three.js so it can be tested in node.
-import { SEAS, ISLETS, STREAMS, REGIONS } from './planet-plan.js?v=157';
+import { SEAS, ISLETS, STREAMS, REGIONS } from './planet-plan.js?v=158';
 
 export const SEA_SURFACE_LIFT = 0.064;   // water surface above the mean radius
 const SHORE_HEIGHT = 0.085;              // land height right at the shoreline
@@ -61,15 +61,29 @@ function angleToLine(d, line) {
   return best;
 }
 
+// Water further away than this changes nothing, so most of it is passed over
+// after one dot product: [centre, cosine of its reach, the water itself].
+const INLAND = 0.75, BLEND = 0.14;
+const within = (n, reach) => [n, Math.cos(Math.min(Math.PI, reach + (INLAND + BLEND) / 2))];
+const NEAR_SEAS = SEAS.map(([c, r]) => [...within(c, r * DEG), c, r * DEG]);
+const NEAR_ISLETS = ISLETS.map(([c, r]) => [...within(c, r * DEG), c, r * DEG]);
+const NEAR_STREAMS = STREAMS.map(([line, w]) => {
+  const sum = line.reduce((s, p) => s.map((v, k) => v + p[k]), [0, 0, 0]), l = Math.hypot(...sum), c = sum.map((v) => v / l);
+  const reach = Math.max(...line.map(([x, y, z]) => angleTo({ x, y, z }, c)));
+  return [...within(c, reach + w * DEG), line, w * DEG];
+});
+const near = (d, n, cosine) => d.x * n[0] + d.y * n[1] + d.z * n[2] > cosine;
+
 /**
  * Signed land field at a unit direction: > 0 land, < 0 water. Near a shore it
- * grows by about 2 per radian, whatever the size of the water.
+ * grows by about 2 per radian, whatever the size of the water, up to a level
+ * that only says "well inland".
  */
 export function landField(d) {
-  let f = 1.5;
-  for (const [c, r] of SEAS) f = smin(f, (angleTo(d, c) - r * DEG) * 2, 0.14);
-  for (const [line, w] of STREAMS) f = smin(f, (angleToLine(d, line) - w * DEG) * 2, 0.05);
-  for (const [c, r] of ISLETS) f = -smin(-f, (angleTo(d, c) - r * DEG) * 2, 0.05);
+  let f = INLAND;
+  for (const [n, cosine, c, r] of NEAR_SEAS) if (near(d, n, cosine)) f = smin(f, (angleTo(d, c) - r) * 2, BLEND);
+  for (const [n, cosine, line, w] of NEAR_STREAMS) if (near(d, n, cosine)) f = smin(f, (angleToLine(d, line) - w) * 2, 0.05);
+  for (const [n, cosine, c, r] of NEAR_ISLETS) if (near(d, n, cosine)) f = -smin(-f, (angleTo(d, c) - r) * 2, 0.05);
   if (f > 0.6) return f;
   return f + (fbm(d, 3.1, 11) - 0.5) * 0.15 + (fbm(d, 8, 51) - 0.5) * 0.05;
 }

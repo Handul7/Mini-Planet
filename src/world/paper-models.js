@@ -5,10 +5,10 @@
 // `paper` (coloured by its corners), or a slot that takes its own material, such
 // as `glass`, `glow`, `snow` or the visitor's `coat`.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { applyPaperSurface } from '../paper-style.js?v=157';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=157';
+import { applyPaperSurface } from '../paper-style.js?v=158';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=158';
 
-const FILE = '../../assets/paper/models.bin?v=157';
+const FILE = '../../assets/paper/models.bin?v=158';
 let models = null, pack = null;
 
 /** Read the packed models once, before anything is built. Tests pass the bytes themselves. */
@@ -21,7 +21,7 @@ export async function loadPaperModels(bytes = null) {
   if (!packed.ok) throw new Error(`models.bin → HTTP ${packed.status}`);
   const data = 'DecompressionStream' in globalThis
     ? new Uint8Array(await new Response(packed.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-    : (await import('./inflate.js?v=157')).gunzip(new Uint8Array(await packed.arrayBuffer()));
+    : (await import('./inflate.js?v=158')).gunzip(new Uint8Array(await packed.arrayBuffer()));
   const headLength = new DataView(data.buffer, data.byteOffset).getUint32(0, true);
   pack = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + headLength)));
   models = new Map(Object.entries(pack.models).map(([name, { from, parts }]) => {

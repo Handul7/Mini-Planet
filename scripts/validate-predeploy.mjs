@@ -269,7 +269,6 @@ const threeVendorFiles = [
   'vendor/three/LICENSE',
   'vendor/three/NOTICE.md',
   'vendor/three/build/three.module.min.js',
-  'vendor/three/examples/jsm/loaders/GLTFLoader.js',
   'vendor/three/examples/jsm/postprocessing/EffectComposer.js',
   'vendor/three/examples/jsm/postprocessing/MaskPass.js',
   'vendor/three/examples/jsm/postprocessing/OutputPass.js',
@@ -331,9 +330,7 @@ for (const relative of threeVendorFiles) {
     errors.push(`Three.js vendor 파일 없음: ${relative}`);
     continue;
   }
-  const onDemand = relative.endsWith('/loaders/GLTFLoader.js')
-    && main.includes(`import('../${relative}')`);
-  if (relative.endsWith('.js') && !onDemand && !sw.includes(`'./${relative}'`)) {
+  if (relative.endsWith('.js') && !sw.includes(`'./${relative}'`)) {
     errors.push(`sw.js SHELL에 빠진 Three.js 파일: ./${relative}`);
   }
 }
@@ -368,29 +365,6 @@ const shellFiles = [...sw.matchAll(/'\.\/(.+?)'/g)]
   .filter((value) => value && value !== '');
 for (const relative of shellFiles) {
   if (!existsSync(resolve(root, relative))) errors.push(`sw.js SHELL 파일 없음: ${relative}`);
-}
-
-const modelFiles = [...main.matchAll(/file:\s*['"]([^'"]+\.gltf)['"]/g)].map((match) => match[1]);
-for (const modelFile of modelFiles) {
-  if (!modelFile.startsWith('assets/models/')) {
-    errors.push(`src/main.js: 공개 모델 경로가 assets/models 밖을 가리킵니다 (${modelFile})`);
-    continue;
-  }
-  const model = json(modelFile);
-  if (!model) continue;
-  const resources = [...(model.buffers || []), ...(model.images || [])]
-    .map((entry) => entry?.uri)
-    .filter(Boolean);
-  for (const uri of resources) {
-    if (/^data:/i.test(uri)) continue;
-    if (/^(?:https?:)?\/\//i.test(uri)) {
-      errors.push(`${modelFile}: 원격 GLTF 리소스는 허용하지 않습니다 (${uri})`);
-      continue;
-    }
-    if (!existsSync(resolve(root, dirname(modelFile), uri))) {
-      errors.push(`${modelFile}: GLTF 리소스가 없습니다 (${uri})`);
-    }
-  }
 }
 
 const publicBoundary = [
@@ -442,7 +416,7 @@ for (const [key, service] of Object.entries(servicesConfig?.services || {})) {
 }
 
 const appJsFiles = ['src/boot.js', 'src/main.js', 'src/status-source.js', 'src/public-dashboard.js', 'src/release-quality.js', 'src/sky.js', 'src/climate-model.js', 'src/weather-store.js', 'src/climate-controls.js', 'src/snow.js', 'src/seasonal-surfaces.js', 'src/ambient-audio.js', 'src/performance.js', 'src/agent-activity.js', 'src/agent-results.js', 'src/agent-signatures.js', 'src/input-controls.js', 'src/paper-style.js', 'src/world/harbor-kit.js', 'src/world/paper-assets.js', 'assets/papercut/contours.js'];
-appJsFiles.push('src/agent-separation.js', 'src/world/paper-models.js', 'src/world/homes.js', 'src/world/people.js', 'src/world/places.js', 'src/world/nature.js', 'src/world/folding.js');
+appJsFiles.push('src/agent-separation.js', 'src/world/paper-models.js', 'src/world/homes.js', 'src/world/people.js', 'src/world/places.js', 'src/world/nature.js', 'src/world/folding.js', 'src/constellations.js');
 for (const file of appJsFiles) {
   if (/from\s+['"]three(?:\/[^'"]*)?['"]/.test(read(file))) {
     errors.push(`${file}: import map이 필요한 bare Three.js import가 남아 있습니다`);
@@ -452,7 +426,7 @@ for (const file of appJsFiles) {
 }
 
 info.push(`에이전트 ${agents.length}명 · 서비스 ${serviceKeys.length}개 · 상태 ${statusKeys.length}개 · 결과 공간 ${resultKeys.length}개`);
-info.push(`번들 GLTF ${modelFiles.length}개와 Three.js ${threeVendorFiles.length - 2}개 런타임 파일 검사`);
+info.push(`Three.js ${threeVendorFiles.length - 2}개 런타임 파일 검사`);
 info.push(`로컬 Nunito WOFF2 ${localFontFiles.filter((file) => file.endsWith('.woff2')).length}개와 OFL 라이선스 검사`);
 info.push(`앱 캐시 v${cacheVersion || '?'} · JavaScript ${appJsFiles.length}개 문법 검사`);
 info.push(`공개 모드 ${runtimeConfig?.publication?.mode || '?'} · 상태 schema v${statusSchemaVersion || 'legacy'}`);

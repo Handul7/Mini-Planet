@@ -5,42 +5,42 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=157';
-import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=157';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=157';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=157';
-import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=157';
-import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=157';
-import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=157';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=157';
-import { createStoryDialog } from './story-dialog.js?v=157';
-import { PLACE_STORIES, agentStory } from './stories.js?v=157';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=158';
+import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=158';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=158';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=158';
+import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=158';
+import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=158';
+import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=158';
+import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=158';
+import { createStoryDialog } from './story-dialog.js?v=158';
+import { PLACE_STORIES, agentStory } from './stories.js?v=158';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=157';
+import { createVillageBoard } from './village-board.js?v=158';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=157';
+} from './world/spatial-structure.js?v=158';
 import {
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=157';
+} from './world/harbor-kit.js?v=158';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=157';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=157';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=157';
-import { createNature } from './world/nature.js?v=157';
-import { createSkySystem } from './sky.js?v=157';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=157';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=158';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=158';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=158';
+import { createNature } from './world/nature.js?v=158';
+import { createSkySystem } from './sky.js?v=158';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=158';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=157';
-import { createPerformanceGovernor } from './performance.js?v=157';
+import { createAgentActivityTools } from './agent-activity.js?v=158';
+import { createPerformanceGovernor } from './performance.js?v=158';
 import { createAgentSeparation } from './agent-separation.js?v=115';
-import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=157';
+import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=158';
 import {
   cleanPublicText,
   evaluateSnapshotFreshness,
@@ -49,7 +49,7 @@ import {
   normalizePublicDashboardView,
   selectPublicResultProjection,
 } from './public-dashboard.js?v=70';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=157';
+import { auditLayout, summarizeFleet } from './release-quality.js?v=158';
 import {
   formatResultDate,
   mergePublicResults,
@@ -525,7 +525,7 @@ function bakePaperColor(geometry, tint) {
 // their own anchors. `flatten` also merges across nested groups, except those
 // referenced from userData, because these are the ones that move.
 function batchStaticMeshTree(root, { flatten = false } = {}) {
-  if (!root || root.userData.sharedModelResources || root.userData.paperModel) return root;
+  if (!root || root.userData.paperModel) return root;
   stabilizePaperShadows(root);
   const preservedObjects = new Set();
   const runtimeMaterials = new Set();
@@ -589,9 +589,6 @@ function batchStaticMeshTree(root, { flatten = false } = {}) {
 }
 
 function disposeObject(root) {
-  // Bundled GLTF instances share resources owned by modelProtoCache.
-  // Disposing one clone would invalidate every clone and the prototype.
-  if (root?.userData?.sharedModelResources) return;
   root?.userData?.disposeResources?.();
   const geometries = new Set();
   const materials = new Set();
@@ -2094,100 +2091,6 @@ const PROP_DEFS = {
   },
 };
 const PROP_CATEGORIES = ['관제', '건물', '항구', '자연', '도로변', '바닥'];
-
-// ===========================================================================
-// BUNDLED MODEL PROPS — CC0 .gltf assets (assets/models/…, provenance in
-// ATTRIBUTION.md) become palette props with one MODEL_PROPS line each.
-// Loading is async and cached per file: spawnProp returns an empty group
-// immediately and the model pops in when the shared prototype resolves, so
-// layouts build synchronously as before.
-// ===========================================================================
-let gltfLoaderPromise;
-const modelProtoCache = new Map();   // file → Promise<normalized prototype Group>
-
-function getGltfLoader() {
-  if (!gltfLoaderPromise) {
-    gltfLoaderPromise = import('../vendor/three/examples/jsm/loaders/GLTFLoader.js')
-      .then(({ GLTFLoader }) => new GLTFLoader())
-      .catch((error) => { gltfLoaderPromise = null; throw error; });
-  }
-  return gltfLoaderPromise;
-}
-
-// load + normalize once per file: toon-shade every mesh (keeping the pack's
-// texture atlas), stand the model on y=0, center it, and scale it so its
-// fit axis ('y' height or 'max' largest dimension) equals `size` world units.
-function loadModelProto(file, size, fit = 'y') {
-  if (!modelProtoCache.has(file)) {
-    modelProtoCache.set(file, getGltfLoader().then((loader) => loader.loadAsync(file)).then(({ scene }) => {
-      const materials = new Map();
-      function toonMaterial(src) {
-        if (!materials.has(src)) {
-          materials.set(src, new THREE.MeshToonMaterial({
-            color: src?.color || 0xffffff,
-            map: src?.map || null,
-            gradientMap: TOON_GRAD,
-          }));
-        }
-        return materials.get(src);
-      }
-      scene.traverse((o) => {
-        if (!o.isMesh) return;
-        o.material = Array.isArray(o.material) ? o.material.map(toonMaterial) : toonMaterial(o.material);
-        o.castShadow = true;
-      });
-      for (const src of materials.keys()) src?.dispose();
-      applyPaperObject(scene);
-      const box = new THREE.Box3().setFromObject(scene);
-      const dims = box.getSize(new THREE.Vector3());
-      const basis = fit === 'max' ? Math.max(dims.x, dims.y, dims.z) : dims.y;
-      const s = size / Math.max(basis, 1e-6);
-      scene.scale.setScalar(s);
-      scene.position.set(
-        -((box.min.x + box.max.x) / 2) * s,
-        -box.min.y * s,
-        -((box.min.z + box.max.z) / 2) * s
-      );
-      const proto = new THREE.Group();
-      proto.add(scene);
-      return proto;
-    }).catch((error) => { modelProtoCache.delete(file); throw error; }));
-  }
-  return modelProtoCache.get(file);
-}
-
-function makeModelProp(file, size, fit) {
-  const g = new THREE.Group();
-  g.userData.sharedModelResources = true;
-  loadModelProto(file, size, fit)
-    .then((proto) => { g.add(proto.clone(true)); })
-    .catch((e) => console.warn('모델 로드 실패:', file, e));
-  return g;
-}
-
-// key → palette prop. size is world units along `fit` (character = 1.3 tall).
-const MODEL_PROPS = {
-  well:      { file: 'assets/models/hexagon/building_well_blue.gltf',      size: 1.6,  collider: 0.13, category: '건물',  paletteLabel: '🪣 우물' },
-  windmill:  { file: 'assets/models/hexagon/building_windmill_red.gltf',   size: 3.4,  collider: 0.22, category: '건물',  paletteLabel: '🌬️ 풍차' },
-  watermill: { file: 'assets/models/hexagon/building_watermill_blue.gltf', size: 2.4,  collider: 0.20, category: '건물',  paletteLabel: '💧 물레방아' },
-  fence:     { file: 'assets/models/hexagon/fence_wood_straight.gltf',     size: 1.25, fit: 'max', collider: 0,    category: '도로변', paletteLabel: '🪵 울타리' },
-  barrel:    { file: 'assets/models/hexagon/barrel.gltf',                  size: 0.62, collider: 0,    category: '도로변', paletteLabel: '🛢️ 나무통' },
-  waterlily: { file: 'assets/models/hexagon/waterlily_A.gltf',             size: 0.55, fit: 'max', lift: 0.085, collider: 0, category: '자연', paletteLabel: '🪷 수련' },
-  lantern:   { file: 'assets/models/halloween/post_lantern.gltf',          size: 1.9,  collider: 0,     category: '도로변', paletteLabel: '🏮 가로등' },
-  pumpkin:   { file: 'assets/models/halloween/pumpkin_orange.gltf',        size: 0.42, collider: 0.05, category: '자연',  paletteLabel: '🎃 호박' },
-  bench:     { file: 'assets/models/city/bench.gltf',                      size: 1.15, fit: 'max', collider: 0,    category: '도로변', paletteLabel: '🪑 벤치' },
-};
-for (const [key, m] of Object.entries(MODEL_PROPS)) {
-  PROP_DEFS[key] = {
-    make: () => makeModelProp(m.file, m.size, m.fit),
-    lift: m.lift ?? 0.03,
-    collider: m.collider,
-    label: key,
-    category: m.category,
-    paletteLabel: m.paletteLabel,
-    editableParams: ['scale', 'yaw'],
-  };
-}
 
 // live list of placed editable props; each item keeps its data + the mesh + collider ref
 const editables = [];
@@ -5790,7 +5693,6 @@ function publishDevMetrics(elapsed) {
   });
   document.documentElement.dataset.qaEfficiency = JSON.stringify({
     loop: worldLoop.state(), labels: labelSizeCache.state(),
-    models: { loaderRequested: !!gltfLoaderPromise, cachedPrototypes: modelProtoCache.size },
   });
   document.documentElement.dataset.qaCompass = JSON.stringify(landmarkCompass.state());
   document.documentElement.dataset.qaAudio = JSON.stringify(ambientAudio.state());

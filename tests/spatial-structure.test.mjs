@@ -7,7 +7,7 @@ import { streetNetworkState, findSurfaceRoute } from '../src/world/spatial-struc
 import { landField, regionAt, sampleTerrain, walkHeight, oceanPercent, SEA_SURFACE_LIFT } from '../src/world/terrain.js';
 import { PLANET_RADIUS, WORLD_SCALE, rad } from '../src/world/world-scale.js';
 import {
-  composePlanet, place, HOMES, PLAZA, STREETS, BRIDGES, HARBOUR, SEAS, PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, STORY_PLACES } from '../src/world/planet-plan.js';
+  composePlanet, place, HOMES, PLAZA, STREETS, BRIDGES, HARBOUR, SEAS, STREAMS, PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, STORY_PLACES } from '../src/world/planet-plan.js';
 
 const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const fn = (name) => {
@@ -98,10 +98,24 @@ test('piers start on land, reach the sea, and the boat waits beside them', () =>
   for (const spot of [HARBOUR.boat, HARBOUR.mooring, HARBOUR.farMooring]) assert.ok(landField(vec(spot)) < -0.2);
 });
 
-test('water stays an accent: a harbour sea, a lake and a pond instead of empty ocean', () => {
+test('seas and rivers shape the land without emptying it', () => {
   const ocean = oceanPercent();
-  assert.ok(ocean > 6 && ocean < 25, `water covers ${ocean.toFixed(1)}%`);
+  assert.ok(ocean > 16 && ocean < 25, `water covers ${ocean.toFixed(1)}%`);
   for (const [at] of SEAS) assert.ok(landField(vec(at)) < 0);
+  assert.equal(BRIDGES.length, 3, 'the world road crosses three rivers');
+});
+
+test('every river runs unbroken from its spring to a sea', () => {
+  for (const [line] of STREAMS) {
+    for (const [i, b] of line.slice(1).entries()) for (const p of slerp(line[i], b)) assert.ok(landField(vec(p)) < 0, `dry at ${p}`);
+  }
+});
+
+test('the lighthouse stands on a cape with open water on three sides', () => {
+  const { at } = HOMES.argos, lat = Math.asin(at[1]) * 180 / Math.PI, lon = Math.atan2(at[0], at[2]) * 180 / Math.PI;
+  const wet = [[14, 16], [0, 20], [-13, 14]].map(([north, east]) => landField(vec(place(lat + north, lon + east))));
+  assert.ok(landField(vec(at)) > 0.1);
+  assert.ok(wet.every((f) => f < 0), `water around the cape: ${wet.map((f) => f.toFixed(2))}`);
 });
 
 test('land stands above the ocean surface and the seabed falls below it', () => {

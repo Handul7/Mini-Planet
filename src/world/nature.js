@@ -6,12 +6,12 @@
 // Where things grow comes from the plan: each region has its own mix, and
 // nothing is planted on roads, yards, water or props.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=157';
-import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=157';
-import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=157';
-import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=157';
-import { landField, regionAt, fbm } from './terrain.js?v=157';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=157';
+import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=158';
+import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=158';
+import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=158';
+import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=158';
+import { landField, regionAt, fbm } from './terrain.js?v=158';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=158';
 
 /**
  * One species from the model pack, ready for instancing. Facets are taken apart so
@@ -168,12 +168,12 @@ const SETBACK = 0.30;   // world units
 // [tall things, chance inside a grove] and [low things, chance anywhere].
 const GROWTH = {
   meadow: { grove: 0.58, tall: [['round', 0.34], ['poplar', 0.20], ['greyRock', 0.05]],
-    low: [['tuft', 0.24], ['whiteFlowers', 0.12], ['warmFlowers', 0.15], ['bush', 0.03]] },
+    low: [['tuft', 0.18], ['whiteFlowers', 0.08], ['warmFlowers', 0.10], ['bush', 0.025]] },
   rose: { grove: 1, tall: [], low: [['pinkFlowers', 0.20], ['whiteFlowers', 0.18], ['tuft', 0.15]] },
   canyon: { grove: 0.45, tall: [['cactus', 0.22], ['redRock', 0.18]], low: [['dryTuft', 0.24], ['redRock', 0.03]] },
-  forest: { grove: 0.48, tall: [['pine', 0.62]], low: [['berryBush', 0.06], ['goldMushroom', 0.05], ['tuft', 0.22], ['whiteFlowers', 0.08]] },
+  forest: { grove: 0.42, tall: [['pine', 0.66]], low: [['berryBush', 0.06], ['goldMushroom', 0.05], ['tuft', 0.22], ['whiteFlowers', 0.08]] },
   snow: { grove: 0.40, tall: [['bluePine', 0.40], ['greyRock', 0.08]], low: [['greyRock', 0.05]] },
-  blossom: { grove: 0.52, tall: [['blossom', 0.30]], low: [['pinkFlowers', 0.42], ['warmFlowers', 0.12], ['whiteFlowers', 0.12], ['tuft', 0.12]] },
+  blossom: { grove: 0.52, tall: [['blossom', 0.30]], low: [['pinkFlowers', 0.40], ['warmFlowers', 0.08], ['whiteFlowers', 0.08], ['tuft', 0.12]] },
   volcano: { grove: 0.45, tall: [['darkRock', 0.30]], low: [['darkRock', 0.08], ['dryTuft', 0.12]] },
   mushroom: { grove: 0.48, tall: [['mushroom', 0.34], ['goldMushroom', 0.10]], low: [['goldMushroom', 0.05], ['tuft', 0.24], ['whiteFlowers', 0.12]] },
   shore: { grove: 0.50, tall: [['palm', 0.34], ['greyRock', 0.08]], low: [['tuft', 0.10], ['dryTuft', 0.10]] },

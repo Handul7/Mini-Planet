@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 import { agents, agentOf, measure } from './paper-fixture.mjs';
-import { DESIGN_REVISION, animateWalk, dressVisitor, dyeCoat, makePerson } from '../src/world/people.js?v=157';
+import { DESIGN_REVISION, animateWalk, dressVisitor, dyeCoat, makePerson } from '../src/world/people.js?v=158';
 
 test('six companions share one walking skeleton and leave room for their labels', () => {
   for (const agent of agents) {
