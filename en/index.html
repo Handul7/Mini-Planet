@@ -53,12 +53,20 @@
 <body class="intro-active village-loading">
 <div id="villageLoading" role="status">
   <div class="pop-book" aria-hidden="true">
-    <svg class="book-pages" viewBox="0 0 320 112"><path fill="#26324f" d="M160 104C126 86 62 84 2 98L18 32 160 40 302 32 318 98C258 84 194 86 160 104Z"/><path fill="#d8c8a4" d="M160 99C126 80 64 78 9 91L23 29 160 38 297 29 311 91C256 78 194 80 160 99Z"/><path fill="#fff8e8" d="M160 94C128 75 68 73 14 86L26 25C74 14 128 18 160 36Z"/><path fill="#f3e8cf" d="M160 94C192 75 252 73 306 86L294 25C246 14 192 18 160 36Z"/><path fill="none" stroke="#cdbb95" stroke-width="2.4" stroke-linecap="round" d="M40 44q40-9 78 3M36 57q42-9 84 4M202 47q38-12 78-3M200 61q42-13 84-4"/></svg>
-    <svg class="book-leaf" viewBox="0 0 146 80"><path fill="#fffdf6" d="M0 78C32 59 92 57 146 70L134 9C86-2 32 2 0 20Z"/></svg>
+    <div class="book">
+      <svg class="book-side" viewBox="160 0 160 112"><path fill="#26324f" d="M160 104C194 86 258 84 318 98L302 32 160 40Z"/><path fill="#d8c8a4" d="M160 99C194 80 256 78 311 91L297 29 160 38Z"/><path fill="#f3e8cf" d="M160 94C192 75 252 73 306 86L294 25C246 14 192 18 160 36Z"/><path fill="none" stroke="#cdbb95" stroke-width="2.4" stroke-linecap="round" d="M202 47q38-12 78-3M200 61q42-13 84-4"/></svg>
+      <svg class="book-leaf" viewBox="0 0 146 80"><path fill="#fffdf6" d="M0 78C32 59 92 57 146 70L134 9C86-2 32 2 0 20Z"/></svg>
+      <svg class="book-leaf" viewBox="0 0 146 80"><path fill="#fbf3df" d="M0 78C32 59 92 57 146 70L134 9C86-2 32 2 0 20Z"/></svg>
+      <div class="book-cover">
+        <svg viewBox="0 0 160 112"><path fill="#26324f" d="M160 104C126 86 62 84 2 98L18 32 160 40Z"/><path fill="#d8c8a4" d="M160 99C126 80 64 78 9 91L23 29 160 38Z"/><path fill="#fff8e8" d="M160 94C128 75 68 73 14 86L26 25C74 14 128 18 160 36Z"/><path fill="none" stroke="#cdbb95" stroke-width="2.4" stroke-linecap="round" d="M40 44q40-9 78 3M36 57q42-9 84 4"/></svg>
+        <svg viewBox="160 0 160 112"><path fill="#33446f" d="M160 104C194 86 258 84 318 98L300 24C250 12 194 18 160 36Z"/><path fill="none" stroke="#f0c878" stroke-width="2" d="M170 92C200 80 254 78 305 88L291 32C248 22 200 26 170 41Z"/><path fill="#ffe2a3" d="M235 34 240 50 258 55 240 60 235 76 230 60 212 55 230 50Z"/></svg>
+      </div>
+    </div>
     <div class="book-planet"><svg viewBox="0 0 200 200"><g stroke="#fff3d8" stroke-width="3" stroke-linejoin="round"><path fill="#4d8a54" transform="rotate(33 100 108)" d="M84 42 95 25H89L100 4 111 25H105L116 42Z"/><path fill="#6aa86a" transform="rotate(54 100 108)" d="M88 42 96 29H92L100 13 108 29H104L112 42Z"/><g transform="rotate(-38 100 108)"><path fill="#ffe9c4" d="M82 44V22H118V44Z"/><path fill="#d9654f" d="M74 25 100 2 126 25Z"/></g><path fill="#8fc070" d="M100 38 124 42 145 54 161 73 169 96 169 120 161 143 145 162 124 174 100 178 76 174 55 162 39 143 31 120 31 96 39 73 55 54 76 42Z"/></g><path fill="#7a4a35" transform="rotate(-38 100 108)" d="M95 41V30H105V41Z"/><path fill="#a4d083" d="M31 96 39 73 55 54 76 42 86 92Z"/><path fill="#7fb263" d="M86 92 31 120 39 143 55 162 76 174 82 140ZM100 38 124 42 145 54 118 80Z"/><path fill="#ecd9a2" d="M108 96 140 74 168 90 170 108 168 126 157 148 140 165 118 176 104 150 90 126Z"/><path fill="#3a93a8" d="M114 101 142 81 167 99 166 126 156 147 139 164 112 148 100 126Z"/><path fill="#57b0bd" d="M114 101 142 81 146 118ZM100 126 146 118 139 164 112 148Z"/><path fill="none" stroke="#4d8a54" stroke-width="4" d="M100 38V24"/><path fill="#e0566a" d="M88 14 94 5 100 9 106 5 112 14 107 24 100 28 93 24Z"/><path fill="#b93d55" d="M95 13 100 16 105 13 104 20 100 23 96 20Z"/></svg></div>
     <b class="book-star">✦</b>
   </div>
-  <p class="loading-word">Loading<i>.</i><i>.</i><i>.</i></p>
+  <span class="loading-said">Loading</span>
+  <p class="loading-word" aria-hidden="true"><i style="--n:0">U</i><i style="--n:1">n</i><i style="--n:2">f</i><i style="--n:3">o</i><i style="--n:4">l</i><i style="--n:5">d</i><i style="--n:6">i</i><i style="--n:7">n</i><i style="--n:8">g</i> <i style="--n:10">t</i><i style="--n:11">h</i><i style="--n:12">e</i> <i style="--n:14">p</i><i style="--n:15">l</i><i style="--n:16">a</i><i style="--n:17">n</i><i style="--n:18">e</i><i style="--n:19">t</i></p>
   <span id="loadingHelp" hidden>This is taking a little long. <a href="">Reload</a> · <a href="?visit=directory">See the list of services</a></span>
 </div>
 <main id="planetHome" class="planet-home">
@@ -141,11 +149,13 @@
     <label style="--coat:#5b7c99"><input type="radio" name="coat" value="5b7c99" aria-label="Blue" /><span></span></label>
     <label style="--coat:#8e78b5"><input type="radio" name="coat" value="8e78b5" aria-label="Purple" /><span></span></label>
   </fieldset>
-  <fieldset><legend>Greeting</legend>
+  <fieldset class="traveller-greetings"><legend>Greeting</legend>
     <label><input type="radio" name="gesture" value="wave" /><span>Wave</span></label>
     <label><input type="radio" name="gesture" value="bow" /><span>Bow</span></label>
     <label><input type="radio" name="gesture" value="hop" /><span>Hop</span></label>
     <label><input type="radio" name="gesture" value="spin" /><span>Spin</span></label>
+    <label><input type="radio" name="gesture" value="clap" /><span>Clap</span></label>
+    <label><input type="radio" name="gesture" value="dance" /><span>Dance</span></label>
   </fieldset>
   <button type="submit">Start walking</button>
   <p>You can also just start.<br>Change it any time under “Look”. It is kept in this browser only.</p>

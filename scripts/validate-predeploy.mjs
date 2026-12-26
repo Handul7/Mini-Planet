@@ -113,6 +113,9 @@ for (const agent of agents) {
   if (agent.visual?.scale !== undefined && (!Number.isFinite(agent.visual.scale) || agent.visual.scale < 0.86 || agent.visual.scale > 1.22)) {
     errors.push(`${agent.key}: visual.scale은 0.86~1.22 숫자여야 합니다`);
   }
+  if (agent.greeting?.gesture !== undefined && !['wave', 'bow', 'hop', 'spin', 'clap', 'dance'].includes(agent.greeting.gesture)) {
+    errors.push(`${agent.key}: greeting.gesture는 wave, bow, hop, spin, clap, dance 중 하나여야 합니다`);
+  }
   if (!agent.resultSpace?.name) warnings.push(`${agent.key}: resultSpace.name이 비어 있습니다`);
 }
 

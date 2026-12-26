@@ -26,6 +26,7 @@
     "resultSpace": "향후 각 에이전트 집에 연결할 개인 결과 공간 메타데이터",
     "fantasy": "《별의 공명자들》 판타지 정체성",
     "lines": "말풍선 대사 (2~4개 권장)",
+    "greeting": "손님의 인사에 답하는 동작(gesture: wave·bow·hop·spin·clap·dance)과 말(lines). {name}은 손님 이름으로 바뀜",
     "defaultStatus": "agent-status.json이 없거나 키가 빠졌을 때의 기본 상태"
   },
   "team": {
@@ -171,6 +172,13 @@
           "I’ll leave this decision to Handul"
         ]
       },
+      "greeting": {
+        "gesture": "wave",
+        "lines": {
+          "ko": ["반가워요, {name}님. 박자가 딱 맞았어요 🎼", "어서 와요. 북극성까지 같이 걸을까요?"],
+          "en": ["Good to see you, {name}. Right on the beat 🎼", "Welcome. Shall we walk towards the North Star?"]
+        }
+      },
       "defaultStatus": {
         "state": { "ko": "대기 중", "en": "Idle" },
         "task": { "ko": "팀 조율", "en": "Team coordination" }
@@ -263,6 +271,13 @@
           "It can be done. I would not recommend it"
         ]
       },
+      "greeting": {
+        "gesture": "bow",
+        "lines": {
+          "ko": ["{name}님, 기다리고 있었습니다 🎩", "인사를 받을 확률은 99%였습니다"],
+          "en": ["I have been expecting you, {name} 🎩", "The chance of a greeting was 99%"]
+        }
+      },
       "defaultStatus": {
         "state": { "ko": "대기 중", "en": "Idle" },
         "task": { "ko": "운영 정리", "en": "Tidying operations" }
@@ -354,6 +369,13 @@
           "No guessing. Only what I heard",
           "Two more tremors and I will know"
         ]
+      },
+      "greeting": {
+        "gesture": "wave",
+        "lines": {
+          "ko": ["{name}님 발소리였군요. 들렸어요 🎵", "방금 인사, 맑은 소리가 났어요"],
+          "en": ["So those were your steps, {name}. I heard them 🎵", "That greeting had a clear sound to it"]
+        }
       },
       "defaultStatus": {
         "state": { "ko": "대기 중", "en": "Idle" },
@@ -453,6 +475,13 @@
           "Let us part facts from assumptions",
           "I will stop here. This cannot be said yet"
         ]
+      },
+      "greeting": {
+        "gesture": "bow",
+        "lines": {
+          "ko": ["…안녕하십니까, {name}님 📖", "인사는 한 번이면 충분합니다. …두 번도 괜찮습니다"],
+          "en": ["…Good day, {name} 📖", "One greeting is enough. …Two will also do"]
+        }
       },
       "defaultStatus": {
         "state": { "ko": "대기 중", "en": "Idle" },
@@ -554,6 +583,13 @@
           "Tomorrow is a new day, with no mistakes in it yet"
         ]
       },
+      "greeting": {
+        "gesture": "hop",
+        "lines": {
+          "ko": ["와, {name}님! 만나서 정말 기뻐요 🖌️", "오늘 만난 기념으로 이름을 하나 지어 볼까요?"],
+          "en": ["Oh, {name}! I am so glad to meet you 🖌️", "Shall we name something, to remember today by?"]
+        }
+      },
       "defaultStatus": {
         "state": { "ko": "대기 중", "en": "Idle" },
         "task": { "ko": "창작 대기", "en": "Ready to create" }
@@ -653,6 +689,13 @@
           "It is written in the library of the sky",
           "I do not touch. I only watch"
         ]
+      },
+      "greeting": {
+        "gesture": "bow",
+        "lines": {
+          "ko": ["{name}님이 오시는 것을 보았습니다 🦉", "이 인사도 하늘의 서고에 적어 두겠습니다"],
+          "en": ["I saw you coming, {name} 🦉", "This greeting, too, goes into the library of the sky"]
+        }
       },
       "defaultStatus": {
         "state": { "ko": "대기 중", "en": "Idle" },

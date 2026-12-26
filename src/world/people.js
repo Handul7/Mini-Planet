@@ -82,19 +82,20 @@ export function animateWalk(person, move01, t) {
   }
 }
 
-/** A visitor's greetings and how many seconds each takes. */
-export const GESTURES = { wave: 1.9, bow: 1.6, hop: 1.3, spin: 1.3 };
+/** The greetings, a visitor's and a resident's, and how many seconds each takes. */
+export const GESTURES = { wave: 1.9, bow: 1.6, hop: 1.3, spin: 1.3, clap: 1.7, dance: 2.4 };
 /**
  * One moment of a greeting, laid over the pose `animateWalk` left. `at` runs from 0 to 1 and
  * ends where it began. Returns how far off the ground and how far round the whole figure is.
  */
 export function animateGesture(person, gesture, at) {
-  const { limbs: { armL, armR, legL, legR }, body, headRig } = person.userData;
+  const { limbs: { armL, armR, legL, legR }, body, headRig, armSwing: [left, right] } = person.userData;
   const held = Math.min(1, at * 5, (1 - at) * 5), full = held * held * (3 - 2 * held), turn = at * Math.PI * 2;
   const raise = (arm, to) => { arm.rotation.z += (to - arm.rotation.z) * full; };
-  if (gesture === 'wave') {
-    raise(armR, 1.92 + Math.sin(turn * 3) * 0.3);
-    headRig.rotation.z -= full * 0.12;
+  if (gesture === 'wave') {   // with the hand that holds nothing
+    const side = right < left ? -1 : 1;
+    raise(side < 0 ? armL : armR, (1.92 + Math.sin(turn * 3) * 0.3) * side);
+    headRig.rotation.z -= full * 0.12 * side;
   } else if (gesture === 'bow') {   // from the hips, over standing legs
     const lean = full * 0.62;
     body.rotation.x += lean;
@@ -114,6 +115,22 @@ export function animateGesture(person, gesture, at) {
     raise(armL, -1.25);
     raise(armR, 1.25);
     return { lift: Math.sin(at * Math.PI) * 0.08, turn: turn * at * (3 - 2 * at) };
+  } else if (gesture === 'clap') {   // both hands held out in front, meeting five times
+    const apart = 0.5 + Math.cos(turn * 5) * 0.5;
+    armL.rotation.x += (-1.4 - armL.rotation.x) * full;
+    armR.rotation.x += (-1.4 - armR.rotation.x) * full;
+    raise(armL, 0.52 - apart * 0.62);
+    raise(armR, -0.52 + apart * 0.62);
+    headRig.rotation.x += full * 0.1;
+  } else if (gesture === 'dance') {   // from foot to foot, the arms going up in turn
+    const sway = Math.sin(turn * 2);
+    raise(armL, -1.55 - sway * 0.65);
+    raise(armR, 1.55 - sway * 0.65);
+    body.rotation.z += sway * full * 0.13;
+    headRig.rotation.z -= sway * full * 0.2;
+    legL.rotation.x = -Math.max(0, sway) * full * 0.5;
+    legR.rotation.x = -Math.max(0, -sway) * full * 0.5;
+    return { lift: Math.abs(sway) * full * 0.07, turn: 0 };
   }
   return { lift: 0, turn: 0 };
 }

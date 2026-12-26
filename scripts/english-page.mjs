@@ -5,8 +5,12 @@ import { localize } from '../src/lang.js';
 import { WORDS } from '../src/lang-en.js';
 import { emptyPage, fillPage } from './page-content.mjs';
 
+// The dancing letters of the loading picture.
+const letters = (text) => [...text].map((letter, n) => (letter === ' ' ? ' ' : `<i style="--n:${n}">${letter}</i>`)).join('');
+
 // Sentences with markup inside, whole.
 const PASSAGES = {
+  [letters('행성을 펼치는 중')]: letters('Unfolding the planet'),
   '에이전트의 <b>상태와 작업</b>을 지켜보세요. 에이전트 카드는 현재 일, 집은 연결된 <b>결과 서비스</b>를 보여줍니다.':
     'See what the agents are <b>doing</b>. An agent’s card shows the work of the moment, and a house shows its <b>results and services</b>.',
   '<kbd>WASD / ↑↓←→</kbd> 이동<span class="sep">·</span><kbd>Space</kbd> 점프<span class="sep">·</span><kbd>F</kbd> 입장<span class="sep">·</span><kbd>E</kbd> 인사<span class="sep">·</span>드래그 시점<span class="sep">·</span><kbd>휠</kbd> 줌':
@@ -20,7 +24,7 @@ const LOST_PASSAGES = {
   '<a href="?visit=directory">': '<a href="en/?visit=directory">',
 };
 const PAGE = {
-  '로딩': 'Loading',
+  '로딩 중': 'Loading',
   '조금 오래 걸리고 있어요.': 'This is taking a little long.',
   '서비스 목록 보기': 'See the list of services',
   // the directory
@@ -39,7 +43,7 @@ const PAGE = {
   '이름': 'Name', '모습': 'Figure', '남자': 'Boy', '여자': 'Girl', '복장': 'Outfit', '현대': 'Modern', '판타지': 'Fantasy', '비행사': 'Pilot',
   '뒤돌기': 'Turn around', '뒤돌기 (캐릭터를 끌어도 돌아가요)': 'Turn around (or drag the traveller)',
   '옷 색': 'Colour', '산호색': 'Coral', '분홍색': 'Pink', '청록색': 'Teal', '푸른색': 'Blue', '보라색': 'Purple',
-  '인사': 'Greeting', '손 흔들기': 'Wave', '꾸벅': 'Bow', '폴짝': 'Hop', '빙글': 'Spin',
+  '인사': 'Greeting', '안녕': 'Wave', '꾸벅': 'Bow', '폴짝': 'Hop', '빙글': 'Spin', '짝짝': 'Clap', '덩실': 'Dance',
   '그냥 시작해도 괜찮아요.': 'You can also just start.',
   '‘꾸미기’에서 바꿀 수 있고, 이 브라우저에만 저장돼요.': 'Change it any time under “Look”. It is kept in this browser only.',
   // on the planet

@@ -47,6 +47,13 @@
         "ko": ["어서 와요. 천천히 둘러봐요 🧭", "북극성 쪽으로 걸으면 장미가 있어요"],
         "en": ["Welcome. Take your time 🧭", "Walk towards the North Star and you will find a rose"]
       },
+      "greeting": {
+        "gesture": "wave",
+        "lines": {
+          "ko": ["안녕하세요, {name}님! 산책하기 좋은 날이에요 🧭", "또 만났네요. 길은 잘 찾았어요?"],
+          "en": ["Hello, {name}! A good day for a walk 🧭", "We meet again. Did you find your way?"]
+        }
+      },
       "defaultStatus": { "state": { "ko": "대기 중", "en": "Idle" }, "task": { "ko": "길 살피기", "en": "Looking after the road" } }
     },
     {
@@ -85,6 +92,13 @@
       "lines": {
         "ko": ["오늘은 노란색이 잘 어울리는 날이에요 🖌️", "이 꽃 이름, 혹시 아세요?"],
         "en": ["Today is a good day for yellow 🖌️", "Do you happen to know the name of this flower?"]
+      },
+      "greeting": {
+        "gesture": "clap",
+        "lines": {
+          "ko": ["{name}님, 반가워요! 🖌️", "인사해 줘서 기분이 노란색이 됐어요"],
+          "en": ["{name}, how nice to see you! 🖌️", "Your greeting turned my day yellow"]
+        }
       },
       "defaultStatus": { "state": { "ko": "대기 중", "en": "Idle" }, "task": { "ko": "스케치", "en": "Sketching" } }
     },
@@ -127,6 +141,13 @@
       "lines": {
         "ko": ["오늘 밤은 별이 잘 보이겠어요 🔭", "배가 들어오면 불을 켜 둘게요"],
         "en": ["The stars will be clear tonight 🔭", "I will keep the light on until the boat is in"]
+      },
+      "greeting": {
+        "gesture": "wave",
+        "lines": {
+          "ko": ["{name}님, 등대에 온 걸 환영해요 🔭", "손 흔드는 거, 멀리서도 보였어요"],
+          "en": ["Welcome to the lighthouse, {name} 🔭", "I could see you waving from far away"]
+        }
       },
       "defaultStatus": { "state": { "ko": "대기 중", "en": "Idle" }, "task": { "ko": "하늘 관측", "en": "Watching the sky" } }
     }

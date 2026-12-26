@@ -2172,7 +2172,7 @@ function screenRectCollides(rect, accepted, padding = 4) {
 }
 
 const labelUiObstacles = [...document.querySelectorAll(
-  '.hud, #weather, #agentbarWrap, .agent-card, .team-panel, .service-panel, #planetCompass',
+  '.hud, #weather, #agentbarWrap, .agent-card, .team-panel, .service-panel, #planetCompass, .visitor-rail, .board-launch',
 )];
 function addLabelUiObstacles(accepted) {
   for (const element of labelUiObstacles) {
@@ -2197,6 +2197,7 @@ function updateWorldLabels() {
   const measureAt = performance.now();
   const accepted = [];
   addLabelUiObstacles(accepted);
+  const controls = accepted.slice();
   addPlayerObstacle(accepted);
   _labelCameraDir.copy(camera.position).normalize();
   const mobileControlsVisible = experienceMode === 'explore' && innerWidth <= 520;
@@ -2292,9 +2293,16 @@ function updateWorldLabels() {
   for (const candidate of candidates) {
     const { label, x: anchorX, y, width, height, scale } = candidate;
     label.element.style.opacity = candidate.opacity.toFixed(3);
-    const x = candidate.priority >= LABEL_PRIORITY.always
-      ? THREE.MathUtils.clamp(anchorX, 8 + width / 2, innerWidth - 8 - width / 2)
-      : anchorX;
+    const stays = candidate.priority >= LABEL_PRIORITY.always, inside = (at) => THREE.MathUtils.clamp(at, 8 + width / 2, innerWidth - 8 - width / 2);
+    let x = stays ? inside(anchorX) : anchorX;
+    if (stays) {   // what has to be read moves aside for the buttons
+      const settled = y + label.screenOffsetY, box = { left: x - width / 2, right: x + width / 2, top: settled - height, bottom: settled };
+      const button = controls.find((other) => screenRectCollides(box, [other]));
+      if (button) {
+        const aside = inside(button.left + button.width / 2 > innerWidth / 2 ? button.left - 6 - width / 2 : button.right + 6 + width / 2);
+        if (Math.abs(aside - x) < width) x = aside;
+      }
+    }
     const canSettle = Math.abs(label.screenOffsetY) > 0.5
       && worldLabelFrame - label.offsetChangedAt > 18;
     const offsets = [
@@ -2620,6 +2628,8 @@ AGENTS.forEach((d, i) => {
   c.userData.speed = 0.07 + (i % 4) * 0.012;     // slow, readable movement for an observation scene
   c.userData.phase = i * 1.7;                    // walk-bob phase offset so they're out of sync
   c.userData.lines = d.lines;                    // speech-bubble phrases
+  c.userData.answer = null;                      // while returning a greeting: { gesture, line, time }
+  c.userData.timesGreeted = 0;
   c.userData.bubble = null;                      // current DOM speech bubble
   c.userData.bubbleTimer = 6 + i * 1.7;          // dialogue is an accent, not constant visual noise
   c.userData.activityTimer = 2.5 + i * 0.65;
@@ -3270,7 +3280,7 @@ addEventListener('pointermove', e => {
   if (overviewActive()) {
     dashboardYaw = wrappedAngle(dashboardYaw + yawDelta);
   } else if (mirror && !mirror.leaving) {
-    turnInMirror(delta.dx * 0.011);   // the traveller turns on the spot, to be seen from every side
+    turnInMirror(delta.dx * 0.011, { drag: true });   // the traveller turns on the spot, to be seen from every side
   } else {
     camDir.applyAxisAngle(playerDir.clone().normalize(), yawDelta);
     keepTangentAtPlayer(camDir);
@@ -3352,7 +3362,9 @@ function updateStartView(dt) {
 // The camera stays on its side of them, comes close, and leaves room for the card.
 let mirror = null;        // { x, y, distance, pitch, turn, leaving }
 let turningBack = false;
-let greeting = null;      // { gesture, at }
+let greeting = null;      // { gesture, at, to }: `to` is the resident it is made to
+let greetAgain = false;   // asked for during a greeting
+let greeted = { count: 0, at: -Infinity };
 const travellerCard = createTravellerCard({
   form: document.getElementById('travellerCard'),
   traveller,
@@ -3361,7 +3373,7 @@ const travellerCard = createTravellerCard({
     if (what === 'name') renamePlayer();
     else if (what === 'figure' || what === 'outfit') dressVisitor(player, traveller.figure, traveller.outfit);
     else if (what === 'coat') dyeCoat(player, traveller.coat);
-    else { mirror.turn = 0; greet(); }   // a greeting is made to someone's face
+    else { faceMirror(); greet(); }   // a greeting is made to someone's face
     save.store();
   },
   onDone() {
@@ -3370,13 +3382,19 @@ const travellerCard = createTravellerCard({
     save.store();
     document.body.classList.remove('dressing');
     document.querySelector('.ui').inert = false;
-    mirror.turn = 0;
+    faceMirror();
     if (first) greet();       // the first thing a traveller does on the planet
     mirror.leaving = true;    // once the greeting is over the camera goes back behind them
     if (first) setTimeout(greetVisitor, GESTURES[traveller.gesture] * 1000 + 900);
   },
 });
-function turnInMirror(angle) { mirror.turn = wrappedAngle(mirror.turn + angle); }
+// `turn` is where the traveller is to look, `shown` where they look by now. Neither is wrapped, so
+// they go on round the way they were going.
+function turnInMirror(angle, { drag = false } = {}) {
+  mirror.turn += angle;
+  if (drag) mirror.shown += angle;
+}
+function faceMirror() { mirror.turn = Math.round(mirror.turn / (Math.PI * 2)) * Math.PI * 2; }
 function renamePlayer() {
   const { element } = player.userData.nameLabel;
   element.lastElementChild.textContent = player.userData.labelText = traveller.name || NAMELESS;
@@ -3394,6 +3412,7 @@ function openTravellerCard({ first = false } = {}) {
   mirror ??= { distance: camDist, pitch: camPitch };
   mirror.leaving = false;
   mirror.turn = 0;
+  mirror.shown = -Math.atan2(-_look.crossVectors(playerForward, camDir).dot(playerDir), -playerForward.dot(camDir));
   greeting = null;
   document.body.classList.add('dressing');
   document.querySelector('.ui').inert = true;
@@ -3420,27 +3439,135 @@ function closeMirror() {
   mirror = null;
   turningBack = true;
 }
-function greet() { greeting = { gesture: traveller.gesture, at: 0 }; }
-/** The greeting in the middle of a walk: whoever stands near answers. */
-function greetAround() {
-  if (editMode || experienceMode !== 'explore' || dialogOpen() || activeBoatItem || greeting || overviewActive()) return;
-  greet();
-  const near = npcs.filter((npc) => npc.visible && !npc.userData.bubble && npc.userData.dir.angleTo(playerDir) * PLANET_R < 2.6)
-    .sort((a, b) => a.userData.dir.angleTo(playerDir) - b.userData.dir.angleTo(playerDir))[0];
-  if (near) speak(near, traveller.name ? t`안녕하세요, ${traveller.name}님!` : t('안녕하세요!'), 3);
+function greet(gesture = traveller.gesture, to = null) { greeting = { gesture, at: 0, to }; }
+/** The traveller's own greeting first, and the others in turn when asked again soon after. */
+function nextGesture() {
+  const all = Object.keys(GESTURES), now = performance.now();
+  if (now - greeted.at > 12000) greeted.count = 0;
+  greeted.at = now;
+  return all[(all.indexOf(traveller.gesture) + greeted.count++) % all.length];
 }
-/** Turns the traveller to the mirror or back to the way they look, and takes the greeting on. */
+const GREETING_REACH = 3.2;   // how near a resident has to be to answer
+function residentNearby() {
+  let near = null, nearest = GREETING_REACH / PLANET_R;
+  for (const npc of npcs) {
+    const away = npc.visible ? npc.userData.dir.angleTo(playerDir) : Infinity;
+    if (away < nearest) { near = npc; nearest = away; }
+  }
+  return near;
+}
+/** The greeting in the middle of a walk: whoever stands near turns round and answers. */
+function greetAround() {
+  if (editMode || experienceMode !== 'explore' || dialogOpen() || activeBoatItem) return;
+  endWelcome();
+  if (greeting) { greetAgain = true; return; }
+  const near = residentNearby();
+  greet(nextGesture(), near);
+  if (near && !near.userData.answer) {
+    answerGreeting(near);
+    lookOnFromTheSide(near);
+  }
+}
+// From behind, the traveller hides whom they greet. So the view swings to the side and comes closer,
+// and goes back once the answer is over or the walk goes on.
+let meeting = null;       // { npc, angle, at }: how far round, and from 0 to 1 how much of it by now
+const meetingRay = new THREE.Raycaster();
+const MEETING_VIEW = { sides: [0.95, 0.65, 1.35], pitch: 0.6, near: 4.6, seconds: 0.75 };
+function lookOnFromTheSide(npc) {
+  const toward = tangentToward(playerDir, npc.userData.dir);
+  if (meeting || !toward || reducedMotionQuery.matches) return;
+  const off = Math.atan2(_look.crossVectors(camDir, toward).dot(playerDir), camDir.dot(toward));
+  const things = [...nature.solids(), ...editables.filter((item) => item.mesh.visible).map((item) => item.mesh)];
+  const sees = (angle) => {
+    const { forward, centre, distance, pitch } = walkingView({ npc, angle, at: 1 });
+    _viewFrom.copy(centre).addScaledVector(playerDir, Math.sin(pitch) * distance).addScaledVector(forward, -Math.cos(pitch) * distance);
+    return [player.position, npc.position].every((spot) => {
+      _viewTo.copy(spot).addScaledVector(playerDir, CHARACTER_WORLD_SCALE * 0.7).sub(_viewFrom);
+      meetingRay.far = _viewTo.length() - 0.3;
+      meetingRay.set(_viewFrom, _viewTo.normalize());
+      return !meetingRay.intersectObjects(things, true).some((hit) => hit.object.material?.visible !== false);
+    });
+  };
+  const angle = MEETING_VIEW.sides.flatMap((side) => [off + side, off - side].map(wrappedAngle).sort((a, b) => Math.abs(a) - Math.abs(b))).find(sees);
+  if (angle !== undefined) meeting = { npc, angle, at: 0 };
+}
+/** Where the walking camera looks from: behind the traveller, or during a meeting beside the two. */
+function walkingView(meet = meeting) {
+  const part = meet ? THREE.MathUtils.smoothstep(meet.at, 0, 1) : 0, { lerp } = THREE.MathUtils;
+  const forward = camDir.clone(), centre = player.position.clone();
+  let near = camDist;
+  if (part) {
+    // Near enough to see both, far enough to hold them on a narrow screen.
+    const across = player.position.distanceTo(meet.npc.position) * 0.5 + 0.75;
+    near = THREE.MathUtils.clamp(across / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect), Math.min(camDist, MEETING_VIEW.near), camDist);
+    forward.applyAxisAngle(playerDir, meet.angle * part);
+    centre.lerp(meet.npc.position, part * 0.5);
+  }
+  return { forward, centre, lead: WALK_VIEW.lead * (1 - part),
+    distance: lerp(camDist, near, part), pitch: lerp(camPitch, Math.min(camPitch, MEETING_VIEW.pitch), part) };
+}
+/** Every resident has a way to answer, and words for it: `greeting` in config/agents.json. */
+function answerGreeting(npc) {
+  const ud = npc.userData, { gesture, lines } = ud.agent.greeting ?? {}, name = traveller.name || NAMELESS;
+  const line = Array.isArray(lines) && lines.length ? lines[ud.timesGreeted++ % lines.length].split('{name}').join(name) : t`안녕하세요, ${name}님!`;
+  ud.answer = { gesture: Object.keys(GESTURES).includes(gesture) ? gesture : 'wave', line, time: 0 };
+}
+/** One moment of an answer: stop, turn to the traveller, greet and speak. True until it is over. */
+const ANSWER_AFTER = 0.55, ANSWER_LASTS = 3.4;
+function stepAnswer(npc, dt) {
+  const ud = npc.userData, { answer } = ud, { up, north, east } = tangentBasis(ud.dir);
+  const before = answer.time, seconds = GESTURES[answer.gesture];
+  answer.time += dt;
+  if (before < ANSWER_AFTER && answer.time >= ANSWER_AFTER) speak(npc, answer.line, ANSWER_LASTS);
+  const gap = wrappedAngle(Math.atan2(playerDir.dot(east), playerDir.dot(north)) - ud.heading);
+  ud.heading = ud.desiredHeading = ud.heading + THREE.MathUtils.clamp(gap * Math.min(1, dt * 7), -6 * dt, 6 * dt);
+  const face = north.clone().multiplyScalar(Math.cos(ud.heading)).addScaledVector(east, Math.sin(ud.heading));
+  npc.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(up, face).normalize(), up, face));
+  npc.position.copy(ud.dir).multiplyScalar(terrainRadius(ud.dir) + 0.05);
+  ud.body.position.set(0, 0, 0);
+  animateWalk(npc, 0, npcTime + ud.phase);
+  const at = (answer.time - ANSWER_AFTER) / seconds, posed = at > 0 && at < 1 ? animateGesture(npc, answer.gesture, at) : null;
+  if (posed) {
+    npc.position.addScaledVector(up, posed.lift * npc.scale.y);
+    npc.rotateY(posed.turn);
+  }
+  updateCharacterContactShadow(npc, posed?.lift ?? 0, 0);
+  updateAgentActivitySignal(npc, dt, npcTime + ud.phase, 0);
+  if (answer.time < ANSWER_AFTER + Math.max(seconds, ANSWER_LASTS)) return;
+  ud.body.position.set(0, 0, 0);
+  ud.answer = null;
+  ud.isResting = true;      // and stays a moment before walking on
+  ud.activityTimer = 2.5;
+}
+/** Turns the traveller to the mirror, back to the way they look or to whom they greet, and takes the greeting on. */
 function updateTraveller(dt, moving) {
   if (mirror?.leaving && (moving || !greeting)) closeMirror();
-  if (moving) { turningBack = false; greeting = null; }
-  if (mirror || turningBack) {
-    const side = mirror ? -1 : 1;
-    const facing = Math.atan2(_look.crossVectors(playerForward, camDir).dot(playerDir) * side, playerForward.dot(camDir) * side);
-    const gap = mirror ? wrappedAngle(facing + mirror.turn) : facing;
+  if (moving) { turningBack = greetAgain = false; greeting = null; }
+  if (mirror) {
+    const gap = mirror.turn - mirror.shown;
+    mirror.shown += THREE.MathUtils.clamp(gap * Math.min(1, dt * 7), -8 * dt, 8 * dt);
+    playerForward.copy(camDir).negate().applyAxisAngle(playerDir, mirror.shown);
+  } else if (turningBack || greeting?.to) {
+    const goal = turningBack ? camDir : tangentToward(playerDir, greeting.to.userData.dir);
+    const gap = goal ? Math.atan2(_look.crossVectors(playerForward, goal).dot(playerDir), playerForward.dot(goal)) : 0;
     playerForward.applyAxisAngle(playerDir, THREE.MathUtils.clamp(gap, -9 * dt, 9 * dt));
     if (Math.abs(gap) < 0.01) turningBack = false;
   }
-  if (greeting && (greeting.at += dt / GESTURES[greeting.gesture]) >= 1) greeting = null;
+  if (meeting) {
+    const on = !moving && !mirror && !meeting.over && (greeting || meeting.npc.userData.answer);
+    meeting.over = !on;
+    meeting.at = THREE.MathUtils.clamp(meeting.at + (on ? dt : -dt) / MEETING_VIEW.seconds, 0, 1);
+    if (!on && !meeting.at) meeting = null;
+  }
+  if (greeting && (greeting.at += dt / GESTURES[greeting.gesture]) >= 1) {
+    greeting = null;
+    if (greetAgain) { greetAgain = false; greetAround(); }
+  }
+}
+/** The way along the ground from one place to another, or null where every way is the same. */
+function tangentToward(from, to) {
+  const way = to.clone().addScaledVector(from, -to.dot(from));
+  return way.lengthSq() > 1e-8 ? way.normalize() : null;
 }
 
 function exploreCameraDistance() {
@@ -3530,11 +3657,11 @@ function updateDashboardSpin(dt) {
 }
 
 const _exploreLookTarget = new THREE.Vector3();
-function exploreLookTarget() {
+function exploreLookTarget({ centre, forward, distance, lead } = walkingView()) {
   // The visitor stays in the middle of the picture at every zoom, a touch below it so the way ahead has room.
-  return _exploreLookTarget.copy(player.position)
+  return _exploreLookTarget.copy(centre)
     .addScaledVector(playerDir, CHARACTER_WORLD_SCALE * 0.6)
-    .addScaledVector(camDir, camDist * WALK_VIEW.lead);
+    .addScaledVector(forward, distance * lead);
 }
 
 /** Whether a mountain or a home stands between the visitor and a camera at this pitch. */
@@ -3668,7 +3795,7 @@ function pollGamepadInput(dt) {
   }
   if (dialogOpen()) {   // the button that opened a story turns its pages, B puts it away
     if (travellerCard.isOpen()) {
-      if (Math.abs(next.lookX) > 0.01) turnInMirror(next.lookX * dt * 3);
+      if (Math.abs(next.lookX) > 0.01) turnInMirror(next.lookX * dt * 3, { drag: true });
       if ((next.jump && !gamepadJumpHeld) || (next.back && !gamepadBackHeld)) travellerCard.finish();
     }
     else if (next.back && !gamepadBackHeld) storyDialog.close();
@@ -3835,6 +3962,12 @@ function updateNPCs(dt) {
           ));
         }
       }
+      stepBubble(ud, dt);
+      continue;
+    }
+
+    if (ud.answer) {
+      stepAnswer(c, dt);
       stepBubble(ud, dt);
       continue;
     }
@@ -4026,6 +4159,12 @@ function updateNightLights(t, day) {
   if (experienceMode === 'explore' && player.visible) {   // enough to see one's own steps by
     visitorLantern.at.copy(player.position).multiplyScalar(1 + 0.7 / player.position.length());
     lights.unshift(visitorLantern);
+    for (const npc of npcs) {   // whoever answers a greeting steps into its light
+      const { answer } = npc.userData;
+      if (!answer) continue;
+      const strength = Math.min(1, answer.time * 2, (ANSWER_AFTER + ANSWER_LASTS - answer.time) * 2);
+      if (strength > 0) lights.unshift({ ...visitorLantern, at: npc.position.clone().multiplyScalar(1 + 0.7 / npc.position.length()), reach: 1.5, power: 0.6 * strength });
+    }
   }
   if (beam) {
     beam.visible = night > 0.02 || !!beam.userData.working;
@@ -4772,7 +4911,7 @@ function animate(dt, elapsed, now) {
   player.quaternion.setFromRotationMatrix(m);
 
   // little bob while walking
-  playerStride += ((moveMag > 0.001 ? moveMag : 0) - playerStride) * Math.min(1, dt * 10);
+  playerStride += ((moveMag > 0.001 && playerMoved ? moveMag : 0) - playerStride) * Math.min(1, dt * 10);
   const playerInWater = !activeBoatItem && jumpHeight < STEP && isInWaterDir(playerDir);
   body.position.set(0, playerStride * Math.abs(Math.sin(elapsed * 9)) * 0.05 - (playerInWater ? 0.08 : 0), 0);
   animateWalk(player, playerStride, elapsed);
@@ -4836,12 +4975,11 @@ function animate(dt, elapsed, now) {
     const dashboard = overviewActive();
     if (dashboard) updateDashboardSpin(dt);
     const cameraUp = dashboard ? DASHBOARD_VIEW_DIR.clone().applyAxisAngle(dashboardOrbitAxis, dashboardYaw) : up;
-    const cameraForward = dashboard ? DASHBOARD_VIEW_FORWARD.clone().applyAxisAngle(dashboardOrbitAxis, dashboardYaw) : camDir;
-    const back = cameraForward.clone().multiplyScalar(-1);
-    const viewDist = camDist + (dashboard ? Math.sin(elapsed * 0.16) * 0.16 : 0);
-    const camOffset = cameraUp.clone().multiplyScalar(Math.sin(camPitch) * viewDist)
-                      .add(back.multiplyScalar(Math.cos(camPitch) * viewDist));
-    const camTarget = dashboard ? camOffset : player.position.clone().add(camOffset);
+    const view = dashboard ? { centre: null, distance: camDist + Math.sin(elapsed * 0.16) * 0.16, pitch: camPitch,
+      forward: DASHBOARD_VIEW_FORWARD.clone().applyAxisAngle(dashboardOrbitAxis, dashboardYaw) } : walkingView();
+    const camTarget = cameraUp.clone().multiplyScalar(Math.sin(view.pitch) * view.distance)
+      .addScaledVector(view.forward, -Math.cos(view.pitch) * view.distance);
+    if (view.centre) camTarget.add(view.centre);
     arriving = Math.max(0, arriving - dt / 2.4);
     const followAlpha = 1 - Math.pow(THREE.MathUtils.lerp(0.001, 0.3, arriving), dt);   // from the start screen, a slow descent
     // Coming down from the overview, go around the planet instead of through it.
@@ -4859,7 +4997,7 @@ function animate(dt, elapsed, now) {
         .lerp(_focusLookTarget, destinationBlend);
       camera.lookAt(_focusTransitLookTarget);
     } else {
-      camera.lookAt(exploreLookTarget());
+      camera.lookAt(exploreLookTarget(view));
     }
   }
 
@@ -4921,6 +5059,13 @@ addEventListener('resize', () => {
 
 // The cover lifts once the planet is on screen: labels have no place before the first frame.
 let framesUntilShown = 2;
+// On the start screen the book of the loading picture gets to open first, however fast the planet is.
+const BOOK_OPEN_MS = 1900;
+function liftCover() {
+  const wait = startScreenOpen() && !reducedMotionQuery.matches ? BOOK_OPEN_MS - performance.now() : 0;
+  if (wait > 0) setTimeout(liftCover, wait);
+  else document.body.classList.remove('village-loading');
+}
 const worldLoop = createVisibilityLoop({
   frame: (dt, elapsed, now) => {
     try { animate(dt, elapsed, now); } catch (error) {   // the loop stops here, so say so
@@ -4932,7 +5077,7 @@ const worldLoop = createVisibilityLoop({
       });
       throw error;
     }
-    if (framesUntilShown && !--framesUntilShown) document.body.classList.remove('village-loading');
+    if (framesUntilShown && !--framesUntilShown) liftCover();
   },
   blocked: () => webglContextLost,
   onPause: () => { resetTransientControls(); finishEditPointer(true); },
@@ -6441,6 +6586,7 @@ addEventListener('keydown', anyKeyStart);
   let nearAgent = null;        // agent whose door we're standing at
   let nearBoat = null;
   let nearStory = null;
+  let nearResident = null;
   let interactionPromptKey = '';
   let servicePanelOpener = null;
   const serviceSelect = el('serviceSelect');
@@ -6645,8 +6791,12 @@ addEventListener('keydown', anyKeyStart);
         }
       }
     }
-    const spot = !editMode && !openFor && experienceMode === 'explore' && !boat && !best ? storySpotAt(playerDir) : null;
-    const promptKey = activeBoatItem ? 'boat-exit' : boat ? 'boat-enter' : best?.key || (spot ? 'story-' + spot.key : '');
+    let spot = !editMode && !openFor && experienceMode === 'explore' && !boat && !best ? storySpotAt(playerDir) : null;
+    const company = !editMode && !openFor && !meeting && experienceMode === 'explore' && !overviewActive() && !dialogOpen() && !boat && !best && !spot ? residentNearby() : null;
+    const resident = company && !company.userData.answer ? company.userData.agent : null;
+    if (meeting) boat = best = spot = null;   // one thing at a time
+    const promptKey = activeBoatItem ? 'boat-exit' : boat ? 'boat-enter' : best?.key || (spot ? 'story-' + spot.key : resident ? 'greet-' + resident.key : '');
+    nearResident = resident;
     nearAgent = best;
     nearBoat = boat;
     nearStory = spot;
@@ -6663,17 +6813,20 @@ addEventListener('keydown', anyKeyStart);
             ? t`${svc?.name || t`${best.kor}의 집`} 입장`
             : spot
               ? t`${spot.story.prompt || spot.story.title} 이야기`
-              : t('가까운 집 또는 배 이용');
+              : resident
+                ? t`${resident.kor}에게 인사하기`
+                : t('가까운 집 또는 배 이용');
       mobileInteractBtn.setAttribute('aria-label', label);
       mobileInteractBtn.title = label;
       const icon = mobileInteractBtn.querySelector('span');
-      if (icon) icon.textContent = activeBoatItem || boat ? '⛵' : spot ? spot.story.icon : '⌂';
+      if (icon) icon.textContent = activeBoatItem || boat ? '⛵' : spot ? spot.story.icon : resident ? '👋' : '⌂';
     }
-    const press = (what) => touchOnly.matches ? t`눌러서 ${what}` : `F ${what}`;
+    const press = (what, key = 'F') => touchOnly.matches ? t`눌러서 ${what}` : `${key} ${what}`;
     const prompt = activeBoatItem || boat
       ? ['⛵', activeBoatItem ? t('배에서 내리기') : t('어선 승선'), press(activeBoatItem ? t('하선') : t('승선'))]
       : best ? [svc ? svc.icon || '🚪' : '🚪', svc ? svc.name : t`${best.kor}의 집`, press(t('입장'))]
-        : spot ? [spot.story.icon, spot.story.prompt || spot.story.title, press(t('이야기'))] : null;
+        : spot ? [spot.story.icon, spot.story.prompt || spot.story.title, press(t('이야기'))]
+          : resident ? ['👋', resident.kor, press(t('인사'), 'E')] : null;
     if (prompt) {
       const [icon, label, hint] = prompt.map((text, i) => {
         const part = document.createElement(i === 1 ? 'b' : 'span');
@@ -6696,6 +6849,7 @@ addEventListener('keydown', anyKeyStart);
     if (activeBoatItem) return disembarkBoat();
     if (nearBoat) return boardBoat(nearBoat);
     if (nearStory) return openStory(nearStory.story);
+    if (nearResident) { greetAround(); return true; }
     if (!nearAgent) return false;
     enterAgentHome(nearAgent);
     return true;
@@ -6777,6 +6931,27 @@ if (URL_PARAMS.has('dev')) {
       return playerDir.toArray();
     },
     visit(key, away) { return standBefore(key, away); },
+    /** Stands beside a resident, looking at them. */
+    meet(key, away = 1.5) {
+      const { npc } = AGENTS.find((agent) => agent.key === key), { dir, heading } = npc.userData, { north, east } = tangentBasis(dir);
+      const side = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => heading + i * Math.PI / 4).map((angle) => dir.clone()
+        .addScaledVector(north, Math.cos(angle) * away / PLANET_R).addScaledVector(east, Math.sin(angle) * away / PLANET_R).normalize())
+        .sort((a, b) => surfaceColliderClearance(b) - surfaceColliderClearance(a)).find(playerSurfaceAllowed);
+      playerDir.copy(side);
+      camDir.copy(tangentToward(playerDir, dir));
+      playerForward.copy(camDir);
+      return playerDir.toArray();
+    },
+    /** What the traveller and the residents are doing: greetings, answers and the way they face (radians off the view). */
+    greetings() {
+      const off = Math.atan2(_look.crossVectors(camDir, playerForward).dot(playerDir), playerForward.dot(camDir));
+      return { gesture: greeting?.gesture ?? null, at: greeting?.at ?? null, facing: off, mirror: mirror && { turn: mirror.turn, shown: mirror.shown },
+        near: residentNearby()?.userData.agent.key ?? null,
+        answers: npcs.filter((npc) => npc.userData.answer).map(({ userData: { agent, answer, heading, dir } }) => {
+          const { north, east } = tangentBasis(dir);
+          return { key: agent.key, ...answer, off: wrappedAngle(Math.atan2(playerDir.dot(east), playerDir.dot(north)) - heading) };
+        }) };
+    },
     layout() { return serializeLayout(); },
     setYaw(yaw) { dashboardYaw = wrappedAngle(yaw); return dashboardYaw; },
     nature() { return nature.census(); },

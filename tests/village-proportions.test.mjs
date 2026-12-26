@@ -86,6 +86,6 @@ test('default exploration camera keeps the visitor small enough to see the villa
     const street = new THREE.Vector3(0, Math.cos(0.28), Math.sin(0.28)).multiplyScalar(radius + 0.16).project(camera);
     assert.ok(Math.abs(street.x) < 1 && Math.abs(street.y) < 0.8, 'street ahead stays inside the frame');
   }
-  assert.match(source, /camera\.lookAt\(exploreLookTarget\(\)\)/);
+  assert.match(source, /camera\.lookAt\(exploreLookTarget\(view\)\)/);
   assert.match(source, /&& window\.devPlanet\.worldScaleState\(\)\.pass/);
 });
