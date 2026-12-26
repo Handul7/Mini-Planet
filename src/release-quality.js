@@ -1,4 +1,4 @@
-import { t } from './lang.js?v=164';
+import { t } from './lang.js';
 
 const ACTIVE_STATE = /작업|진행|실행|검증|리뷰|승인\s*대기|working|reviewing|running|active|verifying/i;
 const QUIET_STATE = /대기|휴식|완료|오프라인|상태\s*미확인|idle|resting|waiting|complete|offline|unknown/i;
@@ -135,6 +135,7 @@ function interpolateDirection(a, b, t) {
 export function auditLayout({
   entries = [],
   expectedOwners = [],
+  vacantOwners = [],   // houses that may stand without a resident
   requiredTypes = ['opsBeacon'],
   planetRadius = 7.47,
   maxEntries = 400,
@@ -159,7 +160,7 @@ export function auditLayout({
   }
   const missingOwners = owners.filter((owner) => !ownerCounts.has(owner));
   const duplicateOwners = owners.filter((owner) => (ownerCounts.get(owner) || 0) > 1);
-  const unknownOwners = [...ownerCounts.keys()].filter((owner) => !owners.includes(owner));
+  const unknownOwners = [...ownerCounts.keys()].filter((owner) => !owners.includes(owner) && !vacantOwners.includes(owner));
   if (missingOwners.length) errors.push(`담당 집 누락: ${missingOwners.join(', ')}`);
   if (duplicateOwners.length) errors.push(`담당 집 중복: ${duplicateOwners.join(', ')}`);
   if (unknownOwners.length) warnings.push(`알 수 없는 집 소유자: ${unknownOwners.join(', ')}`);

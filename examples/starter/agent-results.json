@@ -1,0 +1,39 @@
+{
+  "_설명": "집의 최근 결과에 보이는 샘플입니다. kind와 status에 쓸 수 있는 값은 src/agent-results.js에 있습니다.",
+  "schemaVersion": 1,
+  "publicationMode": "static-demo",
+  "generatedAt": "2026-12-26T00:00:00+09:00",
+  "source": "curated-static",
+  "agents": {
+    "rodi": [
+      {
+        "id": "hello",
+        "kind": "briefing",
+        "status": "ready",
+        "title": { "ko": "첫 인사", "en": "A first hello" },
+        "summary": { "ko": "행성이 문을 열었습니다.", "en": "The planet is open." },
+        "updatedAt": "2026-12-26T00:00:00+09:00"
+      }
+    ],
+    "anne": [
+      {
+        "id": "yellow",
+        "kind": "content",
+        "status": "ready",
+        "title": { "ko": "노란 꽃 스케치", "en": "A sketch of a yellow flower" },
+        "summary": { "ko": "꽃 들판에서 그린 그림입니다.", "en": "Drawn in the flower field." },
+        "updatedAt": "2026-12-26T00:00:00+09:00"
+      }
+    ],
+    "argos": [
+      {
+        "id": "night",
+        "kind": "research",
+        "status": "ready",
+        "title": { "ko": "첫날 밤의 기록", "en": "Notes of the first night" },
+        "summary": { "ko": "북극성이 장미 바로 위에 떠 있었습니다.", "en": "The North Star stood right above the rose." },
+        "updatedAt": "2026-12-26T00:00:00+09:00"
+      }
+    ]
+  }
+}

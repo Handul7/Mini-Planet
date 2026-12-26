@@ -1,6 +1,6 @@
 // Shared places and the things that stand in them, all from the paper model pack.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { makePaperModel, foldedPaper, litPaper } from './paper-models.js?v=164';
+import { makePaperModel, foldedPaper, litPaper } from './paper-models.js';
 
 const phase = () => Math.random() * Math.PI * 2;
 /** A model as it is; `tint` colours its one paintable part. */

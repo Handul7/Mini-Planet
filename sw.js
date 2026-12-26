@@ -1,96 +1,17 @@
 // Service worker — caches the complete local app shell for offline / fast repeat loads.
 // Same-origin code is network-first so releases do not stick.
 const CACHE_PREFIX = 'handul-planet-';
-const CACHE = CACHE_PREFIX + 'v164';
-const SHELL = [
-  './',
-  './index.html',
-  './en/',
-  './en/manifest.json',
-  './src/home.css?v=164',
-  './assets/home/rodi-face.webp',
-  './assets/home/planet-cover.webp',
-  './src/boot.js?v=164',
-  './src/main.js?v=164',
-  './src/lang.js?v=164',
-  './src/lang-en.js?v=164',
-  './src/world/stationery.js?v=164',
-  './assets/papercut/stationery/fiber.jpg',
-  './src/agent-separation.js?v=115',
-  './src/service-catalog.js?v=114',
-  './src/world/village-paving.js?v=164',
-  './assets/paper/models.bin?v=164',
-  './src/world/paper-models.js?v=164',
-  './src/world/homes.js?v=164',
-  './src/world/people.js?v=164',
-  './src/world/places.js?v=164',
-  './src/landmark-compass.js?v=109',
-  './src/story-dialog.js?v=164',
-  './src/stories.js?v=164',
-  './src/render-efficiency.js?v=104',
-  './src/world/spatial-structure.js?v=164',
-  './src/world/terrain.js?v=164',
-  './src/world/world-scale.js?v=164',
-  './src/world/planet-plan.js?v=164',
-  './src/world/nature.js?v=164',
-  './src/world/footing.js?v=164',
-  './src/world/night-lights.js?v=164',
-  './src/world/folding.js?v=164',
-  './src/world/story-places.js?v=164',
-  './src/village-board.js?v=164',
-  './src/render-stability.js?v=102',
-  './config/village-board.json',
-  './src/paper-style.js?v=164',
-  './src/world/paper-assets.js?v=164',
-  './src/status-source.js?v=70',
-  './src/public-dashboard.js?v=71',
-  './src/release-quality.js?v=164',
-  './src/sky.js?v=164',
-  './src/constellations.js?v=164',
-  './src/place.js?v=164',
-  './src/traveller.js?v=164',
-  './src/climate-model.js?v=164',
-  './src/weather-store.js?v=164',
-  './src/climate-controls.js?v=114',
-  './src/snow.js?v=114',
-  './src/seasonal-surfaces.js?v=164',
-  './src/ambient-audio.js?v=105',
-  './src/performance.js?v=164',
-  './src/agent-activity.js?v=164',
-  './src/agent-results.js?v=61',
-  './src/agent-signatures.js?v=164',
-  './src/input-controls.js?v=164',
-  './src/style.css?v=164',
-  './favicon.ico',
-  './assets/icons/icon-192.png',
-  './assets/icons/icon-512.png',
-  './assets/icons/apple-touch-icon.png',
-  './assets/fonts/nunito-latin-600-normal.woff2',
-  './assets/fonts/nunito-latin-700-normal.woff2',
-  './assets/fonts/nunito-latin-800-normal.woff2',
-  './vendor/three/build/three.module.min.js',
-  './vendor/three/examples/jsm/postprocessing/EffectComposer.js',
-  './vendor/three/examples/jsm/postprocessing/MaskPass.js',
-  './vendor/three/examples/jsm/postprocessing/OutputPass.js',
-  './vendor/three/examples/jsm/postprocessing/Pass.js',
-  './vendor/three/examples/jsm/postprocessing/RenderPass.js',
-  './vendor/three/examples/jsm/postprocessing/ShaderPass.js',
-  './vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js',
-  './vendor/three/examples/jsm/shaders/CopyShader.js',
-  './vendor/three/examples/jsm/shaders/LuminosityHighPassShader.js',
-  './vendor/three/examples/jsm/shaders/OutputShader.js',
-  './vendor/three/examples/jsm/utils/BufferGeometryUtils.js',
-  './manifest.json',
-  './config/agents.json',
-  './config/services.json',
-  './config/site.json',
-  './config/runtime.json',
-  './agent-results.json',
-];
+// scripts/release.mjs fills in both lines when the site is built: the release, and every file of the planet.
+const RELEASE = '';
+const SHELL = [];
+const CACHE = CACHE_PREFIX + RELEASE;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((c) => c.addAll(
+      // A file with its release in the address never changes; the others are checked against the server.
+      SHELL.map((file) => new Request(file, { cache: file.includes('?v=') ? 'default' : 'no-cache' }))
+    )).then(() => self.skipWaiting())
   );
 });
 

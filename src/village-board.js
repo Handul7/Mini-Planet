@@ -1,4 +1,4 @@
-import { t, localize, siteFile } from './lang.js?v=164';
+import { t, localize, siteFile } from './lang.js';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 
 export const BOARD_STORAGE_KEY = 'HandulPlanet_village_board_v1';

@@ -37,6 +37,9 @@ export const AGENT_SIGNATURES = Object.freeze({
   }),
 });
 
+/** A resident with no look of their own: a traveller's figure in the resident's colour, and a cottage or the plain lighthouse. */
+export const VILLAGER = 'villager';
+
 export function signatureForAgent(agent) {
   const style = typeof agent?.visual?.style === 'string' ? agent.visual.style : '';
   return AGENT_SIGNATURES[style] || null;
@@ -46,11 +49,13 @@ export function auditSignatureRoster(agents, expectedCount = 6) {
   const roster = Array.isArray(agents) ? agents : [];
   const gaps = [];
   const signatures = [];
+  let covered = 0;
   const fields = ['silhouette', 'tool', 'motif'];
 
   if (roster.length !== expectedCount) gaps.push(`에이전트 수 ${roster.length}/${expectedCount}`);
   for (const agent of roster) {
     const key = typeof agent?.key === 'string' && agent.key ? agent.key : 'unknown';
+    if (agent?.visual?.style === VILLAGER) { covered += 1; continue; }
     const signature = signatureForAgent(agent);
     if (!signature) gaps.push(`${key}: 시그니처 스타일 미등록`);
     else signatures.push(signature.id);
@@ -72,7 +77,7 @@ export function auditSignatureRoster(agents, expectedCount = 6) {
     status: gaps.length ? 'review' : 'ready',
     score,
     gaps,
-    covered: signatures.length,
+    covered: covered + signatures.length,
     expected: expectedCount,
   };
 }

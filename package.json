@@ -1,0 +1,17 @@
+{
+  "name": "mini-planet",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Handul (https://github.com/Handul7)",
+  "repository": "github:Handul7/mini-planet",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "sync": "node scripts/sync-site-metadata.mjs",
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/sync-site-metadata.mjs && node scripts/build-site.mjs && node scripts/validate-site-artifact.mjs _site",
+    "preview": "node scripts/serve.mjs --built",
+    "starter": "node scripts/start-fresh.mjs"
+  }
+}

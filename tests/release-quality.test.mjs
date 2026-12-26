@@ -54,6 +54,15 @@ test('layout audit blocks missing homes and required operations core', () => {
   assert.ok(audit.errors.some((message) => message.includes('opsBeacon')));
 });
 
+test('a house may stand empty, but not belong to a stranger', () => {
+  const audit = (vacantOwners) => auditLayout({
+    entries: [{ type: 'cottage', ownerKey: 'rodi', n: [0, 0, 1], radius: 0.2 }, { type: 'cottage', ownerKey: 'yul', n: [0, 0, -1], radius: 0.2 }, { type: 'opsBeacon', n: [0, 1, 0], radius: 0.1 }],
+    expectedOwners: ['rodi'], vacantOwners,
+  });
+  assert.deepEqual(audit(['rodi', 'yul']).warnings, []);
+  assert.match(audit([]).warnings.join(), /yul/);
+});
+
 test('layout audit detects duplicate ownership and close colliders', () => {
   const audit = auditLayout({
     entries: [

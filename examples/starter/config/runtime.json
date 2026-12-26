@@ -1,0 +1,20 @@
+{
+  "_설명": "주민의 상태와 결과를 어디서 읽을지 정합니다. 처음에는 그대로 두세요. agent-status.json과 agent-results.json에 적은 샘플을 보여 줍니다.",
+  "publication": {
+    "mode": "static-demo",
+    "label": { "ko": "샘플", "en": "Sample" },
+    "notice": { "ko": "주민의 상태와 결과는 예시입니다.", "en": "What the residents do and make here is an example." }
+  },
+  "status": {
+    "mode": "poll",
+    "snapshotUrl": "agent-status.json",
+    "eventUrl": "",
+    "pollMs": 60000,
+    "reconnectMs": 15000,
+    "requestTimeoutMs": 8000,
+    "freshnessTtlMs": 180000,
+    "maxFutureSkewMs": 300000,
+    "maxSnapshotChars": 262144
+  },
+  "results": { "snapshotUrl": "agent-results.json" }
+}

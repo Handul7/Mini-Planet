@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a0f28" />
 <meta name="color-scheme" content="light" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
-<meta name="application-name" content="Handul Mini Planet" />
+<meta id="appName" name="application-name" content="Handul Mini Planet" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="format-detection" content="telephone=no" />
@@ -20,7 +20,7 @@
 <meta id="ogImage" property="og:image" content="https://handul.dev/assets/social/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Handul Mini Planet — a 3D paper planet where six AI agents live" />
+<meta id="ogImageAlt" property="og:image:alt" content="Handul Mini Planet — a 3D paper planet where six AI agents live" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta id="twitterTitle" name="twitter:title" content="Handul Mini Planet" />
 <meta id="twitterDescription" name="twitter:description" content="Handul’s home page is a little paper planet. Walk it as a guest, and visit the services and the agents who live there." />
@@ -39,7 +39,7 @@
   object-src 'none';
 " />
 
-<title>Handul Mini Planet | Handul’s paper planet</title>
+<title data-site="documentTitle">Handul Mini Planet | Handul’s paper planet</title>
 <link id="canonicalUrl" rel="canonical" href="https://handul.dev/en/" />
 <link id="koreanUrl" rel="alternate" hreflang="ko" href="https://handul.dev/" />
 <link id="englishUrl" rel="alternate" hreflang="en" href="https://handul.dev/en/" />
@@ -47,8 +47,8 @@
 <link rel="icon" href="../favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="manifest.json" />
-<link id="appStyles" rel="stylesheet" href="../src/style.css?v=164" />
-<link rel="stylesheet" href="../src/home.css?v=164" />
+<link id="appStyles" rel="stylesheet" href="../src/style.css" />
+<link rel="stylesheet" href="../src/home.css" />
 </head>
 <body class="intro-active village-loading">
 <div id="villageLoading" role="status">
@@ -64,40 +64,38 @@
 <main id="planetHome" class="planet-home">
   <div class="home-page">
     <header class="home-mast">
-      <a class="home-wordmark" href="./"><span aria-hidden="true">✷</span> handul.dev</a>
-      <nav aria-label="Main menu"><a href="#serviceDirectory">Services</a><a href="?visit=agents">Agents</a><a class="language" href="../?visit=directory" hreflang="ko" lang="ko">한국어</a></nav>
+      <a class="home-wordmark" href="./"><span aria-hidden="true">✷</span><b data-site="host">handul.dev</b></a>
+      <nav aria-label="Main menu"><a href="#serviceDirectory">Services</a><a href="?visit=agents">Agents</a><a class="language" data-language href="../?visit=directory" hreflang="ko" lang="ko">한국어</a></nav>
     </header>
     <section class="home-cover" aria-labelledby="homeTitle">
       <div class="cover-copy">
-        <p class="cover-author">Handul’s paper planet</p>
-        <h1 id="homeTitle">Mini<br><em>Planet</em><span aria-hidden="true">.</span></h1>
-        <p class="cover-description">A little paper planet, where Rodi says hello.<br>Follow the North Star, and meet the services Handul has made.</p>
+        <p class="cover-author" data-site="byline">Handul’s paper planet</p>
+        <h1 id="homeTitle" data-site="coverHeading">Mini<br><em>Planet</em><span aria-hidden="true">.</span></h1>
+        <p class="cover-description" data-site="welcome">A little paper planet, where Rodi says hello.<br>Follow the North Star, and meet the services Handul has made.</p>
         <div class="cover-actions"><a class="walk-link" href="?visit=walk">Walk as a guest <b aria-hidden="true">→</b></a><a class="directory-link" href="#serviceDirectory">See the services <span aria-hidden="true">↓</span></a></div>
       </div>
-      <figure class="rodi-plate">
-        <div class="island-window" role="group" aria-label="Map of the planet, with doors to the services"><div class="island-map"><img src="../assets/home/planet-cover.webp" loading="lazy" decoding="async" width="1200" height="630" alt="Handul’s mini planet, its houses and sea under the North Star">
-                    <a class="map-door map-yul" href="https://insu.handul.dev/" aria-label="Open Ieum"><span>Ieum</span></a>
+      <figure class="guide-plate">
+        <div class="island-window" role="group" aria-label="Map of the planet, with doors to the services"><div class="island-map"><img src="../assets/home/planet-cover.webp" loading="lazy" decoding="async" width="1200" height="630" alt="A paper planet, its houses and sea under the North Star">
+          <div class="map-doors" data-site="coverDoors"><a class="map-door map-yul" href="https://insu.handul.dev/" aria-label="Open Ieum"><span>Ieum</span></a>
           <a class="map-door map-jarvis" href="https://kyoboai.handul.dev/" aria-label="Open Kyobo News Briefing"><span>Kyobo News Briefing</span></a>
-          <a class="map-door map-ludwig" href="https://handul.dev/services/local-lab/" aria-label="Open Hermes Local Lab"><span>Hermes Local Lab</span></a>
-                  </div></div>
-        <figcaption><span class="rodi-portrait" aria-hidden="true"></span><span>Guide to the planet <b>Rodi</b></span></figcaption>
+          <a class="map-door map-ludwig" href="https://handul.dev/services/local-lab/" aria-label="Open Hermes Local Lab"><span>Hermes Local Lab</span></a></div>
+        </div></div>
+        <figcaption><span class="guide-portrait" aria-hidden="true"></span><span>Guide to the planet <b data-site="guide">Rodi</b></span></figcaption>
       </figure>
     </section>
     <section class="service-directory" id="serviceDirectory" aria-labelledby="dirTitle">
       <h2 id="dirTitle">Service directory</h2>
-      <div class="service-doors">
-                <a class="service-door" href="https://insu.handul.dev/"><span class="door-mark" aria-hidden="true">∞</span><span class="door-copy"><small>insu.handul.dev</small><strong>Ieum</strong><span>A work-handover agent to try out with made-up documents (in Korean)</span></span><b aria-hidden="true">↗</b></a>
+      <div class="service-doors" data-site="doors"><a class="service-door" href="https://insu.handul.dev/"><span class="door-mark" aria-hidden="true">∞</span><span class="door-copy"><small>insu.handul.dev</small><strong>Ieum</strong><span>A work-handover agent to try out with made-up documents (in Korean)</span></span><b aria-hidden="true">↗</b></a>
         <a class="service-door" href="https://kyoboai.handul.dev/"><span class="door-mark" aria-hidden="true">▤</span><span class="door-copy"><small>kyoboai.handul.dev</small><strong>Kyobo News Briefing</strong><span>The main issues in insurance, with the articles behind them (in Korean)</span></span><b aria-hidden="true">↗</b></a>
         <a class="service-door" href="https://handul.dev/services/local-lab/"><span class="door-mark" aria-hidden="true">✷</span><span class="door-copy"><small>handul.dev</small><strong>Hermes Local Lab</strong><span>A guide to starting with local AI on a Mac mini (in Korean)</span></span><b aria-hidden="true">↗</b></a>
-        <a class="service-door" href="?visit=agents"><span class="door-mark" aria-hidden="true">✧</span><span class="door-copy"><small>Mini Planet</small><strong>Agent control room</strong><span>What the six agents of the planet do and make</span></span><b aria-hidden="true">↗</b></a>
-              </div>
+        <a class="service-door" href="?visit=agents"><span class="door-mark" aria-hidden="true">✧</span><span class="door-copy"><small>Mini Planet</small><strong>Agent control room</strong><span>What the six agents of the planet do and make</span></span><b aria-hidden="true">↗</b></a></div>
     </section>
-    <footer class="home-footer"><span>Handul Mini Planet</span><a id="ownerEntrance" href="../?owner=1">Owner’s workshop</a></footer>
+    <footer class="home-footer"><span><b data-site="title">Handul Mini Planet</b> <small data-site="rights">Characters and stories © 2026 Handul</small></span><nav aria-label="Made by"><span data-site="links"><a href="https://github.com/Handul7" target="_blank" rel="noopener noreferrer">Made by Handul ↗</a><a href="https://github.com/Handul7/mini-planet" target="_blank" rel="noopener noreferrer">Source code ↗</a></span> <a id="ownerEntrance" href="../?owner=1">Owner’s workshop</a></nav></footer>
   </div>
 </main>
 <dialog class="owner-dialog" id="ownerDialog" aria-labelledby="ownerTitle">
   <button class="owner-close" aria-label="Close the workshop">×</button>
-  <h2 id="ownerTitle">Handul’s workshop</h2><p role="status"></p>
+  <h2 id="ownerTitle">Workshop</h2><p role="status"></p>
   <form hidden><label>Owner’s password<input type="password" name="password" autocomplete="current-password" required maxlength="1024"></label><button>Sign in</button></form>
   <div id="ownerContent" hidden><ul id="ownerProviders"></ul><div class="owner-actions"><a href="?visit=studio">Edit the layout</a><button id="refreshOwner">Refresh</button><button id="logoutOwner">Sign out</button></div></div>
 </dialog>
@@ -110,15 +108,15 @@
 
 <div id="intro">
   <header class="start-title">
-    <p>Handul’s paper planet</p>
-    <h1>Mini <span>Planet<i aria-hidden="true">.</i></span></h1>
+    <p data-site="byline">Handul’s paper planet</p>
+    <h1 data-site="heading">Mini <span>Planet<i aria-hidden="true">.</i></span></h1>
   </header>
   <nav class="start-menu" aria-label="Start menu">
-    <a href="?visit=walk" data-enter="explore"><span aria-hidden="true">✦</span><b>Walk the planet</b><small>Follow the North Star to the rose</small><i aria-hidden="true">→</i></a>
-    <a href="?visit=directory#serviceDirectory"><span aria-hidden="true">✦</span><b>See the services</b><small>Open what Handul has made</small><i aria-hidden="true">→</i></a>
-    <a href="?visit=agents" data-enter="dashboard"><span aria-hidden="true">✦</span><b>Meet the six Resonators</b><small>See samples of the agents’ work</small><i aria-hidden="true">→</i></a>
+    <a href="?visit=walk" data-enter="explore"><span aria-hidden="true">✦</span><b data-site="menu.walk.title">Walk the planet</b><small data-site="menu.walk.note">Follow the North Star to the rose</small><i aria-hidden="true">→</i></a>
+    <a href="?visit=directory#serviceDirectory"><span aria-hidden="true">✦</span><b data-site="menu.services.title">See the services</b><small data-site="menu.services.note">Open what Handul has made</small><i aria-hidden="true">→</i></a>
+    <a href="?visit=agents" data-enter="dashboard"><span aria-hidden="true">✦</span><b data-site="menu.agents.title">Meet the six Resonators</b><small data-site="menu.agents.note">See samples of the agents’ work</small><i aria-hidden="true">→</i></a>
   </nav>
-  <a class="start-language" href="../" hreflang="ko" lang="ko">한국어</a>
+  <a class="start-language" data-language href="../" hreflang="ko" lang="ko">한국어</a>
   <p class="start-sky" id="startSky"></p>
 </div>
 
@@ -155,7 +153,7 @@
 
 <div class="ui" aria-hidden="true" inert>
   <div class="hud card">
-    <a class="brand planet-return" href="./" aria-label="To the start of Mini Planet"><span class="planet-byline">Handul’s paper planet</span><span class="village-title" lang="en">Mini Planet<span>.</span></span></a>
+    <a class="brand planet-return" href="./" aria-label="To the start"><span class="planet-byline" data-site="byline">Handul’s paper planet</span><b class="village-title" data-site="brand">Mini Planet<span>.</span></b></a>
     <a class="village-directory" href="?visit=directory#serviceDirectory">All services ↗</a>
     <div class="task">See what the agents are <b>doing</b>. An agent’s card shows the work of the moment, and a house shows its <b>results and services</b>.</div>
     <p class="village-instruction">Turn the planet, click a house, or walk over for a visit.</p>
@@ -221,15 +219,12 @@
     <h2 id="guideTitle">Around a little planet</h2>
     <ol class="visit-list">
       <li data-visit="explore"><span class="visit-check">1</span><span><b>Walk the planet</b><small>Look around in Explore.</small></span></li>
-      <li data-visit="agent"><span class="visit-check">2</span><span><b>Meet a Resonator</b><small>Click an agent to see what they are doing.</small></span></li>
+      <li data-visit="agent"><span class="visit-check">2</span><span><b>Meet an agent</b><small>Click an agent to see what they are doing.</small></span></li>
       <li data-visit="service"><span class="visit-check">3</span><span><b>Open a service</b><small>Click a house, or press F at its door.</small></span></li>
     </ol>
     <div class="visit-progress"><span id="visitProgressText">0 / 3 done</span><i><b id="visitProgressBar"></b></i></div>
-    <p class="guide-note" id="publicationNote">Demo · Not connected to the Mac mini · what you see here are public samples.</p>
-    <nav class="public-links" id="publicLinks" hidden aria-label="External links">
-      <a id="homepageLink" hidden>Home page ↗</a>
-      <a id="githubLink" hidden>GitHub ↗</a>
-    </nav>
+    <p class="guide-note" id="publicationNote" data-site="notice">Demo · Not connected to the Mac mini · what you see here are public samples.</p>
+    <nav class="public-links" aria-label="External links" data-site="links"><a href="https://github.com/Handul7" target="_blank" rel="noopener noreferrer">Made by Handul ↗</a><a href="https://github.com/Handul7/mini-planet" target="_blank" rel="noopener noreferrer">Source code ↗</a></nav>
   </aside>
 
   <div class="mobile-actions" id="mobileActions" aria-label="Actions">
@@ -339,7 +334,7 @@
     <div class="agentbar card" id="agentbarWrap">
     <div class="agentbar-heading">
       <button class="agentbar-title" id="agentbarToggle" aria-expanded="true">
-        <span id="agentbarName">✦ Star Resonators</span><span class="status-connection loading" id="statusConnection">Connecting</span>
+        <span id="agentbarName" data-site="team">✦ Star Resonators</span><span class="status-connection loading" id="statusConnection">Connecting</span>
       </button>
       <button class="status-refresh" id="statusRefreshBtn" type="button" aria-label="Refresh status and results" title="Refresh">↻</button>
     </div>
@@ -422,7 +417,7 @@
     <button class="agent-close" id="teamOverviewClose" aria-label="Close team flow">✕</button>
     <header class="team-panel-head">
       <div>
-        <div class="team-panel-kicker">Rodi’s team · read only</div>
+        <div class="team-panel-kicker">Working together · read only</div>
         <h2 id="teamOverviewTitle">Team flow</h2>
       </div>
       <span class="team-panel-source" id="teamPanelSource">Static status</span>
@@ -521,6 +516,6 @@
   <button id="appNoticeAction" type="button" hidden></button>
 </div>
 
-<script type="module" src="../src/boot.js?v=164"></script>
+<script type="module" src="../src/boot.js"></script>
 </body>
 </html>

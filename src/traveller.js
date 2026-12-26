@@ -1,7 +1,7 @@
 // The visitor's own traveller: a name, a figure, an outfit, its colour and a greeting. Everything has
 // a default, so a visit can start at once, and all of it stays in this browser.
-import { t } from './lang.js?v=164';
-import { FIGURES, OUTFITS, GESTURES } from './world/people.js?v=164';
+import { t } from './lang.js';
+import { FIGURES, OUTFITS, GESTURES } from './world/people.js';
 
 export const NAMELESS = t('여행자');
 export const NAME_LENGTH = 10;

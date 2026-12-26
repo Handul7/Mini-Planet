@@ -1,13 +1,13 @@
-import { t, localize } from './lang.js?v=164';
+import { t, localize } from './lang.js';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 import { mergeGeometries } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { guessPlace, askPlace } from './place.js?v=164';
-import { WEATHER_PRESETS, weatherFactors, localClock, localSeason, solarState, zoneOffsetMs } from './climate-model.js?v=164';
-import { createWeatherStore } from './weather-store.js?v=164';
-import { createClimateControls } from './climate-controls.js?v=114';
-import { createSnow } from './snow.js?v=114';
-import { createConstellations, skyMoment, skyPlace, highestTonight } from './constellations.js?v=164';
-import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=164';
+import { guessPlace, askPlace } from './place.js';
+import { WEATHER_PRESETS, weatherFactors, localClock, localSeason, solarState, zoneOffsetMs } from './climate-model.js';
+import { createWeatherStore } from './weather-store.js';
+import { createClimateControls } from './climate-controls.js';
+import { createSnow } from './snow.js';
+import { createConstellations, skyMoment, skyPlace, highestTonight } from './constellations.js';
+import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js';
 
 /**
  * Owns every atmospheric concern: sky dome, stars, clouds, rain, lighting,

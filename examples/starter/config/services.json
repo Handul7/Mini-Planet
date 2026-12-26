@@ -1,0 +1,38 @@
+{
+  "_설명": "집마다 소개할 프로젝트입니다. url이 공개 HTTPS 주소이면 첫 화면의 안내소에도 나타납니다. url을 비우면 소개만 나옵니다. 집이 하나 더 필요하면 destinations에 { \"house\": \"anne\", \"name\", \"shortDescription\", \"url\", \"availability\": \"public\", \"mark\" }를 적습니다.",
+  "_필드": {
+    "features": "주요 기능 최대 4개",
+    "availability": "public: 공개 웹, current: 현재 서비스, source: 소스 공개, prototype: 프로토타입",
+    "checkedAt": "확인한 날짜"
+  },
+  "services": {
+    "rodi": {
+      "name": "Mini Planet",
+      "desc": { "ko": "지금 둘러보고 있는 종이 행성입니다.", "en": "The paper planet you are looking at." },
+      "features": { "ko": ["손님 아바타로 산책", "집마다 프로젝트 소개"], "en": ["Walk as a guest", "A project in every house"] },
+      "url": "https://planet.example/",
+      "repository": "",
+      "availability": "current",
+      "icon": "🗼"
+    },
+    "anne": {
+      "name": { "ko": "나의 첫 프로젝트", "en": "My first project" },
+      "desc": { "ko": "여기에 만든 것을 소개하세요.", "en": "Say here what you have made." },
+      "features": { "ko": ["무엇을 하는지", "누구에게 좋은지"], "en": ["What it does", "Whom it is for"] },
+      "url": "",
+      "repository": "",
+      "availability": "prototype",
+      "icon": "🎨"
+    },
+    "argos": {
+      "name": { "ko": "나의 기록장", "en": "My notebook" },
+      "desc": { "ko": "블로그나 문서를 연결해 보세요.", "en": "Connect a blog or your documents." },
+      "features": { "ko": ["글과 기록"], "en": ["Writing and notes"] },
+      "url": "",
+      "repository": "",
+      "availability": "prototype",
+      "icon": "📔"
+    }
+  },
+  "destinations": []
+}

@@ -1,0 +1,20 @@
+{
+  "_설명": "주민의 상태 샘플입니다.",
+  "schemaVersion": 2,
+  "publicationMode": "static-demo",
+  "generatedAt": "2026-12-26T00:00:00+09:00",
+  "sourceGeneratedAt": "2026-12-26T00:00:00+09:00",
+  "bridgeObservedAt": null,
+  "expiresAt": null,
+  "isStale": false,
+  "source": "curated-static",
+  "provenance": { "kind": "curated-static", "verificationState": "not_applicable", "evidenceDigest": "" },
+  "team": { "health": "unknown" },
+  "agents": {
+    "rodi": { "state": "대기 중", "task": { "ko": "길 살피기", "en": "Looking after the road" } },
+    "anne": { "state": "대기 중", "task": { "ko": "스케치", "en": "Sketching" } },
+    "argos": { "state": "대기 중", "task": { "ko": "하늘 관측", "en": "Watching the sky" } }
+  },
+  "tasks": [],
+  "approvals": []
+}

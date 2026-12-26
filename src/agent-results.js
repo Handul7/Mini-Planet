@@ -1,4 +1,4 @@
-import { LANG, localize } from './lang.js?v=164';
+import { LANG, localize } from './lang.js';
 
 const MAX_AGENT_RESULTS = 6;
 

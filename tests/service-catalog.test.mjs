@@ -3,28 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { serviceUrl, serviceDetails, renderServiceDetails } from '../src/service-catalog.js';
 
-const config = JSON.parse(await readFile(new URL('../config/services.json', import.meta.url), 'utf8'));
-
-test('catalog covers the six public repositories with honest launch states', () => {
-  const services = Object.values(config.services);
-  assert.equal(services.length, 6);
-  assert.equal(new Set(services.map(item => item.repository)).size, 6);
-  const repos = services.map(item => new URL(item.repository).pathname.split('/').at(-1)).sort();
-  assert.deepEqual(repos, ['KYOBODTPROFILE', 'TeamJ', 'hermes-local-lab', 'mini-planet', 'open-meteo-weather-web', 'weather_service'].sort());
-  for (const service of services) {
-    assert.equal(new URL(service.repository).hostname, 'github.com');
-    assert.equal(new URL(service.repository).pathname.split('/')[1], 'Handul7');
-    assert.ok(service.features.length >= 2 && service.features.length <= 4);
-    assert.equal(service.embed, false);
-    assert.ok(serviceDetails(service).repository);
-  }
-  assert.deepEqual(services.filter(item => serviceDetails(item).url).map(item => item.name), ['Hermes Local Lab']);
-  assert.equal(serviceDetails(config.services.rodi).status, 'current');
-  assert.equal(serviceDetails(config.services.anne).status, 'source');
-  assert.equal(serviceDetails(config.services.yul).status, 'prototype');
-  assert.match(config.services.argos.note, /관련 저장소/);
-  assert.match(config.services.yul.note, /실제 운전 추적/);
-});
+const LAB = { name: '실험실', url: 'https://lab.example/', repository: 'https://github.com/someone/lab', availability: 'public', features: ['하나'] };
+const SOURCE = { name: '사진관', url: '', repository: 'https://github.com/someone/photo', availability: 'source', features: ['하나', '둘', '셋'], checkedAt: '2026-12-05' };
 
 test('public catalog rejects private addresses, credentials and unsafe schemes', () => {
   for (const url of ['http://example.com', 'javascript:alert(1)', 'data:text/html,test',
@@ -43,7 +23,7 @@ test('missing and malformed service data fail closed without an online claim', (
   assert.equal(serviceDetails().status, 'planned');
   assert.equal(serviceDetails({ availability: 'constructor' }).status, 'planned');
   assert.equal(serviceDetails({ availability: 'public', url: 'https://localhost' }).status, 'planned');
-  assert.equal(serviceDetails({ availability: 'public', repository: config.services.anne.repository }).status, 'source');
+  assert.equal(serviceDetails({ availability: 'public', repository: SOURCE.repository }).status, 'source');
   assert.deepEqual(serviceDetails({ features: ['  one ', null, 42, '', 'x'.repeat(150), 'three', 'four', 'five'] }).features,
     ['one', 'x'.repeat(100), 'three', 'four']);
   assert.equal(serviceDetails({ features: '<img src=x>', checkedAt: 'yesterday' }).checkedAt, '');
@@ -63,16 +43,16 @@ function elements() {
 
 test('service rendering uses text nodes, safe links and clears old launch URLs when switching', () => {
   const nodes = elements();
-  renderServiceDetails(nodes, { ...config.services.ludwig, features: ['<img src=x onerror=alert(1)>'] });
+  renderServiceDetails(nodes, { ...LAB, features: ['<img src=x onerror=alert(1)>'] });
   assert.equal(nodes.features.children[0].textContent, '<img src=x onerror=alert(1)>');
-  assert.equal(nodes.open.attrs.href, config.services.ludwig.url);
+  assert.equal(nodes.open.attrs.href, LAB.url);
   assert.equal(nodes.open.attrs.rel, 'noopener noreferrer');
   assert.equal(nodes.repository.attrs.target, '_blank');
-  renderServiceDetails(nodes, config.services.anne);
+  renderServiceDetails(nodes, SOURCE);
   assert.equal(nodes.open.hidden, true);
   assert.equal(nodes.open.attrs.href, undefined);
   assert.equal(nodes.repository.hidden, false);
-  assert.equal(nodes.repository.attrs.href, config.services.anne.repository);
+  assert.equal(nodes.repository.attrs.href, SOURCE.repository);
   assert.equal(nodes.features.children.length, 3);
   renderServiceDetails(nodes, {});
   assert.equal(nodes.repository.hidden, true);
@@ -90,10 +70,7 @@ test('local overrides remain opt-in to localhost and public preview skips them',
   assert.match(source, /servicePanelOpener = opener/);
 });
 
-test('catalog module and updated configuration are included in offline shell', async () => {
-  const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /src\/service-catalog\.js\?v=114/);
-  assert.match(sw, /config\/services\.json/);
+test('the service panel lets a visitor choose a house and open its source safely', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /id="serviceSelect" aria-label="집별 프로젝트 선택"/);
   assert.match(html, /<a[^>]+id="serviceRepoBtn"[^>]+rel="noopener noreferrer"/);

@@ -1,4 +1,7 @@
 {
-  "title": "작은 행성의 소식",
-  "body": "여섯 공명자가 함께 가꾸는 행성입니다.\n\n항구 쉼터에서 잠시 쉬어가세요.\n등대 섬에는 다리를 건너거나 배를 타고 다녀올 수 있어요.\n\n북극성을 따라가면 장미를 만날 수 있어요."
+  "title": { "ko": "작은 행성의 소식", "en": "News from a little planet" },
+  "body": {
+    "ko": "여섯 공명자가 함께 가꾸는 행성입니다.\n\n항구 쉼터에서 잠시 쉬어가세요.\n등대 섬에는 다리를 건너거나 배를 타고 다녀올 수 있어요.\n\n북극성을 따라가면 장미를 만날 수 있어요.",
+    "en": "Six Resonators look after this planet together.\n\nRest a while at the harbour.\nYou can reach the lighthouse island over the bridge or by boat.\n\nFollow the North Star and you will meet the rose."
+  }
 }

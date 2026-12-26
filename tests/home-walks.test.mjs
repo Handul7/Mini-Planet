@@ -42,7 +42,7 @@ test('runtime home walks restore state, gate QA, and include foot access from th
   assert.match(walks, /findStreetRoute\(playerDir, link.end, streets, allowed\)/);
   assert.match(walks, /finally/);
   assert.match(walks, /playerDir.copy\(original.player\)/);
-  assert.match(walks, /homes.length === 6/);
+  assert.match(walks, /homes.length === AGENTS.length/);
   assert.match(source, /&& homeWalks.pass/);
   assert.match(source, /stages.walkToFarDoor = travel\(footRoute\)/);
   assert.match(source, /stages.returnToFarPier/);

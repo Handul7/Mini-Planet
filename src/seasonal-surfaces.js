@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three/build/three.module.min.js';
 
-import { localize } from './lang.js?v=164';
+import { localize } from './lang.js';
 
 export const SEASON_SURFACES = Object.freeze(localize({
   spring: { label: '봄', ground: 0xacd184, leaf: 0xacce98, amount: 0.48 },

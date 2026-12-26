@@ -1,4 +1,4 @@
-import { t } from './lang.js?v=164';
+import { t } from './lang.js';
 
 // Bearing on the local tangent plane, relative to the camera's screen-right.
 // A landmark at the antipode has no unique shortest-path bearing.

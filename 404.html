@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<!-- What a visitor sees at an address that does not exist. It is served at any depth, so its links
+     start from <base>, and it carries its own few styles: nothing else has to load for it. -->
+<head>
+<meta charset="UTF-8" />
+<base id="siteBase" href="/" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0f28" />
+<meta name="robots" content="noindex" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com; base-uri 'self'; object-src 'none'" />
+<title data-site="lostTitle">없는 페이지 | Handul Mini Planet</title>
+<link rel="icon" href="favicon.ico" sizes="any" />
+<style>
+*{box-sizing:border-box}
+html{height:100%;background:#0a0f28;--track-title:-.025em;--track-label:.05em}
+html:lang(en){--track-title:-.015em}
+body{min-height:100%;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:min(5vw,70px);padding:max(84px,env(safe-area-inset-top)) max(6vw,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(6vw,env(safe-area-inset-left));overflow-x:hidden;color:#fff6e2;font-family:system-ui,-apple-system,sans-serif;word-break:keep-all;
+background:radial-gradient(circle at 72% 50%,#18224f,#0a0f28 60%)}
+.stars{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:480px}
+.byline{margin:0;color:#e7dcc3;font-size:15px;font-weight:700;letter-spacing:var(--track-label)}
+h1{margin:.32em 0 .5em;font:normal clamp(38px,4.7vw,68px)/1.16 Georgia,'Times New Roman',AppleMyungjo,'Nanum Myeongjo',Batang,serif;letter-spacing:var(--track-title)}
+h1 i{font-style:normal;color:#f0a35e}
+.why{margin:0 0 32px;color:#cfc9bb;font-size:17px;line-height:1.65}
+nav{border-bottom:1px solid #fff6e230}
+nav a{display:grid;grid-template-columns:26px 1fr auto;align-items:center;padding:16px 4px;border-top:1px solid #fff6e230;color:inherit;font-size:20px;font-weight:700;letter-spacing:var(--track-title);text-decoration:none}
+nav span,nav i{color:#a3a9c0;font-style:normal;transition:color .2s,transform .2s}
+nav span{font-size:15px}
+nav a:first-child span,nav a:first-child i,nav a:hover span,nav a:hover i{color:#ffcf86}
+nav a:hover i{transform:translateX(5px)}
+a:focus-visible{outline:2px solid #ffcf86;outline-offset:3px;border-radius:3px}
+.language{position:absolute;top:max(26px,env(safe-area-inset-top));right:max(26px,env(safe-area-inset-right));padding:8px 16px;border:1px solid #fff6e250;border-radius:99px;color:#fff6e2;background:#141b3a80;font-size:15px;font-weight:700;text-decoration:none}
+.language[hidden]{display:none}
+.language:hover{border-color:#ffcf86;color:#ffcf86}
+.book{position:relative;display:block;width:100%;max-height:74vh;overflow:visible}
+.lost{animation:drift 7s ease-in-out infinite alternate;transform-origin:398px 66px}
+.north{animation:glow 1.9s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(-5px,7px) rotate(-7deg)}to{transform:translate(6px,-7px) rotate(8deg)}}
+@keyframes glow{from{opacity:.45}}
+@media (max-width:760px){
+body{grid-template-columns:minmax(0,1fr);align-content:center;gap:24px;padding-top:max(88px,env(safe-area-inset-top));padding-bottom:max(34px,env(safe-area-inset-bottom))}
+.book{order:-1;max-height:38vh}
+main{max-width:none}
+h1{font-size:clamp(32px,9.4vw,48px)}
+.why{margin-bottom:24px;font-size:15px}
+nav a{padding:16px 2px;font-size:17px}
+}
+@media (max-height:480px) and (min-width:641px){
+body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-top:24px;padding-bottom:20px}
+.book{order:0;max-height:86vh}
+h1{margin:.2em 0 .3em;font-size:32px}
+.why{margin-bottom:12px;font-size:13px;line-height:1.65}
+nav a{padding:8px 2px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.lost,.north{animation:none}nav span,nav i{transition:none}}
+</style>
+</head>
+<body>
+<svg class="stars" aria-hidden="true"><g fill="#fff6e2"><circle cx="7%" cy="13%" r="1.1" opacity=".7"/><circle cx="19%" cy="84%" r="1.3" opacity=".5"/><circle cx="31%" cy="9%" r="1.5" opacity=".6"/><circle cx="44%" cy="71%" r="1" opacity=".55"/><circle cx="48%" cy="21%" r="1.2" opacity=".75"/><circle cx="56%" cy="90%" r="1.4" opacity=".5"/><circle cx="63%" cy="11%" r="1" opacity=".7"/><circle cx="74%" cy="7%" r="1.3" opacity=".5"/><circle cx="91%" cy="33%" r="1.2" opacity=".7"/><circle cx="96%" cy="66%" r="1.5" opacity=".5"/><circle cx="83%" cy="93%" r="1" opacity=".6"/><circle cx="3%" cy="55%" r="1.2" opacity=".5"/></g><g fill="#ffcf9a"><circle cx="38%" cy="93%" r="1.6" opacity=".6"/><circle cx="88%" cy="15%" r="1.6" opacity=".6"/><circle cx="12%" cy="36%" r="1.3" opacity=".5"/></g></svg>
+<a class="language" data-language href="en/" hreflang="en" lang="en">English</a>
+<main>
+  <p class="byline" data-site="byline">한들의 종이 행성</p>
+  <h1>여기엔 행성이 없어요<i aria-hidden="true">.</i></h1>
+  <p class="why">주소가 바뀌었거나, 아직 접지 않은 페이지예요.<br>북극성을 따라가면 돌아갈 수 있어요.</p>
+  <nav aria-label="돌아가는 길">
+    <a href="./"><span aria-hidden="true">✦</span>행성으로 돌아가기<i aria-hidden="true">→</i></a>
+    <a href="?visit=directory"><span aria-hidden="true">✦</span>서비스 목록 보기<i aria-hidden="true">→</i></a>
+  </nav>
+</main>
+<!-- The book of the loading picture, open at a page whose planet has been cut out and flown off. -->
+<svg class="book" viewBox="0 0 460 380" aria-hidden="true">
+  <path fill="#0a0f28" opacity=".45" d="M230 372C180 346 92 344 8 364L30 268H430L452 364C368 344 280 346 230 372Z"/>
+  <path fill="#d8c8a4" d="M230 366C182 340 94 337 16 356L36 264 230 278 424 264 444 356C366 337 278 340 230 366Z"/>
+  <path fill="#fff8e8" d="M230 359C184 333 98 330 23 349L40 259C108 243 184 249 230 274Z"/>
+  <path fill="#f3e8cf" d="M230 359C276 333 362 330 437 349L420 259C352 243 276 249 230 274Z"/>
+  <path fill="none" stroke="#cdbb95" stroke-width="3" stroke-linecap="round" d="M62 288q34-9 62-6M57 307q40-10 74-5M53 326q46-11 84-4M336 282q30-4 62 6M330 302q36-6 73 5M324 322q42-8 83 4"/>
+  <g>
+    <path fill="#c9b78f" d="M121 316 113 92 124 80 344 80 352 92 341 316 231 336Z"/>
+    <path fill="#fffaf0" d="M118 311 110 88Q110 78 120 77L340 77Q350 78 350 88L342 311 230 330Z"/>
+    <path fill="#efe3c8" d="M230 77H340Q350 78 350 88L342 311 230 330Z"/>
+    <path fill="none" stroke="#d9c9a3" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" d="M230 86V318"/>
+    <path fill="#0d1433" d="M230 119 258 124 282 137 301 159 312 186 312 214 301 241 282 263 258 276 230 281 202 276 178 263 159 241 148 214 148 186 159 159 178 137 202 124Z"/>
+    <g fill="#0d1433"><path d="M226 122V108L214 100 220 88 230 94 240 88 246 100 234 108V122Z"/><path transform="rotate(38 230 200)" d="M214 127 226 108H219L230 88 241 108H234L246 127Z"/><path transform="rotate(-40 230 200)" d="M210 128V108H202L230 86 258 108H250V128Z"/></g>
+    <path fill="none" stroke="#e6d8b5" stroke-width="2" stroke-dasharray="6 6" d="M230 112 260 117 287 132 307 156 319 184 319 216 307 244 287 268 260 283 230 288 200 283 173 268 153 244 141 216 141 184 153 156 173 132 200 117Z" opacity=".75"/>
+    <g fill="#fff6e2"><circle cx="196" cy="168" r="1.8"/><circle cx="262" cy="152" r="1.3" opacity=".7"/><circle cx="283" cy="221" r="2"/><circle cx="184" cy="236" r="1.4" opacity=".7"/><circle cx="238" cy="258" r="1.6" opacity=".8"/><circle cx="171" cy="198" r="1.1" opacity=".6"/></g>
+    <path class="north" fill="#ffe2a3" d="M230 176 235 195 254 200 235 205 230 224 225 205 206 200 225 195Z"/>
+  </g>
+  <path fill="none" stroke="#ffe2a3" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 10" d="M262 182C310 168 352 142 374 104" opacity=".85"/>
+  <g class="lost"><g transform="translate(353 15) scale(.45)">
+    <g stroke="#fff3d8" stroke-width="4" stroke-linejoin="round"><path fill="#4d8a54" transform="rotate(33 100 108)" d="M84 42 95 25H89L100 4 111 25H105L116 42Z"/><path fill="#6aa86a" transform="rotate(54 100 108)" d="M88 42 96 29H92L100 13 108 29H104L112 42Z"/><g transform="rotate(-38 100 108)"><path fill="#ffe9c4" d="M82 44V22H118V44Z"/><path fill="#d9654f" d="M74 25 100 2 126 25Z"/></g><path fill="#8fc070" d="M100 38 124 42 145 54 161 73 169 96 169 120 161 143 145 162 124 174 100 178 76 174 55 162 39 143 31 120 31 96 39 73 55 54 76 42Z"/></g>
+    <path fill="#7a4a35" transform="rotate(-38 100 108)" d="M95 41V30H105V41Z"/><path fill="#a4d083" d="M31 96 39 73 55 54 76 42 86 92Z"/><path fill="#7fb263" d="M86 92 31 120 39 143 55 162 76 174 82 140ZM100 38 124 42 145 54 118 80Z"/><path fill="#ecd9a2" d="M108 96 140 74 168 90 170 108 168 126 157 148 140 165 118 176 104 150 90 126Z"/><path fill="#3a93a8" d="M114 101 142 81 167 99 166 126 156 147 139 164 112 148 100 126Z"/><path fill="#57b0bd" d="M114 101 142 81 146 118ZM100 126 146 118 139 164 112 148Z"/><path fill="none" stroke="#4d8a54" stroke-width="5" d="M100 38V24"/><path fill="#e0566a" d="M88 14 94 5 100 9 106 5 112 14 107 24 100 28 93 24Z"/>
+  </g></g>
+</svg>
+</body>
+</html>

@@ -15,99 +15,116 @@
   "services": {
     "rodi": {
       "name": "Mini Planet",
-      "desc": "한들의 서비스와 에이전트가 모인 종이 행성입니다.",
-      "features": [
-        "손님 아바타로 행성 산책",
-        "서비스 바로가기와 에이전트 관제"
-      ],
+      "desc": { "ko": "한들의 서비스와 에이전트가 모인 종이 행성입니다.", "en": "The paper planet where Handul’s services and agents live." },
+      "features": {
+        "ko": ["손님 아바타로 행성 산책", "서비스 바로가기와 에이전트 관제"],
+        "en": ["Walk the planet as a guest", "Doors to the services, and the agents’ control room"]
+      },
       "url": "https://handul.dev/",
       "repository": "https://github.com/Handul7/mini-planet",
       "availability": "current",
       "icon": "🗼",
-      "note": "지금 둘러보고 있는 한들의 홈페이지입니다.",
+      "note": { "ko": "지금 둘러보고 있는 한들의 홈페이지입니다.", "en": "Handul’s home page, the one you are looking at." },
       "checkedAt": "2026-12-05",
       "embed": false
     },
     "jarvis": {
-      "name": "오늘 날씨 검색",
-      "desc": "도시나 지역 이름으로 오늘의 시간별 날씨를 검색하고 기온 그래프와 날씨 표를 확인하는 웹입니다.",
-      "features": [
-        "지역 이름 검색과 위치 좌표 변환",
-        "최저·최고 기온, 강수량, 풍속 요약",
-        "시간별 기온 그래프와 습도·날씨 표"
-      ],
-      "url": "",
-      "repository": "https://github.com/Handul7/weather_service",
-      "availability": "source",
-      "icon": "📋",
-      "note": "기존 날씨 웹 주소의 배포가 종료되어 프로젝트 저장소를 안내합니다.",
-      "checkedAt": "2026-12-05",
+      "name": { "ko": "교보 뉴스브리핑", "en": "Kyobo News Briefing" },
+      "shortDescription": {
+        "ko": "보험업 주요 이슈와 근거 기사를 읽는 브리핑",
+        "en": "The main issues in insurance, with the articles behind them (in Korean)"
+      },
+      "desc": {
+        "ko": "보험업 뉴스를 부서별 보고서 모양으로 읽는 웹 프로토타입입니다.",
+        "en": "A web prototype that reads insurance news as a report for each department (in Korean)."
+      },
+      "features": {
+        "ko": ["보험업 주요 이슈 정리", "이슈마다 근거 기사 연결"],
+        "en": ["The main issues in insurance", "The articles behind each issue"]
+      },
+      "url": "https://kyoboai.handul.dev/",
+      "repository": "https://github.com/Handul7/kyoboai",
+      "availability": "public",
+      "mark": "▤",
+      "icon": "📰",
+      "checkedAt": "2026-12-26",
       "embed": false
     },
     "yul": {
-      "name": "안심드라이브",
-      "desc": "가족이 운전 상태와 안전 귀가 소식을 함께 살펴보는 모바일 서비스의 화면 프로토타입입니다.",
-      "features": [
-        "안심 점수와 위험 운전 요약 화면",
-        "주간 운전 리포트와 가족 대화 제안",
-        "급감속·과속·안전 귀가 알림 타임라인"
-      ],
+      "name": { "ko": "안심드라이브", "en": "Ansim Drive" },
+      "desc": {
+        "ko": "가족이 운전 상태와 안전 귀가 소식을 함께 살펴보는 모바일 서비스의 화면 프로토타입입니다.",
+        "en": "A screen prototype of a mobile service in which a family follows each other’s driving and safe returns."
+      },
+      "features": {
+        "ko": ["안심 점수와 위험 운전 요약 화면", "주간 운전 리포트와 가족 대화 제안", "급감속·과속·안전 귀가 알림 타임라인"],
+        "en": [
+          "A safety score and a summary of risky driving",
+          "A weekly report, with ideas for a family talk",
+          "A timeline of hard braking, speeding and safe returns"
+        ]
+      },
       "url": "",
       "repository": "https://github.com/Handul7/TeamJ",
       "availability": "prototype",
       "icon": "🚗",
-      "note": "TeamJ 저장소의 정적 화면 시제품입니다. 실제 운전 추적·알림 연동이나 공개 실행 주소는 확인되지 않았습니다.",
+      "note": {
+        "ko": "TeamJ 저장소의 정적 화면 시제품입니다. 실제 운전 추적·알림 연동이나 공개 실행 주소는 확인되지 않았습니다.",
+        "en": "A static screen mock-up from the TeamJ repository. No real tracking, alerts or public address have been confirmed."
+      },
       "checkedAt": "2026-09-12",
       "embed": false
     },
     "ludwig": {
       "name": "Hermes Local Lab",
-      "desc": "Mac mini에서 Hermes Agent와 로컬 AI를 활용하기 위한 한국어 도구 선택·설치·운영 가이드입니다.",
-      "features": [
-        "용도별 도구 후보와 개인 설치 목록",
-        "로컬 모델·받아쓰기 도구 비교",
-        "기기 준비, 원격 운영, 저장공간과 용어집"
-      ],
+      "desc": {
+        "ko": "Mac mini에서 Hermes Agent와 로컬 AI를 활용하기 위한 한국어 도구 선택·설치·운영 가이드입니다.",
+        "en": "A Korean guide to choosing, installing and running tools for Hermes Agent and local AI on a Mac mini."
+      },
+      "features": {
+        "ko": ["용도별 도구 후보와 개인 설치 목록", "로컬 모델·받아쓰기 도구 비교", "기기 준비, 원격 운영, 저장공간과 용어집"],
+        "en": [
+          "Tools by purpose, and your own install list",
+          "Local models and dictation tools compared",
+          "Setup, remote use, storage and a glossary"
+        ]
+      },
       "url": "https://handul.dev/services/local-lab/",
       "repository": "https://github.com/Handul7/hermes-local-lab",
       "availability": "public",
       "icon": "📚",
-      "note": "설치 목록은 이용 중인 브라우저에 저장됩니다. 실제 프로그램 설치나 계정 동기화를 수행하지 않는 독립적인 개인 가이드입니다.",
+      "note": {
+        "ko": "설치 목록은 이용 중인 브라우저에 저장됩니다. 실제 프로그램 설치나 계정 동기화를 수행하지 않는 독립적인 개인 가이드입니다.",
+        "en": "The install list is kept in your browser. This is an independent personal guide: it installs nothing and syncs no accounts."
+      },
       "checkedAt": "2026-12-05",
       "embed": false,
-      "shortDescription": "맥 미니로 로컬 AI를 시작하는 한국어 가이드",
+      "shortDescription": { "ko": "맥 미니로 로컬 AI를 시작하는 한국어 가이드", "en": "A guide to starting with local AI on a Mac mini (in Korean)" },
       "mark": "✷",
       "upstream": "https://handul7.github.io/hermes-local-lab/"
     },
     "anne": {
-      "name": "KYOBODT 사진관",
-      "desc": "업로드한 사진의 증명사진 적합성을 확인하고 기본 증명사진 형식으로 변환하는 모바일 중심 웹 앱입니다.",
-      "features": [
-        "사진 업로드와 증명사진 적합성 검사",
-        "배경 정리와 얼굴 기준 구도 변환",
-        "OpenAI·로컬 처리·Gemini 혼합 방식 지원"
-      ],
+      "name": { "ko": "KYOBODT 사진관", "en": "KYOBODT Photo Studio" },
+      "desc": {
+        "ko": "업로드한 사진의 증명사진 적합성을 확인하고 기본 증명사진 형식으로 변환하는 모바일 중심 웹 앱입니다.",
+        "en": "A mobile-first web app that checks whether a photo suits an ID picture, and turns it into one."
+      },
+      "features": {
+        "ko": ["사진 업로드와 증명사진 적합성 검사", "배경 정리와 얼굴 기준 구도 변환", "OpenAI·로컬 처리·Gemini 혼합 방식 지원"],
+        "en": [
+          "Upload a photo and check it for ID use",
+          "Tidies the background and frames the face",
+          "Works with OpenAI, local processing or Gemini"
+        ]
+      },
       "url": "",
       "repository": "https://github.com/Handul7/KYOBODTPROFILE",
       "availability": "source",
       "icon": "📸",
-      "note": "별도 앱 서버와 AI 설정이 필요합니다. 공개 실행 주소는 확인되지 않았습니다. 사진 처리 위치와 외부 AI 사용 여부는 운영 설정에 따라 달라집니다.",
-      "checkedAt": "2026-09-12",
-      "embed": false
-    },
-    "argos": {
-      "name": "Open-Meteo 날씨 실험실",
-      "desc": "위치 검색, 시간별 날씨 조회, 기온 그래프 생성을 구성한 Python·Flask 기반 날씨 웹 프로젝트입니다.",
-      "features": [
-        "Open-Meteo 위치 검색과 시간별 예보 조회",
-        "기온 그래프와 날씨 표 생성",
-        "Flask 실행과 Vercel 배포 구성"
-      ],
-      "url": "",
-      "repository": "https://github.com/Handul7/open-meteo-weather-web",
-      "availability": "source",
-      "icon": "👁️",
-      "note": "오늘 날씨 검색의 관련 저장소입니다. 여기서 실험실 소스와 실행 방법을 볼 수 있습니다.",
+      "note": {
+        "ko": "별도 앱 서버와 AI 설정이 필요합니다. 공개 실행 주소는 확인되지 않았습니다. 사진 처리 위치와 외부 AI 사용 여부는 운영 설정에 따라 달라집니다.",
+        "en": "It needs its own app server and AI settings. No public address has been confirmed. Where photos are processed, and whether outside AI is used, depends on the settings."
+      },
       "checkedAt": "2026-09-12",
       "embed": false
     }
@@ -115,19 +132,14 @@
   "destinations": [
     {
       "house": "yul",
-      "name": "이음",
-      "shortDescription": "가상 업무 문서로 체험하는 인수인계 에이전트",
+      "name": { "ko": "이음", "en": "Ieum" },
+      "shortDescription": {
+        "ko": "가상 업무 문서로 체험하는 인수인계 에이전트",
+        "en": "A work-handover agent to try out with made-up documents (in Korean)"
+      },
       "url": "https://insu.handul.dev/",
       "availability": "public",
       "mark": "∞"
-    },
-    {
-      "house": "jarvis",
-      "name": "교보 뉴스브리핑",
-      "shortDescription": "보험업 주요 이슈와 근거 기사를 읽는 브리핑",
-      "url": "https://kyoboai.handul.dev/",
-      "availability": "public",
-      "mark": "▤"
     }
   ]
 }

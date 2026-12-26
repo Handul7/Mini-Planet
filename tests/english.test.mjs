@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { WORDS } from '../src/lang-en.js';
-import { t, localize, siteFile } from '../src/lang.js';
+import { isPair, t, localize, residentName, siteFile } from '../src/lang.js';
 import { englishPage, englishManifest } from '../scripts/english-page.mjs';
+import { readContent } from '../scripts/page-content.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const KOREAN = /[가-힣]/;
@@ -36,17 +37,18 @@ for (const [, source] of sources) {
   }
 }
 for (const name of ['오리온', '전갈', '사자', '백조', '페가수스', '목동', '큰곰']) asked.add(name);
-// …and the words of the data files that the planet shows.
+// …and a word of the samples that the planet knows itself, such as a state.
 const NOTES = new Set([...read('scripts/build-site.mjs').match(/const NOTES = new Set\(\[([\s\S]*?)\]\)/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]));
 const collect = (value) => {
+  if (isPair(value)) return;   // it holds its own English
   if (typeof value === 'string') asked.add(value);
   else if (value && typeof value === 'object') for (const [key, part] of Object.entries(value)) if (!key.startsWith('_') && !NOTES.has(key)) collect(part);
 };
-for (const file of ['config/agents.json', 'config/services.json', 'config/site.json', 'config/runtime.json', 'config/village-board.json', 'agent-results.json', 'agent-status.json']) collect(JSON.parse(read(file)));
+for (const file of ['agent-results.json', 'agent-status.json']) collect(JSON.parse(read(file)));
 for (const text of asked) if (!KOREAN.test(text)) asked.delete(text);
 
 test('every Korean text a visitor can meet has its English, and no English is left over', () => {
-  assert.ok(asked.size > 480, `${asked.size} texts`);
+  assert.ok(asked.size > 200, `${asked.size} texts`);
   assert.deepEqual([...asked].filter((text) => !Object.prototype.hasOwnProperty.call(WORDS, text.replace(/\\n/g, '\n'))), []);
   assert.deepEqual(Object.keys(WORDS).filter((text) => !asked.has(text) && !asked.has(text.replace(/\n/g, '\\n'))), []);
   for (const [korean, english] of Object.entries(WORDS)) {
@@ -71,7 +73,13 @@ test('Korean stays the language of the planet, and values find their place', () 
   assert.equal(t('확인#card'), '확인');
   assert.equal(t`${3}분 전`, '3분 전');
   const table = { a: '봄' };
-  assert.equal(localize(table), table);
+  assert.deepEqual(localize(table), table);
+  const both = { name: { ko: '장미', en: 'Rose' }, lines: { ko: ['하나', '둘'], en: ['one'] }, plain: 'B-612', half: { ko: '봄' } };
+  assert.deepEqual(localize(both), { name: '장미', lines: ['하나', '둘'], plain: 'B-612', half: '봄' });
+  assert.deepEqual(localize(both, 'en'), { name: 'Rose', lines: ['one'], plain: 'B-612', half: '봄' });
+  const rodi = { name: 'Rodi', kor: '로디' };
+  assert.deepEqual([residentName(rodi), residentName(rodi, 'en'), residentName({ name: 'Haru' }), residentName({ kor: '하루' }, 'en')], ['로디', 'Rodi', 'Haru', '하루']);
+  assert.match(read('src/main.js'), /AGENT_CONFIG = [^\n]*kor: residentName\(agent\)/, 'every name on the planet goes this way');
   assert.match(siteFile('config/site.json'), /\/config\/site\.json$/);
   assert.equal(siteFile('https://example.org/a.json'), 'https://example.org/a.json');
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', `
@@ -88,16 +96,21 @@ test('Korean stays the language of the planet, and values find their place', () 
 });
 
 test('the English page is made from the Korean one, and each leads to the other', () => {
-  const korean = read('index.html'), english = read('en/index.html');
-  assert.equal(english, englishPage(korean), 'run node scripts/sync-site-metadata.mjs');
-  assert.deepEqual(JSON.parse(read('en/manifest.json')), englishManifest(JSON.parse(read('manifest.json'))));
-  assert.match(english, /<html lang="en">/);
-  assert.match(english, /rel="canonical" href="https:\/\/handul\.dev\/en\/"/);
-  for (const page of [korean, english]) for (const [language, url] of [['ko', ''], ['en', 'en/'], ['x-default', '']]) {
-    assert.ok(page.includes(`hreflang="${language}" href="https://handul.dev/${url}"`), language);
+  const content = readContent(new URL('../', import.meta.url)), home = new URL(content.site.publicUrl).href;
+  const korean = read('index.html'), english = englishPage(korean, content);
+  if (content.site.english !== false) {
+    for (const page of ['index.html', '404.html']) assert.equal(read(`en/${page}`), englishPage(read(page), content), 'run npm run sync');
+    assert.deepEqual(JSON.parse(read('en/manifest.json')), englishManifest(JSON.parse(read('manifest.json')), content.site));
   }
-  assert.match(korean, /class="start-language" href="en\/"[^>]*>English</);
-  assert.match(english, /class="start-language" href="\.\.\/"[^>]*>한국어</);
+  assert.match(english, /<html lang="en">/);
+  if (content.site.english !== false) {
+    assert.ok(english.includes(`rel="canonical" href="${home}en/"`));
+    for (const page of [korean, english]) for (const [language, url] of [['ko', ''], ['en', 'en/'], ['x-default', '']]) {
+      assert.ok(page.includes(`hreflang="${language}" href="${home}${url}"`), language);
+    }
+  }
+  assert.match(korean, /class="start-language" data-language href="en\/"[^>]*>English</);
+  assert.match(english, /class="start-language" data-language href="\.\.\/"[^>]*>한국어</);
   assert.match(english, /id="ownerEntrance" href="\.\.\/\?owner=1"/);
   // Only the owner's layout tools stay Korean, and the word that leads back.
   const shown = english.replace(/<div class="editor" id="editorBar"[\s\S]*?(?=<div class="agentbar card")/, '').replace(/>한국어</g, '');

@@ -1,0 +1,134 @@
+{
+  "_설명": "행성에 사는 주민입니다. 1명부터 6명까지 적을 수 있습니다. key가 집의 자리를 정합니다: rodi(북쪽 들판), jarvis(붉은 협곡), yul(숲), ludwig(눈 덮인 산), anne(꽃 들판), argos(등대섬). key는 바꾸지 말고 이름과 글만 고치세요. visual.figure(boy, girl)와 visual.outfit(traveller, modern, fantasy, pilot)이 모습을, color가 옷과 깃발의 색을 정합니다. 주민이 없는 집은 작은 빈집이 됩니다.",
+  "team": {
+    "name": "Residents",
+    "displayName": { "ko": "행성 주민", "en": "Residents" },
+    "orchestrator": "rodi",
+    "verifier": "argos",
+    "researcher": "argos",
+    "systemSummary": { "ko": "작은 행성에 함께 사는 주민들입니다.", "en": "They live together on this little planet." },
+    "handoffs": [
+      { "from": "argos", "to": "rodi", "label": { "ko": "관측 → 안내", "en": "Observation → guidance" } },
+      { "from": "anne", "to": "rodi", "label": { "ko": "그림 → 안내", "en": "Pictures → guidance" } }
+    ]
+  },
+  "agents": [
+    {
+      "key": "rodi",
+      "name": "Haru",
+      "kor": "하루",
+      "emoji": "🧭",
+      "color": "#4F7FA8",
+      "character": "person",
+      "role": { "ko": "길잡이", "en": "Guide" },
+      "operationalRoleKey": "orchestrator",
+      "operationalRole": { "ko": "맞이하기 · 길 안내", "en": "Welcoming · showing the way" },
+      "identitySummary": { "ko": "행성에 온 손님을 가장 먼저 맞이하고 길을 알려 줍니다.", "en": "The first to greet a guest, and to show the way." },
+      "responsibilities": { "ko": ["손님 맞이", "길 안내"], "en": ["Greeting guests", "Showing the way"] },
+      "channel": { "ko": "안내", "en": "Guidance" },
+      "story": {
+        "ko": ["하루는 아침마다 행성을 한 바퀴 걷는다. 길이 어제와 같은지 보려고.", "같은 길인데도 매일 다르다고, 하루는 말한다."],
+        "en": [
+          "Every morning Haru walks once around the planet, to see whether the road is still where it was.",
+          "It is the same road, Haru says, and it is different every day."
+        ]
+      },
+      "activityStyle": "conductor",
+      "visual": { "style": "villager", "figure": "boy", "outfit": "traveller", "scale": 1.05 },
+      "resultSpace": {
+        "type": "home",
+        "name": { "ko": "길잡이의 집", "en": "The guide’s house" },
+        "summary": { "ko": "행성의 새 소식을 모아 두는 하루의 집", "en": "Haru’s house, where the news of the planet is kept" },
+        "status": "active"
+      },
+      "fantasy": { "ko": "별을 보고 걷는 길잡이", "en": "Guide of the stars" },
+      "tagline": { "ko": "북쪽 별을 보고 걷는 길잡이", "en": "The guide who walks by the northern star" },
+      "lines": {
+        "ko": ["어서 와요. 천천히 둘러봐요 🧭", "북극성 쪽으로 걸으면 장미가 있어요"],
+        "en": ["Welcome. Take your time 🧭", "Walk towards the North Star and you will find a rose"]
+      },
+      "defaultStatus": { "state": { "ko": "대기 중", "en": "Idle" }, "task": { "ko": "길 살피기", "en": "Looking after the road" } }
+    },
+    {
+      "key": "anne",
+      "name": "Moa",
+      "kor": "모아",
+      "emoji": "🖌️",
+      "color": "#D9809A",
+      "character": "person",
+      "role": { "ko": "그림 그리는 이", "en": "Painter" },
+      "operationalRoleKey": "creator",
+      "operationalRole": { "ko": "그림 · 글", "en": "Pictures · words" },
+      "identitySummary": {
+        "ko": "꽃 들판에서 본 것을 그림과 글로 남깁니다.",
+        "en": "Paints and writes down what there is to see in the flower field."
+      },
+      "responsibilities": { "ko": ["그림 그리기", "글쓰기"], "en": ["Painting", "Writing"] },
+      "channel": { "ko": "그림", "en": "Pictures" },
+      "story": {
+        "ko": ["모아의 주머니에는 이름표가 가득하다. 아직 이름이 없는 꽃을 위한 것이다.", "마음에 드는 이름이 떠오를 때까지, 꽃 옆에 앉아 기다린다."],
+        "en": [
+          "Moa’s pockets are full of labels, for the flowers that have no name yet.",
+          "Moa sits beside a flower until the right name comes along."
+        ]
+      },
+      "activityStyle": "paint",
+      "visual": { "style": "villager", "figure": "girl", "outfit": "modern", "scale": 1.0 },
+      "resultSpace": {
+        "type": "home",
+        "name": { "ko": "꽃밭 화실", "en": "The flower studio" },
+        "summary": { "ko": "그림과 글을 걸어 두는 모아의 집", "en": "Moa’s house, hung with pictures and words" },
+        "status": "active"
+      },
+      "fantasy": { "ko": "꽃 들판의 화가", "en": "Painter of the flower field" },
+      "tagline": { "ko": "꽃 이름을 모으는 화가", "en": "The painter who collects the names of flowers" },
+      "lines": {
+        "ko": ["오늘은 노란색이 잘 어울리는 날이에요 🖌️", "이 꽃 이름, 혹시 아세요?"],
+        "en": ["Today is a good day for yellow 🖌️", "Do you happen to know the name of this flower?"]
+      },
+      "defaultStatus": { "state": { "ko": "대기 중", "en": "Idle" }, "task": { "ko": "스케치", "en": "Sketching" } }
+    },
+    {
+      "key": "argos",
+      "name": "Nuri",
+      "kor": "누리",
+      "emoji": "🔭",
+      "color": "#C98A2E",
+      "character": "person",
+      "role": { "ko": "등대지기", "en": "Lighthouse keeper" },
+      "operationalRoleKey": "researcher",
+      "operationalRole": { "ko": "관측 · 기록", "en": "Watching · recording" },
+      "identitySummary": {
+        "ko": "섬의 등대를 지키며 하늘과 바다를 기록합니다.",
+        "en": "Keeps the lighthouse on the island, and a record of the sky and the sea."
+      },
+      "responsibilities": { "ko": ["등대 지키기", "하늘 기록"], "en": ["Keeping the lighthouse", "Recording the sky"] },
+      "channel": { "ko": "관측", "en": "Observation" },
+      "story": {
+        "ko": ["누리는 밤새 깨어 있다. 누군가 바다에 있을지도 모르니까.", "불빛이 보이면 손을 흔들어 달라고, 누리는 적어 두었다."],
+        "en": [
+          "Nuri stays awake all night, because someone may be out at sea.",
+          "“If you can see the light, wave,” Nuri has written on the door."
+        ]
+      },
+      "activityStyle": "observer",
+      "visual": { "style": "villager", "figure": "boy", "outfit": "pilot", "scale": 1.08 },
+      "resultSpace": {
+        "type": "home",
+        "name": { "ko": "등대 관측실", "en": "The lighthouse observatory" },
+        "summary": {
+          "ko": "하늘과 바다의 기록을 모아 두는 누리의 등대",
+          "en": "Nuri’s lighthouse, where the records of sky and sea are kept"
+        },
+        "status": "active"
+      },
+      "fantasy": { "ko": "섬의 등대지기", "en": "Keeper of the island" },
+      "tagline": { "ko": "밤을 기록하는 등대지기", "en": "The keeper who writes down the night" },
+      "lines": {
+        "ko": ["오늘 밤은 별이 잘 보이겠어요 🔭", "배가 들어오면 불을 켜 둘게요"],
+        "en": ["The stars will be clear tonight 🔭", "I will keep the light on until the boat is in"]
+      },
+      "defaultStatus": { "state": { "ko": "대기 중", "en": "Idle" }, "task": { "ko": "하늘 관측", "en": "Watching the sky" } }
+    }
+  ]
+}

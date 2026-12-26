@@ -1,7 +1,7 @@
-import { t } from './lang.js?v=164';
+import { t } from './lang.js';
 
 // A small paper card that tells a story one page at a time.
-// `story` is { badge, title, lines, cite, note, tone }; see stories.js.
+// `story` is { badge, title, lines, cite, note, tone }; see config/stories.json.
 export function createStoryDialog({ document: page = globalThis.document, onOpen = () => {} } = {}) {
   const dialog = page.createElement('dialog');
   dialog.className = 'story-dialog';
@@ -55,3 +55,9 @@ export function createStoryDialog({ document: page = globalThis.document, onOpen
     dispose: () => { if (dialog.open) dialog.close(); dialog.remove(); },
   };
 }
+
+/** The story of a resident, from their profile in config/agents.json. */
+export const agentStory = (agent, cite = '') => ({
+  badge: agent.fantasy || '', title: agent.kor || agent.name, cite,
+  lines: (Array.isArray(agent.story) ? agent.story : []).filter((line) => typeof line === 'string' && line.trim()),
+});

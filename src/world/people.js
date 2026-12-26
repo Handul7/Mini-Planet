@@ -2,8 +2,8 @@
 // working poses are the same for everybody; what they hold decides how freely
 // each arm swings.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { makePaperModel, foldedPaper } from './paper-models.js?v=164';
-import { signatureForAgent } from '../agent-signatures.js?v=164';
+import { makePaperModel, foldedPaper } from './paper-models.js';
+import { signatureForAgent } from '../agent-signatures.js';
 
 export const DESIGN_REVISION = 'folded-paper-153';
 // How much the left and right arm swing: a raised hand keeps its fork or watch steady.
@@ -25,7 +25,7 @@ function contactShadow(radius = 0.36) {
   return shadow;
 }
 
-/** `agent` comes from config/agents.json. Without a known style the traveller's model stands in, in the agent's colour. */
+/** `agent` comes from config/agents.json. One without a look of their own is a traveller in the agent's colour; `visual.figure` and `visual.outfit` choose which. */
 export function makePerson({ agent = null, label = '', coat = 0xff9e80 } = {}) {
   const name = signatureForAgent(agent)?.model ?? 'visitor', cloth = name === 'visitor' ? foldedPaper({ color: coat }) : null;
   // Faces shade themselves; the shadow of a fringe across the eyes would only look dirty.
@@ -45,7 +45,10 @@ export function makePerson({ agent = null, label = '', coat = 0xff9e80 } = {}) {
     contactShadow: contactShadow(),
   });
   root.add(root.userData.contactShadow);
-  if (cloth) dressVisitor(root, FIGURES[agent ? [...agent.key].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 2 : 0]);
+  if (cloth) {
+    const { figure, outfit } = agent?.visual ?? {}, either = agent ? [...agent.key].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 2 : 0;
+    dressVisitor(root, FIGURES.includes(figure) ? figure : FIGURES[either], OUTFITS.includes(outfit) ? outfit : OUTFITS[0]);
+  }
   return root;
 }
 

@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
-import { createStoryDialog } from '../src/story-dialog.js';
-import { PLACE_STORIES, ROSE_SOURCE, agentStory } from '../src/stories.js';
+import { agentStory, createStoryDialog } from '../src/story-dialog.js';
+import { localize } from '../src/lang.js';
 import { STORY_PLACES } from '../src/world/planet-plan.js';
 
-const ROSE = PLACE_STORIES.rose, ROSE_LINES = ROSE.lines;
 import { makePaperRose } from '../src/world/paper-assets.js';
 import * as THREE from '../vendor/three/build/three.module.min.js';
+
+const json = async (file) => JSON.parse(await readFile(new URL(`../config/${file}.json`, import.meta.url), 'utf8'));
+const ROSE_LINES = ['하나.', '둘.', '셋.'];
+const ROSE = { badge: 'B-612', title: '장미가 남긴 말', tone: 'rose', cite: '어린 왕자', note: '9장', lines: ROSE_LINES };
 
 function storyHarness() {
   const page = { body: { appendChild() {} }, activeElement: null };
@@ -47,29 +50,28 @@ test('rose story advances three short attributed excerpts and restores focus', (
   assert.equal(h.elements.blockquote.textContent, ROSE_LINES[2]);
   next.click(); assert.equal(h.story.isOpen(), false); assert.equal(h.page.activeElement, h.opener);
   h.story.open(ROSE); assert.equal(h.elements['.story-pages span'].textContent, '1 / 3');
-  assert.match(ROSE_SOURCE, /^https:\/\//);
 });
 
 test('the card takes its heading, source and colour from the story it opens', () => {
   const h = storyHarness();
   assert.equal(h.story.open(), false, 'nothing to tell'); assert.equal(h.story.open({ lines: [] }), false);
-  h.story.open(PLACE_STORIES.gate);
+  h.story.open({ badge: '남극', title: '차원의 문', cite: '별의 공명자들', lines: ['하나.', '둘.'] });
   assert.equal(h.elements.h2.textContent, '차원의 문'); assert.equal(h.elements['.story-cite'].textContent, '별의 공명자들');
   assert.equal(h.elements['cite small'].textContent, ''); assert.equal(h.dialog.getAttribute('data-tone'), 'night');
   h.story.close(); h.story.open(ROSE);
   assert.equal(h.elements.h2.textContent, '장미가 남긴 말'); assert.equal(h.dialog.getAttribute('data-tone'), 'rose');
 });
 
-test('every story place has words, every resident has a story, and nothing private slipped in', async () => {
-  assert.deepEqual(Object.keys(PLACE_STORIES).sort(), Object.keys(STORY_PLACES).sort());
-  const { agents } = JSON.parse(await readFile(new URL('../config/agents.json', import.meta.url), 'utf8'));
-  const cards = [...Object.values(PLACE_STORIES), ...agents.map(agentStory)];
-  for (const { title, badge, cite, lines } of cards) {
-    assert.ok(title && badge && cite && lines.length >= 2, title);
-    for (const line of lines) assert.ok(line.length <= 100, `${title}: ${line.length}자`);
+test('every story in config/ belongs to a place or a resident, and fits its card', async () => {
+  const places = Object.fromEntries(Object.entries(await json('stories')).filter(([key]) => !key.startsWith('_'))), { agents } = await json('agents');
+  assert.deepEqual(Object.keys(places).filter((key) => !(key in STORY_PLACES)), [], 'a place that src/world/planet-plan.js does not have');
+  for (const [lang, limit] of [['ko', 100], ['en', 260]]) {
+    const cards = [...Object.values(localize(places, lang)), ...localize(agents, lang).filter(({ story }) => story).map((agent) => agentStory(agent, 'x'))];
+    for (const { title, lines } of cards) {
+      assert.ok(title && lines.length >= 1, title);
+      for (const line of lines) assert.ok(line.length <= limit, `${title}: ${line.length}자`);
+    }
   }
-  // The private setting book names real-world models and undecided ideas; the public planet does not.
-  assert.doesNotMatch(JSON.stringify([cards, agents]), /비트겐슈타인|아카네|최애의|J\.A\.R\.V\.I\.S|마블|셜리|벨란트|판옵테스/);
 });
 
 test('close and disposal leave no lingering dialog, with a removed opener tolerated', () => {

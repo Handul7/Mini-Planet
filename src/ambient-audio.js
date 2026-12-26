@@ -1,4 +1,4 @@
-import { t } from './lang.js?v=164';
+import { t } from './lang.js';
 
 const COMPLETE_STATE = /완료|성공|completed|done/i;
 const MAX_VOICES = 4;

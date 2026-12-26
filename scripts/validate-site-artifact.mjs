@@ -7,15 +7,14 @@ const artifactRoot = resolve(process.argv[2] || resolve(projectRoot, '_site'));
 const errors = [];
 
 const expectedTopLevel = new Set([
+  '404.html',
   'LICENSE',
+  'LICENSE-CHARACTERS.md',
   '_headers',
-  '_redirects',
-  'services',
   'agent-results.json',
   'agent-status.json',
   'assets',
   'config',
-  'en',
   'favicon.ico',
   'index.html',
   'manifest.json',
@@ -25,6 +24,7 @@ const expectedTopLevel = new Set([
   'sw.js',
   'vendor',
 ]);
+const optionalTopLevel = new Set(['en', '_redirects', 'services']);   // a second language, and services passed on to another address
 const forbiddenTopLevel = ['.git', '.github', '.claude', 'docs', 'scripts', 'tests', 'README.md', 'config/services.local.json'];
 
 function requireFile(relative) {
@@ -55,7 +55,7 @@ if (!existsSync(artifactRoot)) {
 
 const topLevel = readdirSync(artifactRoot).sort();
 for (const entry of topLevel) {
-  if (!expectedTopLevel.has(entry)) errors.push(`배포 경계 밖의 최상위 항목: ${entry}`);
+  if (!expectedTopLevel.has(entry) && !optionalTopLevel.has(entry)) errors.push(`배포 경계 밖의 최상위 항목: ${entry}`);
 }
 for (const entry of expectedTopLevel) {
   if (!topLevel.includes(entry)) errors.push(`배포 최상위 항목 없음: ${entry}`);
@@ -65,12 +65,9 @@ for (const entry of forbiddenTopLevel) {
 }
 
 for (const relative of [
-  'services/local-lab/index.html',
   '_headers',
-  '_redirects',
   'index.html',
-  'en/index.html',
-  'en/manifest.json',
+  '404.html',
   'manifest.json',
   'robots.txt',
   'sitemap.xml',
@@ -81,9 +78,12 @@ for (const relative of [
   'assets/icons/icon-512.png',
   'assets/icons/apple-touch-icon.png',
 ]) requireFile(relative);
+const english = topLevel.includes('en');
+if (english) for (const name of ['index.html', '404.html', 'manifest.json']) requireFile(`en/${name}`);
 
-for (const [page, base] of [['index.html', ''], ['en/index.html', 'en']]) {
-  const html = readFileSync(resolve(artifactRoot, page), 'utf8');
+for (const [page, base] of [['index.html', ''], ['404.html', ''], ...(english ? [['en/index.html', 'en'], ['en/404.html', '']] : [])]) {
+  // The address the 404 page counts from is no file, and a site in one language hides the way to the other.
+  const html = readFileSync(resolve(artifactRoot, page), 'utf8').replace(/<base\b[^>]*>|<a\b[^>]*\bdata-language\b[^>]* hidden>/g, '');
   for (const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) checkReference(match[1], base, page);
 }
 

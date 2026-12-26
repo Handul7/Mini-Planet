@@ -1,0 +1,27 @@
+{
+  "_설명": "행성 곳곳에서 F를 누르면 열리는 이야기입니다. lines의 한 줄이 이야기 창의 한 쪽입니다. 쓸 수 있는 장소: rose(북극의 장미), gate(남극의 문), fork(광장), machine(붉은 협곡), crystals(숲), moonstone(눈 덮인 산), avenue(꽃 들판). 적지 않은 장소는 이야기 없이 풍경으로만 남습니다.",
+  "rose": {
+    "label": { "ko": "북극의 장미", "en": "The rose at the pole" },
+    "badge": { "ko": "북극", "en": "North Pole" },
+    "title": { "ko": "유리 덮개 속 장미", "en": "The rose under glass" },
+    "tone": "rose",
+    "cite": { "ko": "작은 행성", "en": "A little planet" },
+    "lines": {
+      "ko": ["북극성 바로 아래, 작은 장미 한 송이가 산다.", "바람이 부는 날에는 누군가 유리 덮개를 씌워 준다."],
+      "en": [
+        "Right under the North Star lives one small rose.",
+        "When the wind blows, someone puts the glass cover over her."
+      ]
+    }
+  },
+  "gate": {
+    "badge": { "ko": "남극", "en": "South Pole" },
+    "title": { "ko": "돌로 만든 문", "en": "The stone gate" },
+    "tone": "night",
+    "cite": { "ko": "작은 행성", "en": "A little planet" },
+    "lines": {
+      "ko": ["장미의 반대편에는 돌로 만든 문이 서 있다.", "어디로 이어지는지는 아직 아무도 모른다."],
+      "en": ["On the far side from the rose stands a gate of stone.", "Nobody knows yet where it leads."]
+    }
+  }
+}

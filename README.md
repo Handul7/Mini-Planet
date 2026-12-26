@@ -2,14 +2,19 @@
 
 [한들의 미니플랜츠](https://handul.dev/)는 서비스 안내소와 걸어서 둘러보는 종이 행성입니다. 첫 화면의 서비스 링크는 JavaScript 없이도 열립니다. 손님은 브라우저마다 머리, 옷, 색을 정해 혼자 산책합니다. 기존 여섯 주민의 공개 정체성은 실행 도구와 독립적으로 유지합니다.
 
-`config/services.json`에서 집에 연결할 서비스와 실행 URL을 설정합니다. `destinations`의 `house`에는 주민 키를 넣습니다. 같은 설정으로 홈페이지 안내소와 집 안 링크를 만듭니다. 변경 후 `node scripts/sync-site-metadata.mjs`로 소스 홈페이지를 갱신합니다. 배포 빌드도 안내소를 다시 생성합니다.
+**이 행성을 가져다 자기 행성을 만들려면 [나만의 행성 만들기](docs/make-it-yours.md)를 보세요.**
 
-영어판은 [handul.dev/en](https://handul.dev/en/)입니다. 첫 화면 오른쪽 위에서 언어를 바꿉니다. 한국어가 원본이고, 영어는 두 곳에만 적습니다.
+```bash
+npm start           # 내 컴퓨터에서 열기 (http://localhost:4175)
+npm run check       # 설정, 코드, 배포본을 한 번에 검사
+npm run preview     # 공개될 모습 그대로 열기
+npm run starter     # 빈 예시 행성으로 바꾸기 (무엇이 바뀌는지 먼저 보여 줍니다)
+```
 
-- `src/lang-en.js`: 행성 안의 문구와 `config/*.json`의 글. 코드에서는 `t('문구')`로 씁니다.
-- `scripts/english-page.mjs`: `index.html`에 있는 문구. `en/index.html`은 여기서 만들어지므로 직접 고치지 않습니다.
+이름, 소개, 주민, 서비스, 이야기는 모두 `config/`에 있습니다. 문구마다 한국어와 영어를 나란히 적습니다: `{ "ko": "장미", "en": "The rose" }`.
+영어판은 [handul.dev/en](https://handul.dev/en/)이고 `index.html`에서 만들어집니다. 화면 자체의 문구는 `index.html`과 코드의 `t('문구')`에 있고, 영어는 `scripts/english-page.mjs`와 `src/lang-en.js`에 적습니다. 빠진 영어는 `npm run check`가 알려 줍니다. 배치 편집 도구는 한국어만 있습니다.
 
-문구를 바꾸거나 더한 뒤 `node scripts/sync-site-metadata.mjs`를 실행하세요. 영어가 빠진 문구는 `tests/english.test.mjs`가 알려 줍니다. 배치 편집 도구는 한국어만 있습니다.
+버전 번호와 오프라인 파일 목록은 빌드가 만듭니다([`scripts/release.mjs`](scripts/release.mjs)). 없는 주소로 들어오면 [`404.html`](404.html)이 나옵니다.
 
 관리자 로그인과 에이전트 상태 전달 형식은 [맥 미니 작업실](docs/mac-mini-workspace.md)에 있습니다.
 
@@ -17,13 +22,13 @@ Built with **Three.js / WebGL** — walk-on-a-sphere movement and one folded-pap
 person, plant and prop: flat facets, baked shade and a thin ink line. The models are original and made by
 the Blender scripts in [`art`](art/README.md); the browser loads them from one packed file, `assets/paper/models.bin`.
 The public landing rhythm and on-demand paper UI were informed by
-[messenger.abeto.co](https://messenger.abeto.co). Bundled third-party models retain their asset licenses.
+[messenger.abeto.co](https://messenger.abeto.co).
 
 ## ✦ The team (별의 공명자들)
 
 The six-person roster lives in [`config/agents.json`](config/agents.json) — edit that file to change
 names, colors, roles, public persona notes, speech lines, or character visuals. No code changes
-are needed as long as the six stable keys stay aligned across status/services/results. Full Hermes SOUL files stay private; this repository contains only concise,
+are needed as long as each `key` stays one of the six houses; one to six residents can live here. Full Hermes SOUL files stay private; this repository contains only concise,
 human-reviewed public projections.
 
 Each roster entry also owns a small `visual` profile. Its stable style enum, body type, scale,
@@ -60,7 +65,7 @@ bubbles and occasionally reporting their current task. Argos keeps his distance 
 | 초승달 비석 | 눈 덮인 산 |
 | 기쁨의 하얀 길 | 꽃 들판 |
 
-문장은 [`src/stories.js`](src/stories.js)와 [`config/agents.json`](config/agents.json)의 `story`에서, 위치는
+문장은 [`config/stories.json`](config/stories.json)과 [`config/agents.json`](config/agents.json)의 `story`에서, 위치는
 [`src/world/planet-plan.js`](src/world/planet-plan.js)의 `STORY_PLACES`에서 고칩니다. 설정집 원문은 이 저장소에 넣지 않습니다.
 나무의 양은 [`src/world/nature.js`](src/world/nature.js)의 `GROWTH`에서 지역별로 조절합니다.
 
@@ -186,7 +191,9 @@ For deterministic atmosphere QA, development mode also accepts
 | [`config/services.json`](config/services.json) | Public house→service map. Only reviewed HTTPS URLs and visitor-safe notes |
 | `config/services.local.json` | Optional local-only service override; ignored by Git |
 | [`config/runtime.json`](config/runtime.json) | Publication mode, freshness policy, status transport, public result fallback |
-| [`config/site.json`](config/site.json) | Public title, description, canonical URL, homepage link, GitHub link |
+| [`config/site.json`](config/site.json) | Name, introduction, start-screen menu, English on or off, canonical URL, homepage link, GitHub link |
+| [`config/stories.json`](config/stories.json) | Stories of the places: the rose, the gate and the regions |
+| [`config/village-board.json`](config/village-board.json) | The notice board |
 | [`agent-status.json`](agent-status.json) | v2 public status snapshot. The repository default is an explicit static demo |
 | [`agent-results.json`](agent-results.json) | Curated public result fallback for the six home exhibitions |
 
@@ -250,7 +257,9 @@ The home-based exhibition direction is recorded in
 ```
 .
 ├── index.html              # markup, strict script CSP, HUD + dashboard + service panel + editor UI
-├── en/index.html           # the English page, made from index.html by scripts/sync-site-metadata.mjs
+├── 404.html                # the page for an address that does not exist
+├── en/                     # the English pages, made by scripts/sync-site-metadata.mjs
+├── package.json            # npm start, check, build, preview, starter (nothing to install)
 ├── src/
 │   ├── boot.js             # module boot, asks for every module and the models at once, friendly failure state, service-worker lifecycle
 │   ├── main.js             # scene orchestration, world, agents, dashboard, services, editor
@@ -278,9 +287,13 @@ The home-based exhibition direction is recorded in
 │   ├── agents.json         # the roster — edit me!
 │   ├── services.json       # house→service map — edit me!
 │   ├── services.local.json # optional local override — ignored by Git
-│   ├── site.json           # public homepage metadata + links
+│   ├── site.json           # name, introduction, menu, address — edit me!
+│   ├── stories.json        # stories of the places — edit me!
+│   ├── village-board.json  # the notice board
 │   └── runtime.json        # status transport settings
+├── examples/starter/       # a neutral planet for a new owner (npm run starter)
 ├── docs/
+│   ├── make-it-yours.md    # how to make and publish a planet of your own
 │   ├── hermes-integration.md # Mac-mini bridge boundary and deployment plan
 │   ├── dashboard-contract.md # public entities, task/approval schema, privacy allowlist
 │   └── home-result-spaces.md # implemented per-agent result rooms and artifact boundary
@@ -295,15 +308,21 @@ The home-based exhibition direction is recorded in
 ├── manifest.json           # PWA manifest
 ├── sw.js                   # network-first app updates + repeat/offline asset cache
 ├── scripts/
+│   ├── serve.mjs           # local server (npm start, npm run preview)
+│   ├── check.mjs           # every check in one command
+│   ├── page-content.mjs    # config/ → the marked elements of the pages
+│   ├── english-page.mjs    # index.html and 404.html → English
+│   ├── release.mjs         # stamps the release, lists the files for loading and offline use
 │   ├── build-site.mjs      # allowlisted runtime files → _site
 │   ├── validate-site-artifact.mjs # relative-path and artifact-boundary checks
-│   └── validate-predeploy.mjs # schema/cache/syntax/privacy checks
+│   └── validate-predeploy.mjs # settings/syntax/privacy checks
 ├── tests/
 │   └── *.test.mjs          # public contract, transport, and release-quality tests
 ├── vendor/three/           # pinned Three.js core + only the add-ons we import
 ├── .github/workflows/
 │   └── deploy.yml          # GitHub Pages auto-deploy
-├── LICENSE                 # MIT
+├── LICENSE                 # MIT, for the code
+├── LICENSE-CHARACTERS.md   # the six residents: all rights reserved
 └── README.md
 ```
 
@@ -316,11 +335,10 @@ assembly step that copies only the public runtime allowlist into `_site`.
 Serve over HTTP (modules + service worker don't work from `file://`):
 
 ```bash
-# any static server works, e.g.
-npx serve .
-# or
-python3 -m http.server 4173
+npm start
 ```
+
+A change in `config/`, `index.html` or `src/` shows on the next reload.
 
 The first quality is chosen by the graphics chip: a graphics card starts at `high`, a chip built
 into the processor at `balanced`, an older one at `performance`. Each tier also limits how many
@@ -387,14 +405,11 @@ is excluded from Git.
 Run the same zero-dependency gate used by GitHub Actions before committing a release:
 
 ```bash
-node scripts/validate-predeploy.mjs
-node --test tests/*.test.mjs
-node scripts/build-site.mjs
-node scripts/validate-site-artifact.mjs _site
+npm run check
 ```
 
-The Pages workflow validates JSON schemas and six-agent key parity, checks every JavaScript
-module's syntax, verifies the service-worker shell/cache version, and scans the public agent
+The Pages workflow validates the settings, checks every JavaScript
+module's syntax, builds the site with its list of offline files, and scans the public agent
 projection for local paths, private fields, local endpoints, and obvious secrets. Contract tests
 also verify fail-closed future schemas, public-only task text, projection caps, and stale behavior.
 
@@ -409,4 +424,11 @@ also verify fail-closed future schemas, public-only task text, projection caps, 
 
 ## 📄 License
 
-[MIT](LICENSE)
+- **Code, landscape, props, the traveller and the starter planet:** [MIT](LICENSE)
+- **The six residents, their stories, looks and homes:** © 2026 Handul, all rights reserved ([LICENSE-CHARACTERS.md](LICENSE-CHARACTERS.md))
+- Three.js (MIT) and Nunito (OFL) keep their own licenses
+
+코드는 자유롭게 쓰셔도 되지만, 로디·자비스·율·루드비히·앤·아르고스의 설정과 이야기, 모습, 집은 허락 없이 쓸 수 없습니다.
+`npm run starter`로 만드는 예시 행성에는 이들이 나오지 않습니다.
+
+만든 사람: [한들 (Handul7)](https://github.com/Handul7)

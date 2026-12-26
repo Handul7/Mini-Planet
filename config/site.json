@@ -1,8 +1,38 @@
 {
+  "_설명": "행성의 이름과 소개, 주소입니다. 고친 뒤 npm run sync를 실행하면 첫 화면, 안내소, 공유 카드, 없는 페이지에 모두 반영됩니다. 문구는 { \"ko\": …, \"en\": … }로 적고, 두 언어가 같으면 한 번만 적어도 됩니다. 자세한 안내는 docs/make-it-yours.md에 있습니다.",
+  "name": "Mini Planet",
   "title": "Handul Mini Planet",
-  "description": "로디와 종이 행성을 산책하고, 한들이 만든 서비스의 문을 열어보세요.",
-  "metaDescription": "한들의 홈페이지 미니플랜츠. 손님 아바타로 종이 행성을 산책하고, 서비스와 에이전트 관제실을 찾아가세요.",
+  "subtitle": { "ko": "한들의 미니플랜츠", "en": "Handul’s paper planet" },
+  "byline": { "ko": "한들의 종이 행성", "en": "Handul’s paper planet" },
+  "welcome": {
+    "ko": ["로디가 반기는 작은 종이 행성이에요.", "북극성을 따라 걷고, 한들이 만든 서비스를 만나보세요."],
+    "en": ["A little paper planet, where Rodi says hello.", "Follow the North Star, and meet the services Handul has made."]
+  },
+  "metaDescription": {
+    "ko": "한들의 홈페이지 미니플랜츠. 손님 아바타로 종이 행성을 산책하고, 서비스와 에이전트 관제실을 찾아가세요.",
+    "en": "Handul’s home page is a little paper planet. Walk it as a guest, and visit the services and the agents who live there."
+  },
+  "shareImageAlt": { "ko": "여섯 AI 에이전트가 사는 3D 종이 행성", "en": "a 3D paper planet where six AI agents live" },
+  "menu": {
+    "walk": {
+      "title": { "ko": "행성 산책하기", "en": "Walk the planet" },
+      "note": { "ko": "북극성을 따라 장미까지 걸어요", "en": "Follow the North Star to the rose" }
+    },
+    "services": {
+      "title": { "ko": "서비스 둘러보기", "en": "See the services" },
+      "note": { "ko": "한들이 만든 서비스를 바로 열어요", "en": "Open what Handul has made" }
+    },
+    "agents": {
+      "title": { "ko": "여섯 공명자 만나기", "en": "Meet the six Resonators" },
+      "note": { "ko": "에이전트의 일과 결과 샘플을 살펴봐요", "en": "See samples of the agents’ work" }
+    }
+  },
+  "agentsDoor": { "ko": "행성에 사는 여섯 에이전트의 작업과 결과", "en": "What the six agents of the planet do and make" },
+  "english": true,
   "publicUrl": "https://handul.dev/",
   "homepageUrl": "",
-  "githubUrl": "https://github.com/Handul7/mini-planet"
+  "developer": { "name": { "ko": "한들", "en": "Handul" }, "url": "https://github.com/Handul7" },
+  "githubUrl": "https://github.com/Handul7/mini-planet",
+  "rights": { "ko": "캐릭터와 이야기 © 2026 한들", "en": "Characters and stories © 2026 Handul" },
+  "ownerUrl": ""
 }

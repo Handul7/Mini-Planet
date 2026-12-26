@@ -63,7 +63,7 @@ test('home approaches connect actual doors to the nearest street', () => {
 
 test('planet scale and ocean coverage stay within the compact release target', () => {
   assert.match(mainSource, /const R = 7\.47/);
-  assert.match(mainSource, /import \{ sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT \} from '\.\/world\/terrain\.js\?v=\d+'/);
+  assert.match(mainSource, /import \{ sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT \} from '\.\/world\/terrain\.js'/);
   assert.match(mainSource, /function terrainCoverageSummary\(sampleCount = 4096\)/);
   assert.match(mainSource, /coverage\.waterPercent >= 6/);
   assert.match(mainSource, /coverage\.waterPercent <= 30/);

@@ -10,8 +10,7 @@ const start = index.match(/<div id="intro">[\s\S]*?<\/nav>[\s\S]*?<\/div>/)[0];
 test('the start screen offers three ways in, all of them real links', () => {
   const links = [...start.matchAll(/<a href="([^"]+)"( data-enter="(\w+)")?/g)].map(([, href, , enter]) => [href, enter]);
   assert.deepEqual(links, [['?visit=walk', 'explore'], ['?visit=directory#serviceDirectory', undefined], ['?visit=agents', 'dashboard']]);
-  assert.match(start, /<h1>/);
-  assert.match(start, /샘플/, 'the agents\' work is a sample, and says so');
+  assert.match(start, /<h1 data-site="heading">/);
 });
 
 test('only a visit without a destination meets it, and an early choice is kept', () => {

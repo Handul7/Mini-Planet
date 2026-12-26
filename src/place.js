@@ -4,7 +4,7 @@
 // Until it answers, or where there is no such server, the browser's time zone
 // tells the nearest city we know. Nothing is asked of the visitor.
 
-import { LANG } from './lang.js?v=164';
+import { LANG } from './lang.js';
 
 const named = (korean, english) => LANG === 'en' ? english : korean;
 export const SEOUL = Object.freeze({ name: named('서울', 'Seoul'), lat: 37.6, lon: 127, timeZone: 'Asia/Seoul' });

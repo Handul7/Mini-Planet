@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 // top-level await). What came after that is either left alone or has something older beside it.
 const root = fileURLToPath(new URL('..', import.meta.url));
 const walk = (path) => statSync(path).isDirectory() ? readdirSync(path).filter((name) => name !== '.DS_Store').flatMap((name) => walk(join(path, name))) : [path];
-const files = ['index.html', 'en', 'src', 'assets', 'vendor', 'config', 'agent-status.json', 'agent-results.json', 'manifest.json', 'sw.js', 'favicon.ico']
+const files = ['index.html', '404.html', 'src', 'assets', 'vendor', 'config', 'agent-status.json', 'agent-results.json', 'manifest.json', 'sw.js', 'favicon.ico']
   .flatMap((entry) => walk(resolve(root, entry))).map((path) => relative(root, path));
 const own = (type) => files.filter((path) => extname(path) === type && !path.startsWith('vendor/'));
 const read = (path) => readFileSync(resolve(root, path), 'utf8');

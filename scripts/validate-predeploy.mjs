@@ -2,9 +2,11 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { auditSignatureRoster } from '../src/agent-signatures.js';
+import { AGENT_SIGNATURES, auditSignatureRoster, VILLAGER } from '../src/agent-signatures.js';
+import { localize } from '../src/lang.js';
 import { serviceUrl } from '../src/service-catalog.js';
-import { composePlanet } from '../src/world/planet-plan.js';
+import { composePlanet, STORY_PLACES } from '../src/world/planet-plan.js';
+import { listFiles } from './release.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
@@ -24,7 +26,7 @@ function json(relative) {
   const text = read(relative);
   if (!text) return null;
   try {
-    return JSON.parse(text);
+    return localize(JSON.parse(text), 'ko');
   } catch (error) {
     errors.push(`${relative}: JSON 문법 오류 (${error.message})`);
     return null;
@@ -82,29 +84,30 @@ const siteConfig = json('config/site.json');
 const statusPayload = json('agent-status.json');
 const resultPayload = json('agent-results.json');
 const manifestConfig = json('manifest.json');
+const storiesConfig = json('config/stories.json');
 
 const agents = Array.isArray(agentsConfig?.agents) ? agentsConfig.agents : [];
 const agentKeys = agents.map((agent) => agent?.key).filter(Boolean);
-if (agents.length !== 6) errors.push(`config/agents.json: 에이전트가 ${agents.length}명입니다 (계약: 6명)`);
+if (agents.length < 1 || agents.length > 6) errors.push(`config/agents.json: 에이전트가 ${agents.length}명입니다 (1~6명)`);
 if (!unique(agentKeys)) errors.push('config/agents.json: 중복 agent key가 있습니다');
 if (agentKeys.some((key) => !/^[a-z0-9_-]{1,32}$/i.test(key))) errors.push('config/agents.json: 사용할 수 없는 agent key가 있습니다');
-const signatureAudit = auditSignatureRoster(agents);
+const signatureAudit = auditSignatureRoster(agents, agents.length);
 for (const gap of signatureAudit.gaps) errors.push('시그니처 에셋: ' + gap);
 
-const expectedVisualStyles = new Set([
-  'companion-conductor',
-  'clockwork-steward',
-  'resonance-listener',
-  'moonlight-scholar',
-  'forest-atelier',
-  'star-warden-observer',
-]);
+const expectedVisualStyles = new Set(Object.keys(AGENT_SIGNATURES));
 const expectedCharacterTypes = new Set(['person', 'automaton', 'star-warden']);
 for (const agent of agents) {
   if (!/^#[0-9a-f]{6}$/i.test(agent.color || '')) errors.push(`${agent.key}: color는 #rrggbb 형식이어야 합니다`);
   if (!expectedCharacterTypes.has(agent.character || 'person')) errors.push(`${agent.key}: 알 수 없는 character (${agent.character || '없음'})`);
-  if (!expectedVisualStyles.has(agent.visual?.style)) errors.push(`${agent.key}: 알 수 없는 visual.style (${agent.visual?.style || '없음'})`);
-  for (const field of ['skinColor', 'pantsColor', 'glowColor']) {
+  if (agent.visual?.style === VILLAGER) {
+    if (agent.visual.figure && !['boy', 'girl'].includes(agent.visual.figure)) errors.push(`${agent.key}: visual.figure는 boy 또는 girl이어야 합니다`);
+    if (agent.visual.outfit && !['traveller', 'modern', 'fantasy', 'pilot'].includes(agent.visual.outfit)) errors.push(`${agent.key}: visual.outfit은 traveller, modern, fantasy, pilot 중 하나여야 합니다`);
+  } else if (!expectedVisualStyles.has(agent.visual?.style)) errors.push(`${agent.key}: 알 수 없는 visual.style (${agent.visual?.style || '없음'})`);
+  else if (AGENT_SIGNATURES[agent.visual.style].model !== agent.key) {
+    const own = Object.keys(AGENT_SIGNATURES).find((style) => AGENT_SIGNATURES[style].model === agent.key);
+    if (own) warnings.push(`${agent.key}: 이 자리의 집과 길은 visual.style "${own}"에 맞춰져 있습니다`);
+  }
+  if (agent.visual?.style !== VILLAGER) for (const field of ['skinColor', 'pantsColor', 'glowColor']) {
     if (!/^#[0-9a-f]{6}$/i.test(agent.visual?.[field] || '')) errors.push(`${agent.key}: visual.${field}는 #rrggbb 형식이어야 합니다`);
   }
   if (agent.visual?.scale !== undefined && (!Number.isFinite(agent.visual.scale) || agent.visual.scale < 0.86 || agent.visual.scale > 1.22)) {
@@ -116,11 +119,25 @@ for (const agent of agents) {
 const serviceKeys = objectKeys(servicesConfig?.services);
 const statusKeys = statusPayload?.agents ? objectKeys(statusPayload.agents) : objectKeys(statusPayload);
 const resultKeys = resultPayload?.agents ? objectKeys(resultPayload.agents) : objectKeys(resultPayload);
-for (const [label, keys] of [['services', serviceKeys], ['status', statusKeys], ['results', resultKeys]]) {
+for (const [label, keys] of [['config/services.json', serviceKeys], ['agent-status.json', statusKeys], ['agent-results.json', resultKeys]]) {
   const unknown = keys.filter((key) => !agentKeys.includes(key));
   const missing = agentKeys.filter((key) => !keys.includes(key));
-  if (unknown.length) errors.push(`${label}: 알 수 없는 agent key (${unknown.join(', ')})`);
-  if (missing.length) errors.push(`${label}: 빠진 agent key (${missing.join(', ')})`);
+  // The planet leaves out what belongs to nobody, and a resident without an entry simply has none yet.
+  if (unknown.length) warnings.push(`${label}: config/agents.json에 없는 주민의 내용이라 보이지 않습니다 (${unknown.join(', ')})`);
+  if (missing.length) warnings.push(`${label}: 내용이 없는 주민이 있습니다 (${missing.join(', ')})`);
+}
+for (const key of objectKeys(storiesConfig)) {
+  if (!(key in STORY_PLACES)) errors.push(`config/stories.json: 알 수 없는 장소 (${key}). 쓸 수 있는 장소: ${Object.keys(STORY_PLACES).join(', ')}`);
+  else if (!storiesConfig[key]?.title || !Array.isArray(storiesConfig[key]?.lines)) errors.push(`config/stories.json: ${key}에는 title과 lines가 필요합니다`);
+}
+if (storiesConfig && siteConfig?.english !== false) {
+  const korean = [];
+  const look = (value, path) => {
+    if (typeof value === 'string' && /[가-힣]/.test(value)) korean.push(path);
+    else if (value && typeof value === 'object') for (const [key, part] of Object.entries(value)) if (!key.startsWith('_')) look(part, path ? `${path}.${key}` : key);
+  };
+  for (const name of ['site', 'services', 'stories', 'village-board', 'runtime']) look(localize(JSON.parse(read(`config/${name}.json`) || '{}'), 'en'), name);
+  if (korean.length) warnings.push(`영어 화면에서도 한국어로 나오는 문구 ${korean.length}개: ${korean.slice(0, 6).join(', ')}${korean.length > 6 ? ' …' : ''} ({ "ko": …, "en": … }로 적어 주세요)`);
 }
 
 if (!['poll', 'sse'].includes(runtimeConfig?.status?.mode)) errors.push('config/runtime.json: status.mode는 poll 또는 sse여야 합니다');
@@ -175,7 +192,6 @@ if (siteConfig?.homepageUrl) {
     errors.push('config/site.json: homepageUrl 형식이 올바르지 않습니다');
   }
 }
-if (!siteConfig?.githubUrl) warnings.push('config/site.json: githubUrl이 비어 있습니다');
 
 const index = read('index.html');
 const boot = read('src/boot.js');
@@ -213,9 +229,8 @@ if (!index.includes('<link rel="apple-touch-icon" href="assets/icons/apple-touch
 }
 const localEditNotice = '이 편집은 현재 브라우저에만 저장되며 공개 홈페이지 원본은 변경하지 않습니다.';
 if (!index.includes(localEditNotice)) errors.push('index.html: 편집 도구에 브라우저 전용 저장 안내가 필요합니다');
-if (runtimeConfig?.publication?.mode === 'static-demo'
-  && !index.includes('정적 데모 · 맥 미니 미연결 · 상태와 결과는 공개용 샘플입니다.')) {
-  errors.push('index.html: static-demo 공개 고지가 없습니다');
+if (runtimeConfig?.publication?.mode === 'static-demo' && !runtimeConfig.publication.label) {
+  errors.push('config/runtime.json: 샘플 상태를 보여 줄 때는 publication.label이 필요합니다');
 }
 const ids = [...index.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const duplicateIds = ids.filter((id, index_) => ids.indexOf(id) !== index_);
@@ -275,6 +290,8 @@ const threeVendorFiles = [
   'vendor/three/examples/jsm/utils/BufferGeometryUtils.js',
 ];
 const localFontFiles = [
+  'LICENSE',
+  'LICENSE-CHARACTERS.md',
   'assets/fonts/NUNITO-LICENSE.txt',
   'assets/fonts/README.md',
   'assets/fonts/nunito-latin-600-normal.woff2',
@@ -306,14 +323,8 @@ for (const [src, sizes, purpose] of requiredManifestIcons) {
     errors.push(`manifest.json: ${src}의 sizes/type/purpose 설정이 올바르지 않습니다`);
   }
 }
-for (const relative of ['favicon.ico', ...publicImageFiles.slice(1).map(([file]) => file)]) {
-  if (!sw.includes(`'./${relative}'`)) errors.push(`sw.js SHELL에 빠진 앱 아이콘: ./${relative}`);
-}
 for (const relative of localFontFiles) {
   if (!existsSync(resolve(root, relative))) errors.push(`로컬 폰트 파일 없음: ${relative}`);
-  if (relative.endsWith('.woff2') && !sw.includes(`'./${relative}'`)) {
-    errors.push(`sw.js SHELL에 빠진 폰트 파일: ./${relative}`);
-  }
   if (relative.endsWith('.woff2') && !style.includes(`../${relative}`)) {
     errors.push(`src/style.css에 선언되지 않은 폰트 파일: ../${relative}`);
   }
@@ -321,10 +332,6 @@ for (const relative of localFontFiles) {
 for (const relative of threeVendorFiles) {
   if (!existsSync(resolve(root, relative))) {
     errors.push(`Three.js vendor 파일 없음: ${relative}`);
-    continue;
-  }
-  if (relative.endsWith('.js') && !sw.includes(`'./${relative}'`)) {
-    errors.push(`sw.js SHELL에 빠진 Three.js 파일: ./${relative}`);
   }
 }
 for (const relative of threeVendorFiles.filter((file) => file.endsWith('.js'))) {
@@ -340,24 +347,8 @@ for (const match of deployWorkflow.matchAll(/uses:\s+([^\s#]+)@([^\s#]+)/g)) {
   if (!/^[0-9a-f]{40}$/i.test(match[2])) errors.push(`deploy.yml: ${match[1]} action이 commit SHA로 고정되지 않았습니다`);
 }
 
-const indexVersion = index.match(/src\/style\.css\?v=(\d+)/)?.[1];
-const bootVersion = index.match(/src\/boot\.js\?v=(\d+)/)?.[1];
-const mainVersion = boot.match(/'v=(\d+)'/)?.[1];
-const cacheVersion = sw.match(/CACHE_PREFIX \+ 'v(\d+)'/)?.[1];
-if (!indexVersion || indexVersion !== bootVersion || indexVersion !== mainVersion || indexVersion !== cacheVersion) {
-  errors.push(`캐시 버전 불일치: style=${indexVersion || '-'}, boot=${bootVersion || '-'}, main=${mainVersion || '-'}, sw=${cacheVersion || '-'}`);
-}
-
-const moduleImports = [...main.matchAll(/from '\.\/(.+?\.js\?v=\d+)'/g)].map((match) => `./src/${match[1]}`);
-for (const asset of [`./src/boot.js?v=${bootVersion}`, `./src/main.js?v=${mainVersion}`, `./src/style.css?v=${indexVersion}`, ...moduleImports]) {
-  if (!sw.includes(`'${asset}'`)) errors.push(`sw.js SHELL에 빠진 버전 자산: ${asset}`);
-}
-
-const shellFiles = [...sw.matchAll(/'\.\/(.+?)'/g)]
-  .map((match) => match[1].split('?')[0])
-  .filter((value) => value && value !== '');
-for (const relative of shellFiles) {
-  if (!existsSync(resolve(root, relative))) errors.push(`sw.js SHELL 파일 없음: ${relative}`);
+for (const [file, name] of [['src/boot.js', 'RELEASE'], ['src/boot.js', 'WORLD_MODULES'], ['sw.js', 'RELEASE'], ['sw.js', 'SHELL']]) {
+  if (!new RegExp(`^const ${name} = (?:''|\\[\\]);$`, 'm').test(file === 'sw.js' ? sw : boot)) errors.push(`${file}: ${name}은 비워 두세요. 빌드가 채웁니다`);
 }
 
 const publicBoundary = [
@@ -365,6 +356,7 @@ const publicBoundary = [
   ['config/services.json', JSON.stringify(servicesConfig)],
   ['config/runtime.json', JSON.stringify(runtimeConfig)],
   ['config/site.json', JSON.stringify(siteConfig)],
+  ['config/stories.json', JSON.stringify(storiesConfig)],
   ['agent-status.json', JSON.stringify(statusPayload)],
   ['agent-results.json', JSON.stringify(resultPayload)],
 ];
@@ -408,8 +400,7 @@ for (const [key, service] of Object.entries(servicesConfig?.services || {})) {
   if (service?.availability && !['public', 'current', 'source', 'prototype'].includes(service.availability)) errors.push(`config/services.json: ${key}.availability 형식 오류`);
 }
 
-const appJsFiles = ['src/boot.js', 'src/main.js', 'src/status-source.js', 'src/public-dashboard.js', 'src/release-quality.js', 'src/sky.js', 'src/climate-model.js', 'src/weather-store.js', 'src/climate-controls.js', 'src/snow.js', 'src/seasonal-surfaces.js', 'src/ambient-audio.js', 'src/performance.js', 'src/agent-activity.js', 'src/agent-results.js', 'src/agent-signatures.js', 'src/input-controls.js', 'src/paper-style.js', 'src/world/paper-assets.js'];
-appJsFiles.push('src/agent-separation.js', 'src/world/paper-models.js', 'src/world/homes.js', 'src/world/people.js', 'src/world/places.js', 'src/world/nature.js', 'src/world/folding.js', 'src/constellations.js', 'src/world/footing.js', 'src/place.js', 'src/traveller.js', 'functions/api/place.js', 'src/lang.js', 'src/lang-en.js', 'src/stories.js', 'src/story-dialog.js', 'src/village-board.js', 'src/service-catalog.js', 'src/landmark-compass.js');
+const appJsFiles = ['src', 'functions'].flatMap((folder) => listFiles(resolve(root, folder)).filter((name) => name.endsWith('.js')).map((name) => `${folder}/${name}`));
 for (const file of appJsFiles) {
   if (/from\s+['"]three(?:\/[^'"]*)?['"]/.test(read(file))) {
     errors.push(`${file}: import map이 필요한 bare Three.js import가 남아 있습니다`);
@@ -421,7 +412,7 @@ for (const file of appJsFiles) {
 info.push(`에이전트 ${agents.length}명 · 서비스 ${serviceKeys.length}개 · 상태 ${statusKeys.length}개 · 결과 공간 ${resultKeys.length}개`);
 info.push(`Three.js ${threeVendorFiles.length - 2}개 런타임 파일 검사`);
 info.push(`로컬 Nunito WOFF2 ${localFontFiles.filter((file) => file.endsWith('.woff2')).length}개와 OFL 라이선스 검사`);
-info.push(`앱 캐시 v${cacheVersion || '?'} · JavaScript ${appJsFiles.length}개 문법 검사`);
+info.push(`JavaScript ${appJsFiles.length}개 문법 검사`);
 info.push(`공개 모드 ${runtimeConfig?.publication?.mode || '?'} · 상태 schema v${statusSchemaVersion || 'legacy'}`);
 
 for (const line of info) console.log(`✓ ${line}`);

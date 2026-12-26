@@ -5,42 +5,41 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject } from './paper-style.js?v=164';
-import { makePaperRose } from './world/paper-assets.js?v=164';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=164';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=164';
-import { LANG, t, localize, siteFile } from './lang.js?v=164';
-import { readTraveller, createTravellerCard, NAMELESS } from './traveller.js?v=164';
-import { makePerson, dressVisitor, dyeCoat, animateWalk, animateGesture, GESTURES } from './world/people.js?v=164';
-import { makePlace, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=164';
-import { paperStock, printLandscape } from './world/stationery.js?v=164';
-import { makeStreetPavers, makePlazaPavers, makeStreetEdges } from './world/village-paving.js?v=164';
-import { createStoryDialog } from './story-dialog.js?v=164';
-import { PLACE_STORIES, agentStory } from './stories.js?v=164';
-import { createLandmarkCompass } from './landmark-compass.js?v=109';
-import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=114';
-import { createVillageBoard } from './village-board.js?v=164';
-import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
-import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
+import { applyPaperSurface, applyPaperObject } from './paper-style.js';
+import { makePaperRose } from './world/paper-assets.js';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js';
+import { LANG, t, localize, siteFile, residentName } from './lang.js';
+import { readTraveller, createTravellerCard, NAMELESS } from './traveller.js';
+import { makePerson, dressVisitor, dyeCoat, animateWalk, animateGesture, GESTURES } from './world/people.js';
+import { makePlace, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js';
+import { paperStock, printLandscape } from './world/stationery.js';
+import { makeStreetPavers, makePlazaPavers, makeStreetEdges } from './world/village-paving.js';
+import { createStoryDialog, agentStory } from './story-dialog.js';
+import { createLandmarkCompass } from './landmark-compass.js';
+import { renderServiceDetails, serviceDetails } from './service-catalog.js';
+import { createVillageBoard } from './village-board.js';
+import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js';
+import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=164';
-import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=164';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=164';
-import { shineLights, lampStrength } from './world/night-lights.js?v=164';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES, PEAKS, MESAS, VOLCANOES } from './world/planet-plan.js?v=164';
-import { createNature } from './world/nature.js?v=164';
-import { createFooting, STEP } from './world/footing.js?v=164';
-import { placeNamed } from './place.js?v=164';
-import { createSkySystem } from './sky.js?v=164';
-import { regionGround } from './seasonal-surfaces.js?v=164';
-import { createAmbientAudio } from './ambient-audio.js?v=105';
-import { createAgentActivityTools } from './agent-activity.js?v=164';
-import { createPerformanceGovernor } from './performance.js?v=164';
-import { createAgentSeparation } from './agent-separation.js?v=115';
-import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=164';
+} from './world/spatial-structure.js';
+import { createAgentStatusSource } from './status-source.js';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js';
+import { shineLights, lampStrength } from './world/night-lights.js';
+import { HOMES, composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES, PEAKS, MESAS, VOLCANOES } from './world/planet-plan.js';
+import { createNature } from './world/nature.js';
+import { createFooting, STEP } from './world/footing.js';
+import { placeNamed } from './place.js';
+import { createSkySystem } from './sky.js';
+import { regionGround } from './seasonal-surfaces.js';
+import { createAmbientAudio } from './ambient-audio.js';
+import { createAgentActivityTools } from './agent-activity.js';
+import { createPerformanceGovernor } from './performance.js';
+import { createAgentSeparation } from './agent-separation.js';
+import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js';
 import {
   cleanPublicText,
   evaluateSnapshotFreshness,
@@ -48,8 +47,8 @@ import {
   normalizePublicAgentStatus,
   normalizePublicDashboardView,
   selectPublicResultProjection,
-} from './public-dashboard.js?v=71';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=164';
+} from './public-dashboard.js';
+import { auditLayout, summarizeFleet } from './release-quality.js';
 import {
   formatResultDate,
   mergePublicResults,
@@ -58,7 +57,7 @@ import {
   publicResultUrl,
   resultKindMeta,
   resultStatusLabel,
-} from './agent-results.js?v=61';
+} from './agent-results.js';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 let ownerExpires = 0;
@@ -73,7 +72,7 @@ if (ownerExpires > Date.now()) {
   document.querySelectorAll('[data-owner-edit]').forEach(item => { item.hidden = false; });
 }
 // Everything the planet waits for is asked for at once; each answer is read where it is needed.
-const startupFiles = [fetchJSON('config/agents.json'), fetchJSON('config/services.json'), loadPaperModels()];
+const startupFiles = [fetchJSON('config/agents.json'), fetchJSON('config/services.json'), loadPaperModels(), fetchJSON('config/stories.json')];
 for (const file of startupFiles) file.catch(() => {});
 const villageBoard = await createVillageBoard();
 const DEV_TIME_SHIFT_MS = URL_PARAMS.has('dev')
@@ -121,23 +120,13 @@ async function fetchJSON(path) {
   if (!res.ok) throw new Error(`${path} → HTTP ${res.status}`);
   return localize(await res.json());
 }
-let AGENT_CONFIG = [], SERVICES = {}, destinations = [], RESULT_COLLECTIONS = {};
+let AGENT_CONFIG = [], SERVICES = {}, destinations = [], RESULT_COLLECTIONS = {}, PLACE_STORIES = {};
 const STARTUP_WARNINGS = [];
 let TEAM_CONFIG = {
-  name: 'Rodi Team',
-  displayName: t('별의 공명자들'),
-  orchestrator: 'rodi',
-  verifier: 'ludwig',
-  researcher: 'argos',
-  principles: [],
+  displayName: '',
+  orchestrator: '',
   handoffs: [],
   riskLevels: {},
-};
-let SITE_CONFIG = {
-  title: 'Handul Mini Planet',
-  description: t('여섯 공명자가 일하고 결과를 쌓아가는 작은 종이 행성. 관제 화면에서 상태와 작업물을 천천히 지켜보세요.'),
-  metaDescription: t('여섯 AI 에이전트의 작업 상태와 결과물을 보여주는 인터랙티브 3D 종이 행성 대시보드.'),
-  publicUrl: '', homepageUrl: '', githubUrl: '',
 };
 let RUNTIME_CONFIG = {
   publication: {
@@ -149,11 +138,11 @@ let RUNTIME_CONFIG = {
   results: { snapshotUrl: 'agent-results.json' },
 };
 {
-  const [agentsResult, servicesResult] = await Promise.allSettled(startupFiles);
+  const [agentsResult, servicesResult, , storiesResult] = await Promise.allSettled(startupFiles);
   await startupFiles[2];   // a planet without its models cannot start; boot.js then shows the service list
   if (agentsResult.status === 'fulfilled') {
     const agentsCfg = agentsResult.value;
-    AGENT_CONFIG = Array.isArray(agentsCfg.agents) ? agentsCfg.agents : [];
+    AGENT_CONFIG = (Array.isArray(agentsCfg.agents) ? agentsCfg.agents : []).map((agent) => ({ ...agent, kor: residentName(agent) }));
     TEAM_CONFIG = {
       ...TEAM_CONFIG,
       ...(agentsCfg.team && typeof agentsCfg.team === 'object' ? agentsCfg.team : {}),
@@ -169,6 +158,8 @@ let RUNTIME_CONFIG = {
     STARTUP_WARNINGS.push(t('집 서비스 설정을 불러오지 못했습니다.'));
     console.warn('config/services.json 로드 실패 — 집은 서비스 없이 표시됩니다:', servicesResult.reason);
   }
+  if (storiesResult.status === 'fulfilled') PLACE_STORIES = storiesResult.value;
+  else console.warn('config/stories.json 로드 실패 — 이야기 없이 풍경만 표시됩니다:', storiesResult.reason);
 }
 if (IS_LOCAL_RUNTIME && URL_PARAMS.get('publicPreview') !== '1' && URL_PARAMS.has('dev')) {
   try {
@@ -176,9 +167,6 @@ if (IS_LOCAL_RUNTIME && URL_PARAMS.get('publicPreview') !== '1' && URL_PARAMS.ha
     SERVICES = { ...SERVICES, ...(localServices.services || {}) };
   } catch (_) { /* optional untracked local-only service endpoints */ }
 }
-try {
-  SITE_CONFIG = { ...SITE_CONFIG, ...(await fetchJSON('config/site.json')) };
-} catch (_) { /* optional public-site metadata */ }
 try {
   const runtimeCfg = await fetchJSON('config/runtime.json');
   RUNTIME_CONFIG = {
@@ -298,34 +286,6 @@ function showAppNotice(message, { actionLabel = '', onAction = null, sticky = fa
   if (!sticky) appNoticeTimer = setTimeout(() => { notice.hidden = true; }, 4200);
 }
 
-(function applySiteConfig() {
-  const safe = (v, fallback = '') => typeof v === 'string' && v.trim() ? v.trim() : fallback;
-  const title = safe(SITE_CONFIG.title, 'Handul Mini Planet');
-  const description = safe(SITE_CONFIG.metaDescription, SITE_CONFIG.description);
-  document.title = t`${title} | 한들의 미니플랜츠`;
-  for (const selector of ['#siteDescription', '#ogDescription', '#twitterDescription']) {
-    document.querySelector(selector)?.setAttribute('content', description);
-  }
-  document.getElementById('ogSiteName')?.setAttribute('content', title);
-  document.getElementById('ogTitle')?.setAttribute('content', title);
-  document.getElementById('twitterTitle')?.setAttribute('content', title);
-  const publicUrl = safe(SITE_CONFIG.publicUrl) && new URL(LANG === 'ko' ? './' : `${LANG}/`, SITE_CONFIG.publicUrl).href;
-  if (publicUrl) {
-    document.getElementById('canonicalUrl')?.setAttribute('href', publicUrl);
-    document.getElementById('ogUrl')?.setAttribute('content', publicUrl);
-  }
-  const links = [
-    ['homepageLink', safe(SITE_CONFIG.homepageUrl)],
-    ['githubLink', safe(SITE_CONFIG.githubUrl)],
-  ];
-  let hasLink = false;
-  for (const [id, url] of links) {
-    const link = document.getElementById(id);
-    if (!link || !url) continue;
-    link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.hidden = false; hasLink = true;
-  }
-  document.getElementById('publicLinks').hidden = !hasLink;
-})();
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 1000);
@@ -1505,6 +1465,7 @@ function currentLayoutAudit() {
   return auditLayout({
     entries,
     expectedOwners: AGENT_CONFIG.map((agent) => agent.key),
+    vacantOwners: Object.keys(HOMES),
     requiredTypes: [
       'opsBeacon', 'civicPavilion',
     ],
@@ -1737,7 +1698,7 @@ function exportLayout() {
   const payload = {
     schemaVersion: LAYOUT_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
-    app: 'Handul Mini Planet',
+    app: 'Mini Planet',
     layout: serializeLayout(),
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2132,7 +2093,7 @@ function removeWorldLabel(label) {
 // Every place from the story, with the ground distance at which it can be read.
 const STORY_SPOTS = Object.entries(STORY_PLACES).map(([key, { at, room, reach }]) => ({
   key, dir: new THREE.Vector3(...at), room, reach, story: PLACE_STORIES[key],
-}));
+})).filter(({ story }) => story?.lines?.length);
 /** The nearest story place whose `range` ('reach' to read it, 'room' to touch it) covers a direction. */
 function storySpotAt(dir, range = 'reach', slack = 0) {
   let best = null, nearest = 1;
@@ -2144,7 +2105,7 @@ function storySpotAt(dir, range = 'reach', slack = 0) {
   return best;
 }
 function openStory(story) {
-  if (editMode || startScreenOpen()) return false;
+  if (editMode || startScreenOpen() || !story?.lines?.length) return false;
   dashboardStopPatrol();
   dashboardCloseCard();
   dashboardCloseTeam();
@@ -2152,7 +2113,7 @@ function openStory(story) {
   villageBoard.close?.();
   return storyDialog.open(story);
 }
-createWorldLabel(t('B-612의 장미'), {
+if (PLACE_STORIES.rose) createWorldLabel(PLACE_STORIES.rose.label ?? PLACE_STORIES.rose.title, {
   target: poleRose,
   offset: new THREE.Vector3(0, 2.15, 0),
   direction: NORTH_POLE,
@@ -2160,7 +2121,7 @@ createWorldLabel(t('B-612의 장미'), {
   visibilityDot: 0.015,
   onActivate: () => openStory(PLACE_STORIES.rose),
 });
-createWorldLabel(PLACE_STORIES.gate.title, {
+if (PLACE_STORIES.gate) createWorldLabel(PLACE_STORIES.gate.label ?? PLACE_STORIES.gate.title, {
   target: nature.gate,
   offset: new THREE.Vector3(0, 2.95, 0),
   direction: new THREE.Vector3(...STORY_PLACES.gate.at),
@@ -2473,7 +2434,7 @@ function closeVisitorPanels(exceptId = '') {
 })();
 
 // ---------------------------------------------------------------------------
-// HERMES AGENTS — 여섯 공명자가 행성을 거닌다. 로스터는 config/agents.json,
+// HERMES AGENTS — 주민들이 행성을 거닌다. 로스터는 config/agents.json,
 // 각 집의 서비스는 config/services.json에서 온다(코드 수정 없이 편집 가능).
 // 클릭하면 상태 카드가 열린다(에이전트 대시보드). `status`는 agent-status.json
 // 파일이 주기적으로 덮어쓴다 — 헤르메스 실데이터 연동 지점.
@@ -5035,7 +4996,7 @@ function meetTraveller() {
   else openTravellerCard({ first: true });
 }
 function greetVisitor() {
-  const guide = npcs.find((npc) => npc.userData.agent?.key === 'rodi');
+  const guide = npcs.find((npc) => npc.userData.agent?.key === TEAM_CONFIG.orchestrator) ?? npcs[0];
   if (!guide || dialogOpen() || experienceMode !== 'explore') return;
   for (const { userData } of npcs) if (userData.bubble) { removeWorldLabel(userData.bubble); userData.bubble = null; }
   speak(guide, traveller.name ? t`${traveller.name}님, 어서 오세요! 북극성을 따라가면 장미가 있어요.` : t('어서 오세요! 북극성을 따라가면 장미가 있어요.'), 5.5);
@@ -5477,7 +5438,7 @@ addEventListener('keydown', anyKeyStart);
   } catch (_) { /* malformed seen history is harmless */ }
 
   if (teamNameEl) {
-    teamNameEl.textContent = '✦ ' + (TEAM_CONFIG.displayName || TEAM_CONFIG.name || t('별의 공명자들'));
+    teamNameEl.textContent = '✦ ' + (TEAM_CONFIG.displayName || TEAM_CONFIG.name || t('에이전트'));
     teamNameEl.title = TEAM_CONFIG.systemSummary || TEAM_CONFIG.name || '';
   }
 
@@ -5772,7 +5733,7 @@ addEventListener('keydown', anyKeyStart);
     alertEl.hidden = !waitingApproval && !status.blocker;
     if (!alertEl.hidden) {
       el('agentAlertTitle').textContent = waitingApproval
-        ? [t('한들 승인 대기'), status.riskLevel].filter(Boolean).join(' · ')
+        ? [t('승인 대기'), status.riskLevel].filter(Boolean).join(' · ')
         : t('진행 블로커');
       el('agentAlertBody').textContent = status.blocker
         || t('외부 영향 또는 되돌리기 어려운 작업이라 확인이 필요합니다.');
@@ -5792,7 +5753,7 @@ addEventListener('keydown', anyKeyStart);
     el('agentRole').textContent = a.operationalRole || a.role || '';
     el('agentSoul').textContent = a.identitySummary || '';
     el('agentTagline').textContent = a.tagline ? '“' + a.tagline + '”' : '';
-    el('agentStory').hidden = !agentStory(a).lines.length;
+    el('agentStory').hidden = !agentStory(a, TEAM_CONFIG.displayName).lines.length;
     el('agentChannel').textContent = a.channel || '';
     el('agentChannel').hidden = !a.channel;
     el('agentAutonomy').textContent = a.autonomy || '';
@@ -5961,7 +5922,7 @@ addEventListener('keydown', anyKeyStart);
   });
   cardEl.addEventListener('pointerdown', () => stopPatrol());
   // The card stays open underneath, and gets the focus back afterwards.
-  el('agentStory').addEventListener('click', () => { if (openAgent) storyDialog.open(agentStory(openAgent)); });
+  el('agentStory').addEventListener('click', () => { if (openAgent) storyDialog.open(agentStory(openAgent, TEAM_CONFIG.displayName)); });
   el('agentCardClose').addEventListener('click', () => {
     stopPatrol();
     closeAgentCard(true);
@@ -6282,7 +6243,7 @@ addEventListener('keydown', anyKeyStart);
       const article = makeTeamElement('article', 'team-approval');
       const top = makeTeamElement('div', 'team-approval-top');
       top.append(
-        makeTeamElement('span', '', (requester?.emoji || '•') + ' ' + (requester?.kor || approval.requestedBy || t('로디'))),
+        makeTeamElement('span', '', (requester?.emoji || '•') + ' ' + (requester?.kor || approval.requestedBy || t('에이전트'))),
         makeTeamElement('b', '', approval.riskLevel || 'L4'),
       );
       article.append(top, makeTeamElement('strong', '', approval.actionSummary));
@@ -6860,7 +6821,7 @@ if (URL_PARAMS.has('dev')) {
         connected: connections.filter((item) => item.connected).length,
         longest: connections.reduce((max, item) => Math.max(max, item.length || 0), 0),
         connections,
-        pass: homes.length === AGENTS.length
+        pass: homes.length >= AGENTS.length
           && connections.every((item) => item.connected && item.length > 0.02 && item.length <= 2.2),
       };
     },
@@ -6940,7 +6901,7 @@ if (URL_PARAMS.has('dev')) {
         homeDirections: homes.map((home) => ({ key: home.data.ownerKey, n: home.dir.toArray() })),
         pass: paths.streetEdge >= 2
           && paths.laneEdge >= 2
-          && new Set(profiles).size >= 3
+          && new Set(profiles).size >= Math.min(3, new Set(AGENTS.map((agent) => agent.visual.style)).size)
           && minimumHomeDistance >= 3.4
           && homes.length === 6 && balance < 0.35,
       };
@@ -6967,7 +6928,7 @@ if (URL_PARAMS.has('dev')) {
         roadWidth: 0.90,
         laneWidth: 0.70,
         homes,
-        pass: homes.length === 6 && homes.every((home) => home.doorToAgent >= 1.10 && home.doorToVisitor >= 1.15),
+        pass: homes.length === AGENTS.length && homes.every((home) => home.doorToAgent >= 1.10 && home.doorToVisitor >= 1.15),
       };
     },
     mobilityState() {
@@ -7465,7 +7426,7 @@ if (URL_PARAMS.has('dev')) {
             pass: reachedDoor && !!back?.pass && playerDir.arcTo(DEFAULT_PLAYER_SPAWN_DIR) < 0.01 });
           if (!homes[homes.length - 1].pass) break;
         }
-        return { routing: 'authored-streets', homes, pass: homes.length === 6 && homes.every((home) => home.pass) };
+        return { routing: 'authored-streets', homes, pass: homes.length === AGENTS.length && homes.every((home) => home.pass) };
       } finally {
         playerDir.copy(original.player); playerForward.copy(original.forward); camDir.copy(original.camera);
         lastSafePlayerDir.copy(original.safe); experienceMode = original.mode; playerBlockedFor = original.blocked;

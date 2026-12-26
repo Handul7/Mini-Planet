@@ -52,7 +52,7 @@ export async function openOwner() {
         }
         list.append(item);
       }
-      notice.textContent = '한들 관리자 · 맥 미니 작업실';
+      notice.textContent = '관리자 · 맥 미니 작업실';
     } catch {
       if (version === epoch) { list.replaceChildren(); notice.textContent = '맥 미니 상태 파일을 읽지 못했어요.'; }
     }

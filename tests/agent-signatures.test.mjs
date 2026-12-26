@@ -3,17 +3,20 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 import './paper-fixture.mjs';
-import { paperModelNames } from '../src/world/paper-models.js?v=164';
+import { paperModelNames } from '../src/world/paper-models.js';
 import { AGENT_SIGNATURES, auditSignatureRoster, signatureForAgent } from '../src/agent-signatures.js';
 
 const agentsConfig = JSON.parse(await readFile(new URL('../config/agents.json', import.meta.url), 'utf8'));
-const mainSource = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 
-test('all six configured agents have distinct release-ready signatures', () => {
-  const audit = auditSignatureRoster(agentsConfig.agents);
+test('every resident has a look of their own, and there is a figure and a home for each look', () => {
+  const audit = auditSignatureRoster(agentsConfig.agents, agentsConfig.agents.length);
+  assert.deepEqual(audit.gaps, []);
   assert.equal(audit.status, 'ready');
   assert.equal(audit.score, 100);
-  assert.equal(audit.covered, 6);
+  for (const { model } of Object.values(AGENT_SIGNATURES)) {
+    assert.ok(paperModelNames().includes(model), `${model} has a figure`);
+    assert.ok(paperModelNames().includes(`home-${model}`), `${model} has a home`);
+  }
   assert.equal(new Set(Object.values(AGENT_SIGNATURES).map((item) => item.id)).size, 6);
 });
 
@@ -28,25 +31,8 @@ test('unknown visual styles fail closed', () => {
   assert.ok(audit.gaps.some((gap) => gap.includes('미등록')));
 });
 
-test('setting-book canon is represented by config and renderer contracts', () => {
-  const expected = {
-    rodi: ['#1F2A44', 'person', 'companion-conductor', 'harmonic-fork'],
-    jarvis: ['#4F6F8F', 'automaton', 'clockwork-steward', 'chronicle-dial'],
-    yul: ['#1C4F5A', 'person', 'resonance-listener', 'resonance-fork'],
-    ludwig: ['#737D91', 'person', 'moonlight-scholar', 'crescent-archive'],
-    anne: ['#8FAF8F', 'person', 'forest-atelier', 'flower-atelier'],
-    argos: ['#4B3F72', 'star-warden', 'star-warden-observer', 'owl-observatory'],
-  };
-
-  for (const agent of agentsConfig.agents) {
-    const [color, character, style, signatureId] = expected[agent.key];
-    assert.equal(agent.color, color);
-    assert.equal(agent.character, character);
-    assert.equal(agent.visual.style, style);
-    assert.equal(signatureForAgent(agent)?.id, signatureId);
-    assert.ok(paperModelNames().includes(signatureForAgent(agent).model), `${agent.key} has a figure`);
-    assert.ok(paperModelNames().includes(`home-${signatureForAgent(agent).model}`), `${agent.key} has a home`);
-  }
-  assert.match(agentsConfig.agents.find((agent) => agent.key === 'argos').visual.tool, /owl/i);
-  assert.doesNotMatch(mainSource, /makeOwlCharacter|clockwork-owl|resonance-engineer|quiet-field-observer/);
+test('a resident needs no look of their own', () => {
+  const plain = { key: 'rodi', visual: { style: 'villager', figure: 'girl', outfit: 'pilot' } };
+  assert.equal(signatureForAgent(plain), null);
+  assert.deepEqual(auditSignatureRoster([plain, { ...plain, key: 'anne' }], 2).gaps, []);
 });

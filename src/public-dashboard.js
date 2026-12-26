@@ -1,4 +1,4 @@
-import { localize } from './lang.js?v=164';
+import { localize } from './lang.js';
 
 const TASK_STATUSES = [
   'queued', 'running', 'blocked', 'waiting_approval',

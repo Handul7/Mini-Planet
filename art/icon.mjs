@@ -1,12 +1,12 @@
-// Draws the app icon and Rodi's small portrait from the planet's own paper models.
+// Draws the app icon and the guide's small portrait from the planet's own paper models.
 //   art/icon.html?shot=planet            the app icon: a small world, her rose, Polaris above
 //   art/icon.html?shot=mark              the same without house and trees, for a browser tab
-//   art/icon.html?shot=rodi              Rodi's face for the first page
+//   art/icon.html?shot=guide             the guide's face for the first page
 //   &size=1024                           pixels along the longer side
 import * as THREE from '../vendor/three/build/three.module.min.js';
-import { loadPaperModels, makePaperModel, foldedPaper, litPaper } from '../src/world/paper-models.js?v=164';
-import { makePaperRose } from '../src/world/paper-assets.js?v=164';
-import { makePerson } from '../src/world/people.js?v=164';
+import { loadPaperModels, makePaperModel, foldedPaper, litPaper } from '../src/world/paper-models.js';
+import { makePaperRose } from '../src/world/paper-assets.js';
+import { makePerson } from '../src/world/people.js';
 
 const query = new URLSearchParams(location.search), shot = query.get('shot') || 'planet', size = Number(query.get('size') || 1024);
 await loadPaperModels();
@@ -114,13 +114,13 @@ function drawPlanet(simple) {
   frame(size, size, simple ? 0.35 : 0.57, simple ? 2.95 : 4.0, 11);
 }
 
-async function drawRodi() {
+async function drawGuide() {
   renderer.toneMappingExposure = 1.4;
-  const height = size, width = Math.round(size * 39 / 42);   // the shape of .rodi-portrait
+  const height = size, width = Math.round(size * 39 / 42);   // the shape of .guide-portrait
   backdrop(width, height, (pen, w, h) => { pen.fillStyle = '#a9cbd6'; pen.fillRect(0, 0, w, h); });
-  const { agents } = await (await fetch('../config/agents.json')).json(), rodi = makePerson({ agent: agents.find(({ key }) => key === 'rodi') });
-  rodi.rotation.y = 14 * Math.PI / 180; scene.add(rodi);
-  const box = new THREE.Box3().setFromObject(rodi.userData.joints.head), y = (box.min.y + box.max.y) / 2 - 0.01;
+  const { agents, team } = await (await fetch('../config/agents.json')).json(), owner = agents.find(({ key }) => key === team?.orchestrator) ?? agents[0], guide = makePerson({ agent: owner, coat: parseInt(owner.color.slice(1), 16) });
+  guide.rotation.y = 14 * Math.PI / 180; scene.add(guide);
+  const box = new THREE.Box3().setFromObject(guide.userData.joints.head), y = (box.min.y + box.max.y) / 2 - 0.01;
   frame(width, height, y, 0.74, 6);
 }
 
@@ -131,6 +131,6 @@ function frame(width, height, look, view, away) {
   camera.aspect = width / height; camera.updateProjectionMatrix(); renderer.setSize(width, height);
 }
 
-if (shot === 'rodi') await drawRodi(); else drawPlanet(shot === 'mark');
+if (shot === 'guide') await drawGuide(); else drawPlanet(shot === 'mark');
 renderer.render(scene, camera);
 document.documentElement.dataset.ready = 'yes';

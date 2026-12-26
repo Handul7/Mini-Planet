@@ -1,4 +1,4 @@
-import { t, localize } from './lang.js?v=164';
+import { t, localize } from './lang.js';
 
 const STATUS = localize({
   public: '공개 웹', current: '현재 서비스', source: '소스 공개',

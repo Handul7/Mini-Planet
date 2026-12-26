@@ -2,8 +2,11 @@
   "_설명": "공개 대시보드 런타임 설정. 기본값은 Hermes와 분리된 정적 데모이며, private bridge 검증 후에만 live로 변경합니다.",
   "publication": {
     "mode": "static-demo",
-    "label": "정적 데모",
-    "notice": "맥 미니 미연결 · 상태와 결과는 공개용 샘플입니다."
+    "label": { "ko": "정적 데모", "en": "Demo" },
+    "notice": {
+      "ko": "맥 미니 미연결 · 상태와 결과는 공개용 샘플입니다.",
+      "en": "Not connected to the Mac mini · what you see here are public samples."
+    }
   },
   "status": {
     "mode": "poll",
@@ -16,7 +19,5 @@
     "maxFutureSkewMs": 300000,
     "maxSnapshotChars": 262144
   },
-  "results": {
-    "snapshotUrl": "agent-results.json"
-  }
+  "results": { "snapshotUrl": "agent-results.json" }
 }

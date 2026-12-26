@@ -1,4 +1,4 @@
-import { SEOUL } from './place.js?v=164';
+import { SEOUL } from './place.js';
 
 export const WEATHER_PRESETS = Object.freeze({
   clear: Object.freeze({ kind: 'clear', precip: 0, snow: 0, cloud: 0.02, wind: 0.14 }),

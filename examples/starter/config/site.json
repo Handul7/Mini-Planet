@@ -1,0 +1,35 @@
+{
+  "_설명": "행성의 이름과 소개, 주소입니다. 고친 뒤 npm run sync를 실행하세요. 문구는 { \"ko\": …, \"en\": … }로 적고, 두 언어가 같으면 한 번만 적어도 됩니다.",
+  "name": "Mini Planet",
+  "title": "Mini Planet",
+  "subtitle": { "ko": "작은 종이 행성", "en": "A little paper planet" },
+  "byline": { "ko": "작은 종이 행성", "en": "A little paper planet" },
+  "welcome": {
+    "ko": ["하루가 반기는 작은 종이 행성이에요.", "북극성을 따라 걸으며 천천히 둘러보세요."],
+    "en": ["A little paper planet, where Haru says hello.", "Follow the North Star, and take your time."]
+  },
+  "metaDescription": { "ko": "걸어서 둘러보는 작은 종이 행성입니다.", "en": "A little paper planet to walk around." },
+  "shareImageAlt": { "ko": "집과 등대가 있는 3D 종이 행성", "en": "a 3D paper planet with houses and a lighthouse" },
+  "menu": {
+    "walk": {
+      "title": { "ko": "행성 산책하기", "en": "Walk the planet" },
+      "note": { "ko": "북극성을 따라 장미까지 걸어요", "en": "Follow the North Star to the rose" }
+    },
+    "services": {
+      "title": { "ko": "서비스 둘러보기", "en": "See the services" },
+      "note": { "ko": "이곳에서 만든 것을 바로 열어요", "en": "Open what was made here" }
+    },
+    "agents": {
+      "title": { "ko": "주민 만나기", "en": "Meet the residents" },
+      "note": { "ko": "주민의 일과 결과 샘플을 살펴봐요", "en": "See samples of their work" }
+    }
+  },
+  "agentsDoor": { "ko": "행성에 사는 주민들의 일과 결과", "en": "What the residents of the planet do and make" },
+  "english": true,
+  "publicUrl": "https://planet.example/",
+  "homepageUrl": "",
+  "developer": { "name": "", "url": "" },
+  "githubUrl": "",
+  "rights": "",
+  "ownerUrl": ""
+}
