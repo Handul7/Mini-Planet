@@ -121,7 +121,7 @@ test('rose interactions reject drag, cancelled pointers, occluded clicks, and ga
   assert.match(source, /addEventListener\('pointercancel', \(\) => \{ clickStart = null; \}\)/);
   assert.match(source, /moved > 6 \|\| e.target !== renderer.domElement/);
   assert.match(source, /roseHit && inFront\(roseHit\)/);
-  assert.match(source, /const dialogOpen = \(\) => villageBoard\.isOpen\(\) \|\| storyDialog\.isOpen\(\);/);
+  assert.match(source, /const dialogOpen = \(\) => villageBoard\.isOpen\(\) \|\| storyDialog\.isOpen\(\) \|\| !!travellerCard\?\.isOpen\(\);/);
   assert.match(source, /experienceMode === 'explore' && !dialogOpen\(\)/);
 });
 
@@ -142,11 +142,11 @@ test('Escape and a gamepad act on the story in front, not on the card behind it'
 
   const h = storyHarness();
   let pad = {}, opened = 0;
-  const rest = { connected: true, forward: 0, turn: 0, lookX: 0, lookY: 0, jump: false, interact: false, back: false };
+  const rest = { connected: true, forward: 0, turn: 0, lookX: 0, lookY: 0, jump: false, interact: false, back: false, greet: false };
   const start = source.indexOf('function pollGamepadInput(');
   const context = vm.createContext({ Math, navigator: {}, readGamepadControls: () => ({ ...rest, ...pad }), storyDialog: h.story,
     dialogOpen: h.story.isOpen, activateNearbyService: () => { opened++; h.story.open(ROSE); }, editMode: false, experienceMode: 'explore',
-    gamepadJumpHeld: false, gamepadInteractHeld: false, gamepadBackHeld: false, gamepadSnapshot: null, jumpRequested: false });
+    gamepadJumpHeld: false, gamepadInteractHeld: false, gamepadBackHeld: false, gamepadGreetHeld: false, travellerCard: { isOpen: () => false }, gamepadSnapshot: null, jumpRequested: false });
   vm.runInContext(source.slice(start, source.indexOf('\n}', start) + 2), context);
   const press = (button) => { pad = { [button]: true }; context.pollGamepadInput(0.016); context.pollGamepadInput(0.016); pad = {}; context.pollGamepadInput(0.016); };
   press('interact');

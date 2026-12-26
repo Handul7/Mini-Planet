@@ -2,14 +2,15 @@
 // working poses are the same for everybody; what they hold decides how freely
 // each arm swings.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { makePaperModel, foldedPaper } from './paper-models.js?v=161';
-import { signatureForAgent } from '../agent-signatures.js?v=161';
+import { makePaperModel, foldedPaper } from './paper-models.js?v=162';
+import { signatureForAgent } from '../agent-signatures.js?v=162';
 
 export const DESIGN_REVISION = 'folded-paper-153';
 // How much the left and right arm swing: a raised hand keeps its fork or watch steady.
 const SWING = { rodi: [1, 0.30], jarvis: [1, 0.25], yul: [1, 0.25], ludwig: [0.15, 1], anne: [1, 0.30], argos: [0, 0] };
 const TALL = { anne: 1.72, argos: 1.76 };
-const HAIR = ['crop', 'bob', 'bun'];
+/** What a visitor can be: a boy or a girl, with hair and clothes of their own on the same body. */
+export const FIGURES = ['boy', 'girl'];
 
 function contactShadow(radius = 0.36) {
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(radius, 24),
@@ -42,16 +43,14 @@ export function makePerson({ agent = null, label = '', coat = 0xff9e80 } = {}) {
     contactShadow: contactShadow(),
   });
   root.add(root.userData.contactShadow);
-  if (cloth) dressVisitor(root, agent ? HAIR[[...agent.key].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 3] : 'crop', 'jacket');
+  if (cloth) dressVisitor(root, FIGURES[agent ? [...agent.key].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 2 : 0]);
   return root;
 }
 
-/** Hair: crop, bob or bun. Outfit: jacket, cape or vest. */
-export function dressVisitor(person, hair, outfit) {
+export function dressVisitor(person, figure) {
   for (const [name, joint] of Object.entries(person.userData.joints)) {
-    const [kind, style] = name.split('-');
-    if (kind === 'hair') joint.visible = style === hair;
-    if (kind === 'outfit') joint.visible = style === outfit;
+    const owner = name.split('-')[0];
+    if (FIGURES.includes(owner)) joint.visible = owner === figure;
   }
 }
 export function dyeCoat(person, color) { person.userData.coat?.color.setHex(color); }
@@ -72,4 +71,40 @@ export function animateWalk(person, move01, t) {
     orbs.position.y = Math.sin(t * 1.1) * 0.035;
     orbs.rotation.y = Math.sin(t * 0.37) * 0.22;
   }
+}
+
+/** A visitor's greetings and how many seconds each takes. */
+export const GESTURES = { wave: 1.9, bow: 1.6, hop: 1.3, spin: 1.3 };
+/**
+ * One moment of a greeting, laid over the pose `animateWalk` left. `at` runs from 0 to 1 and
+ * ends where it began. Returns how far off the ground and how far round the whole figure is.
+ */
+export function animateGesture(person, gesture, at) {
+  const { limbs: { armL, armR, legL, legR }, body, headRig } = person.userData;
+  const held = Math.min(1, at * 5, (1 - at) * 5), full = held * held * (3 - 2 * held), turn = at * Math.PI * 2;
+  const raise = (arm, to) => { arm.rotation.z += (to - arm.rotation.z) * full; };
+  if (gesture === 'wave') {
+    raise(armR, 1.92 + Math.sin(turn * 3) * 0.3);
+    headRig.rotation.z -= full * 0.12;
+  } else if (gesture === 'bow') {   // from the hips, over standing legs
+    const lean = full * 0.62;
+    body.rotation.x += lean;
+    body.position.z -= Math.sin(lean) * 0.42;
+    body.position.y += (1 - Math.cos(lean)) * 0.42;
+    headRig.rotation.x += full * 0.22;
+    armL.rotation.x += full * 0.3;
+    armR.rotation.x += full * 0.3;
+  } else if (gesture === 'hop') {   // twice, with both arms thrown up
+    const up = Math.abs(Math.sin(turn));
+    legL.rotation.x = -up * 0.35;
+    legR.rotation.x = up * 0.35;
+    raise(armL, -2.05);
+    raise(armR, 2.05);
+    return { lift: up * 0.32, turn: 0 };
+  } else if (gesture === 'spin') {
+    raise(armL, -1.25);
+    raise(armR, 1.25);
+    return { lift: Math.sin(at * Math.PI) * 0.08, turn: turn * at * (3 - 2 * at) };
+  }
+  return { lift: 0, turn: 0 };
 }

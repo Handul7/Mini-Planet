@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import * as THREE from '../vendor/three/build/three.module.min.js';
-import { loadPaperModels } from '../src/world/paper-models.js?v=161';
+import { loadPaperModels } from '../src/world/paper-models.js?v=162';
 
 // Tests read the same model pack that the browser downloads.
 await loadPaperModels(await readFile(new URL('../assets/paper/models.bin', import.meta.url)));

@@ -1,13 +1,13 @@
-// The night sky over Seoul, wrapped around a small planet.
+// The night sky over the visitor's own city, wrapped around a small planet.
 //
 // Every star stands where it really is for the date and hour: Polaris over the
 // rose, the Bears and Cassiopeia turning about her, Orion in the south in
 // winter and Scorpius in summer. No lines and no names: now and then the stars
 // of one constellation grow a little brighter together, and fade again.
 import * as THREE from '../vendor/three/build/three.module.min.js';
+import { SEOUL } from './place.js?v=162';
 
 const DEG = Math.PI / 180;
-const SEOUL = Object.freeze({ lat: 37.5665, lon: 126.978 });
 const DAY = 86400000, HOUR = 3600000;
 
 // Stars are [right ascension in hours, declination in degrees, magnitude, tint].
@@ -43,10 +43,16 @@ export const CONSTELLATIONS = Object.freeze({
 const OTHERS = [[7.655, 5.22, 0.4], [7.453, 8.29, 2.9], [2.120, 23.46, 2.0, WARM], [1.911, 20.81, 2.6], [15.578, 26.71, 2.2], [17.943, 51.49, 2.2, WARM], [17.507, 52.30, 2.8],
   [21.310, 62.59, 2.4], [22.961, -29.62, 1.2], [0.726, -17.99, 2.0], [3.038, 4.09, 2.5, WARM], [9.460, -8.66, 2.0, WARM], [17.582, 12.56, 2.1], [16.504, 21.49, 2.8], [15.738, 6.43, 2.6], [18.403, -34.38, 1.8], [18.921, -26.30, 2.0], [12.934, 38.32, 2.9]];
 
-/** Seoul's sidereal time in hours: the right ascension now due south. */
-export function siderealTime(timestamp) {
+/**
+ * Whose sky is shown: the visitor's own, where Polaris stands high enough to lead the way.
+ * In the far south she never rises, and in the far north nothing sets; there it is Seoul's.
+ */
+export const skyPlace = (place) => place?.lat >= 15 && place.lat <= 65 && Number.isFinite(place.lon) ? place : SEOUL;
+
+/** A place's sidereal time in hours: the right ascension now due south. */
+export function siderealTime(timestamp, { lon } = SEOUL) {
   const days = timestamp / DAY + 2440587.5 - 2451545;
-  return THREE.MathUtils.euclideanModulo(18.697374558 + 24.06570982441908 * days + SEOUL.lon / 15, 24);
+  return THREE.MathUtils.euclideanModulo(18.697374558 + 24.06570982441908 * days + lon / 15, 24);
 }
 
 const MIDDLE_OF = Object.freeze({ spring: 3, summer: 6, autumn: 9, winter: 0 });
@@ -54,19 +60,20 @@ const MIDDLE_OF = Object.freeze({ spring: 3, summer: 6, autumn: 9, winter: 0 });
  * The moment whose sky is shown. From six in the evening to six in the morning
  * it is the real one. By day it drifts back from dawn to dusk, so a visitor at
  * noon sees tonight's stars and not those hidden behind the sun. A season the
- * visitor chose shows the sky in the middle of it, at the same hour.
+ * visitor chose shows the sky in the middle of it, at the same hour. `ahead` is how
+ * many hours the clocks there are ahead of UTC.
  */
-export function skyMoment(timestamp, chosenSeason = '') {
-  const local = timestamp + 9 * HOUR;
+export function skyMoment(timestamp, chosenSeason = '', ahead = 9) {
+  const local = timestamp + ahead * HOUR;
   let midnight = Math.round(local / DAY) * DAY, hours = (local - midnight) / HOUR;
   if (Math.abs(hours) > 6) hours = Math.sign(hours) * (12 - Math.abs(hours));
   if (Object.hasOwn(MIDDLE_OF, chosenSeason)) midnight = Date.UTC(new Date(local).getUTCFullYear(), MIDDLE_OF[chosenSeason], 15);
-  return midnight + (hours - 9) * HOUR;
+  return midnight + (hours - ahead) * HOUR;
 }
 
-/** Turns the stars' own frame (right ascension 0, 6 h, pole) into Seoul's east, north and up. */
-export function seoulSky(sidereal, target = new THREE.Matrix3()) {
-  const l = sidereal * 15 * DEG, p = SEOUL.lat * DEG, cl = Math.cos(l), sl = Math.sin(l), cp = Math.cos(p), sp = Math.sin(p);
+/** Turns the stars' own frame (right ascension 0, 6 h, pole) into a place's east, north and up. */
+export function skyOver(sidereal, target = new THREE.Matrix3(), { lat } = SEOUL) {
+  const l = sidereal * 15 * DEG, p = lat * DEG, cl = Math.cos(l), sl = Math.sin(l), cp = Math.cos(p), sp = Math.sin(p);
   return target.set(-sl, cl, 0, -sp * cl, -sp * sl, cp, cp * cl, cp * sl, sp);
 }
 export function starVector(hours, declination, target = new THREE.Vector3()) {
@@ -76,19 +83,18 @@ export function starVector(hours, declination, target = new THREE.Vector3()) {
 
 // The best known first, each with the height in degrees from which it is well seen.
 const FAMOUS = [['오리온', 20], ['전갈', 12], ['사자', 40], ['백조', 40], ['페가수스', 40], ['목동', 30]];
-/** The best known constellation well up over Seoul at a moment; the Bear never sets. */
-export function highestTonight(moment) {
-  const turn = seoulSky(siderealTime(moment)), star = new THREE.Vector3();
+/** The best known constellation well up at a moment; the Bear never sets. */
+export function highestTonight(moment, place = SEOUL) {
+  const turn = skyOver(siderealTime(moment, place), undefined, place), star = new THREE.Vector3();
   const height = (name) => CONSTELLATIONS[name].reduce((sum, [h, d]) => sum + starVector(h, d, star).applyMatrix3(turn).z, 0) / CONSTELLATIONS[name].length;
   return FAMOUS.find(([name, least]) => height(name) > Math.sin(least * DEG))?.[0] ?? '큰곰';
 }
 
-// Seoul's horizon is a great circle; a small planet covers only a small disc of
+// A horizon is a great circle; a small planet covers only a small disc of
 // the sky. This gathers the one around the other and keeps every shape: the
 // zenith stays overhead, each bearing stays its own, and angles between stars
 // are true. `gather` is what brings the pole to where Polaris shines.
-const POLE = Math.tan((90 + SEOUL.lat) / 2 * DEG);
-export const gatherFor = (polarisFromBelow) => Math.tan(Math.min(polarisFromBelow, 1.9) / 2) / POLE;
+export const gatherFor = (polarisFromBelow, { lat } = SEOUL) => Math.tan(Math.min(polarisFromBelow, 1.9) / 2) / Math.tan((90 + lat) / 2 * DEG);
 export function gatherStar(star, gather) {   // east, north, up
   const x = star.x * gather / (1 - star.z), y = star.y * gather / (1 - star.z), q = x * x + y * y;
   return star.set(2 * x, 2 * y, q - 1).divideScalar(1 + q);
@@ -222,13 +228,13 @@ export function createConstellations(scene) {
   }
 
   /** `lens` is 1 through the walking lens; `night` runs from 0 at noon to 1. */
-  function update({ camera, polaris, lens, night, time, pixels, moment, dt, planet, calm }) {
-    const target = siderealTime(moment);
+  function update({ camera, polaris, lens, night, time, pixels, moment, place = SEOUL, dt, planet, calm }) {
+    const target = siderealTime(moment, place);
     if (sidereal === null || calm) sidereal = target;
     // Choosing another season wheels the whole sky around Polaris.
     const apart = THREE.MathUtils.euclideanModulo(target - sidereal + 12, 24) - 12;
     sidereal += apart * (1 - Math.exp(-dt * 1.4));
-    seoulSky(sidereal, uniforms.turn.value);
+    skyOver(sidereal, uniforms.turn.value, place);
 
     const away = camera.position.length();
     up.copy(camera.position).divideScalar(away);
@@ -236,7 +242,7 @@ export function createConstellations(scene) {
     if (spot.lengthSq() > 1e-6) north.copy(spot).normalize();
     east.crossVectors(north, up);
     uniforms.place.value.set(east.x, north.x, up.x, east.y, north.y, up.y, east.z, north.z, up.z);
-    uniforms.gather.value = gatherFor(Math.acos(THREE.MathUtils.clamp(-polaris.direction.dot(up), -1, 1)));
+    uniforms.gather.value = gatherFor(Math.acos(THREE.MathUtils.clamp(-polaris.direction.dot(up), -1, 1)), place);
     uniforms.night.value = night;
     uniforms.time.value = time;
     uniforms.pixels.value = pixels;

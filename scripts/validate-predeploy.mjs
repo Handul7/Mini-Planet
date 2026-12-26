@@ -416,7 +416,7 @@ for (const [key, service] of Object.entries(servicesConfig?.services || {})) {
 }
 
 const appJsFiles = ['src/boot.js', 'src/main.js', 'src/status-source.js', 'src/public-dashboard.js', 'src/release-quality.js', 'src/sky.js', 'src/climate-model.js', 'src/weather-store.js', 'src/climate-controls.js', 'src/snow.js', 'src/seasonal-surfaces.js', 'src/ambient-audio.js', 'src/performance.js', 'src/agent-activity.js', 'src/agent-results.js', 'src/agent-signatures.js', 'src/input-controls.js', 'src/paper-style.js', 'src/world/harbor-kit.js', 'src/world/paper-assets.js', 'assets/papercut/contours.js'];
-appJsFiles.push('src/agent-separation.js', 'src/world/paper-models.js', 'src/world/homes.js', 'src/world/people.js', 'src/world/places.js', 'src/world/nature.js', 'src/world/folding.js', 'src/constellations.js');
+appJsFiles.push('src/agent-separation.js', 'src/world/paper-models.js', 'src/world/homes.js', 'src/world/people.js', 'src/world/places.js', 'src/world/nature.js', 'src/world/folding.js', 'src/constellations.js', 'src/world/footing.js', 'src/place.js', 'src/traveller.js', 'functions/api/place.js');
 for (const file of appJsFiles) {
   if (/from\s+['"]three(?:\/[^'"]*)?['"]/.test(read(file))) {
     errors.push(`${file}: import map이 필요한 bare Three.js import가 남아 있습니다`);

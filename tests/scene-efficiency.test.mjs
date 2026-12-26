@@ -7,7 +7,7 @@ import { mergeGeometries } from '../vendor/three/examples/jsm/utils/BufferGeomet
 import { applyPaperSurface } from '../src/paper-style.js';
 import { stabilizePaperShadows } from '../src/render-stability.js';
 import './paper-fixture.mjs';
-import { makePaperModel } from '../src/world/paper-models.js?v=161';
+import { makePaperModel } from '../src/world/paper-models.js?v=162';
 import { createNature } from '../src/world/nature.js';
 import { walkHeight } from '../src/world/terrain.js';
 import { PLANET_RADIUS } from '../src/world/world-scale.js';
@@ -54,7 +54,7 @@ test('one clearance scan preserves the former recovery predicates', () => {
     const dir = new THREE.Vector3(Math.sin(i * 0.7), Math.cos(i * 0.43), Math.sin(i * 0.17)).normalize();
     assert.equal(ctx.hasSurfaceClearance(dir, 0.026), ctx.surfaceColliderClearance(dir) >= 0.026);
   }
-  const recovery = source.slice(source.indexOf('  const playerClearance ='), source.indexOf('  let needsRecovery ='));
+  const recovery = source.slice(source.indexOf('  const playerClearance ='), source.indexOf('  const needsRecovery ='));
   assert.equal((recovery.match(/surfaceColliderClearance\(/g) || []).length, 1);
   assert.doesNotMatch(recovery, /hasSurfaceClearance\(/);
 });

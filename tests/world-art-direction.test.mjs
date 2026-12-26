@@ -42,7 +42,7 @@ test('exploration starts clear and includes player recovery contracts', () => {
   assert.match(mainSource, /playerEscapeOptionCount\(/);
   assert.match(mainSource, /spawnN: DEFAULT_PLAYER_SPAWN_DIR\.toArray\(\)/);
   const startingDistance = Number(mainSource.match(/const EXPLORE_CAM_DIST = ([\d.]+)/)[1]);
-  assert.ok(startingDistance >= 12 && startingDistance <= 17, 'frame the village and its service doors on arrival');
+  assert.ok(startingDistance >= 8 && startingDistance <= 11, 'near enough to follow the visitor, far enough to see the way');
 });
 
 test('streets have curbs and homes keep distinct architecture', () => {

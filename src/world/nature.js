@@ -6,12 +6,12 @@
 // Where things grow comes from the plan: each region has its own mix, and
 // nothing is planted on roads, yards, water or props.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=161';
-import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=161';
-import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=161';
-import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=161';
-import { landField, regionAt, fbm } from './terrain.js?v=161';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=161';
+import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=162';
+import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=162';
+import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=162';
+import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=162';
+import { landField, regionAt, fbm } from './terrain.js?v=162';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=162';
 
 /**
  * One species from the model pack, ready for instancing. Facets are taken apart so
@@ -76,7 +76,8 @@ function volcano({ height, radius, awake }, seed) {
     const t = y / height + (rnd() - 0.5) * 0.1;
     return t > 0.82 ? 0xa8543f : t > 0.55 ? 0x7e5a60 : t > 0.25 ? 0x6b5a68 : 0x5f5462;
   } });
-  if (!awake) return { rock, lava: null };   // the sleeping one keeps a cold, empty crater
+  const floor = (hex) => fold(new THREE.CircleGeometry(1, sides).toNonIndexed(), hex, { at: [0, height - 0.40, 0], rot: [-Math.PI / 2, 0, 0], size: [radius * 0.27, radius * 0.27, 1] });
+  if (!awake) return { rock: join([rock, floor(0x4b434c)]), lava: null };   // the sleeping one keeps a cold crater of ash
   const lava = [];
   for (let i = 0; i < 3; i++) {   // folded lava tongues down the ridges
     const a = (i * 4 + 1) / sides * Math.PI * 2;
@@ -86,8 +87,7 @@ function volcano({ height, radius, awake }, seed) {
         rot: [0, -a, 0.42], size: [0.055, 0.26, w * radius * 0.8] }));
     }
   }
-  const pool = new THREE.CircleGeometry(1, sides).toNonIndexed();
-  lava.push(fold(pool, 0xff8a3c, { at: [0, height - 0.40, 0], rot: [-Math.PI / 2, 0, 0], size: [radius * 0.27, radius * 0.27, 1] }));
+  lava.push(floor(0xff8a3c));
   return { rock, lava: join(lava) };
 }
 /** A baobab: a swollen trunk, bare rising branches and small flat crowns. */
@@ -163,6 +163,7 @@ const SPECIES = {
   tuft: { scale: [0.9, 1.6], room: 0.10 },
   dryTuft: { scale: [0.8, 1.4], room: 0.10 },
 };
+const HARD = new Set(['redRock', 'greyRock', 'darkRock', 'cactus']);   // solid all over, not only at the trunk
 const SETBACK = 0.30;   // world units
 // Per region: `grove`, how rare groves are (0.5 = half of the land), then
 // [tall things, chance inside a grove] and [low things, chance anywhere].
@@ -415,8 +416,11 @@ export function createNature({ radius, terrainRadius }) {
   }
   /** What hides the things behind it: landmarks, trees and rocks, but not flowers or grass. */
   const solids = () => [scenery, lights, mill, ...[...planted].filter(([name]) => SPECIES[name].trunk).map(([, mesh]) => mesh)];
+  /** What can be climbed. The crown of a tree is soft: only its trunk is in the way. */
+  const climbables = () => [{ object: scenery }, { object: lights }, { object: mill, except: sails },
+    ...[...planted].filter(([name]) => SPECIES[name].trunk).map(([name, object]) => ({ object, trunk: HARD.has(name) ? 0 : SPECIES[name].trunk }))];
   const census = () => Object.fromEntries([...planted].map(([name, mesh]) => [name, mesh.count]));
-  return { group, plant, update, colliders, census, solids, gate, nightLights, storyMeshes: [scenery, lights, night] };
+  return { group, plant, update, colliders, census, solids, climbables, gate, nightLights, storyMeshes: [scenery, lights, night] };
 }
 
 /**

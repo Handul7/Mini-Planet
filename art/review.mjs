@@ -1,10 +1,10 @@
 // Every paper model side by side, for looking at new work before it goes to the planet.
 //   art/review.html?show=rodi@0,rodi@90,jarvis   what stands in the row; @ is the turn in degrees
 //   &rows=2 &gap=1.2 &height=1.8 &pitch=8        how it is framed
-//   &night &snow &walk &wear=hair-bun,outfit-cape
+//   &night &snow &walk &gesture=wave   and visitor-boy or visitor-girl in the row
 import * as THREE from '../vendor/three/build/three.module.min.js';
-import { loadPaperModels, makePaperModel, foldedPaper, litPaper, paperModelNames } from '../src/world/paper-models.js?v=161';
-import { makePerson, dressVisitor, animateWalk } from '../src/world/people.js?v=161';
+import { loadPaperModels, makePaperModel, foldedPaper, litPaper, paperModelNames } from '../src/world/paper-models.js?v=162';
+import { makePerson, dressVisitor, animateWalk, animateGesture, GESTURES } from '../src/world/people.js?v=162';
 
 const query = new URLSearchParams(location.search), night = query.has('night');
 await loadPaperModels(new Uint8Array(await (await fetch(`../assets/paper/models.bin?${Date.now()}`)).arrayBuffer()));
@@ -21,10 +21,10 @@ const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 40), new THREE.MeshToo
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 const wanted = (query.get('show') || paperModelNames().join(',')).split(','), gap = Number(query.get('gap') || 1.2), rows = Number(query.get('rows') || 1), per = Math.ceil(wanted.length / rows);
 wanted.forEach((entry, i) => {
-  const [name, turn = 0] = entry.split('@'), agent = agents.find(({ key }) => key === name), person = agent || name === 'visitor';
+  const [name, turn = 0] = entry.split('@'), agent = agents.find(({ key }) => key === name), figure = name.match(/^visitor-(\w+)/)?.[1], person = agent || figure;
   const model = person ? makePerson({ agent, coat: 0xe8896b })
     : makePaperModel(name, { slots: { glass: glow, glow, tint, wall: foldedPaper({ color: 0xffefbf }), roof: tint } });
-  if (name === 'visitor') dressVisitor(model, ...(query.get('wear') || 'hair-crop,outfit-jacket').split(',').map((part) => part.split('-')[1]));
+  if (figure) dressVisitor(model, figure);
   if (person) people.push(model);
   for (const mesh of model.userData.slots.snow ?? []) mesh.material.visible = query.has('snow');
   model.position.set((i % per - (Math.min(per, wanted.length) - 1) / 2) * gap, 0, -Math.floor(i / per) * gap * 1.3); model.rotation.y = Number(turn) * Math.PI / 180;
@@ -38,7 +38,12 @@ function frame() {
   renderer.setSize(innerWidth, innerHeight);
 }
 addEventListener('resize', frame); frame(); renderer.setAnimationLoop((time) => {
-  for (const person of people) animateWalk(person, query.has('walk') ? 1 : 0, time / 1000);
+  for (const person of people) {
+    const gesture = query.get('gesture');
+    person.userData.body.position.set(0, 0, 0);
+    animateWalk(person, query.has('walk') ? 1 : 0, time / 1000);
+    if (gesture) person.position.y = animateGesture(person, gesture, query.has('at') ? Number(query.get('at')) : time / 1000 / GESTURES[gesture] % 1).lift;
+  }
   renderer.render(scene, camera);
 });
 document.documentElement.dataset.ready = 'yes';

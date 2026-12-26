@@ -1,11 +1,12 @@
 import * as THREE from '../vendor/three/build/three.module.min.js';
 import { mergeGeometries } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { CITIES, WEATHER_PRESETS, weatherFactors, localClock, seoulSeason, solarState, selectClimateCity } from './climate-model.js?v=114';
-import { createWeatherStore } from './weather-store.js?v=114';
+import { guessPlace, askPlace } from './place.js?v=162';
+import { WEATHER_PRESETS, weatherFactors, localClock, localSeason, solarState, zoneOffsetMs } from './climate-model.js?v=162';
+import { createWeatherStore } from './weather-store.js?v=162';
 import { createClimateControls } from './climate-controls.js?v=114';
 import { createSnow } from './snow.js?v=114';
-import { createConstellations, skyMoment, highestTonight } from './constellations.js?v=161';
-import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=161';
+import { createConstellations, skyMoment, skyPlace, highestTonight } from './constellations.js?v=162';
+import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=162';
 
 /**
  * Owns every atmospheric concern: sky dome, stars, clouds, rain, lighting,
@@ -23,6 +24,7 @@ export function createSkySystem({
   devTimeShiftMs = 0,
   devWeatherPreset = '',
   devSeasonPreset = '',
+  devPlace = null,
   weatherElements = {},
 }) {
   const { icon: iconEl, temp: tempEl, time: timeEl } = weatherElements;
@@ -42,7 +44,8 @@ export function createSkySystem({
 
   let weatherPreset = Object.hasOwn(WEATHER_PRESETS, devWeatherPreset) ? devWeatherPreset : '';
   let seasonPreset = Object.hasOwn(SEASON_SURFACES, devSeasonPreset) ? devSeasonPreset : '';
-  const weather = { active: 'seoul' };
+  // The visitor's own city gives the weather, the hour and the season of the whole planet.
+  let place = devPlace ?? guessPlace(), placeKnown = !!devPlace;
   let storage;
   try { storage = localStorage; } catch { /* Private browsing may deny storage. */ }
   const weatherStore = createWeatherStore({ storage });
@@ -51,10 +54,9 @@ export function createSkySystem({
     : { ...WEATHER_PRESETS.clear };
   let weatherTarget = { ...weatherVisual };
   const lastPlayerDirection = new THREE.Vector3(0, 0.5774647206268071, 0.8164156395068652);
-  const viewArray = [0, 0, 0];
   const now = () => Date.now() + (Number.isFinite(devTimeShiftMs) ? devTimeShiftMs : 0);
-  let solar = solarState(now(), lastPlayerDirection.toArray(viewArray));
-  let season = seasonPreset || seoulSeason(now());
+  let solar = solarState(now(), place);
+  let season = seasonPreset || localSeason(now(), place);
   let groundMaterial = null;
   let surfaceWeather = 'clear';   // weather kind currently shown on the ground
   let lastModelTick = -Infinity;
@@ -64,32 +66,46 @@ export function createSkySystem({
   let lastPanelTick = 0;
 
   const palette = createDayNightPalette(theme);
-  // Use the fallback city offset immediately. Starting every visit at noon
+  // The time zone is known at once. Starting every visit at noon
   // made a fast night-time entrance linger in lavender twilight for seconds.
   let visibleDayFactor = solar.day;
   let weatherGrade = 0;
 
+  // The sun keeps to the side of the planet that is looked at, so it is one hour everywhere. It lets the
+  // view wander a little before it follows, and its east is carried along, so shadows never swing about.
+  const sunFront = lastPlayerDirection.clone(), sunEast = new THREE.Vector3(1, 0, 0), sunTurn = new THREE.Quaternion(), sunAxis = new THREE.Vector3();
+  const SUN_LEASH = 0.45;
+  function followSun(dt) {
+    const apart = sunFront.angleTo(lastPlayerDirection) - SUN_LEASH;
+    if (apart > 1e-4) {
+      sunAxis.crossVectors(sunFront, lastPlayerDirection);
+      if (sunAxis.lengthSq() < 1e-8) sunAxis.copy(sunEast);
+      sunTurn.setFromAxisAngle(sunAxis.normalize(), apart * (1 - Math.exp(-dt * 5)));
+      sunFront.applyQuaternion(sunTurn).normalize();
+      sunEast.applyQuaternion(sunTurn).addScaledVector(sunFront, -sunEast.dot(sunFront)).normalize();
+    }
+    sunDir.copy(sunFront).multiplyScalar(Math.cos(solar.tilt)).addScaledVector(sunEast, Math.sin(solar.tilt));
+    sun.position.copy(sunDir).multiplyScalar(54);
+    celestial.sunDirection.copy(sunDir);
+    celestial.moonDirection.copy(sunDir).negate();
+  }
+
   function updateClimate(elapsed) {
     // Reuse the existing visible-frame loop: no hidden-tab polling interval.
-    if (!document.hidden && !weatherPreset && Date.now() - lastFetchAt >= 600000) {
+    if (placeKnown && !document.hidden && !weatherPreset && Date.now() - lastFetchAt >= 600000) {
       lastFetchAt = Date.now();
-      void weatherStore.refresh();
+      void weatherStore.refresh(place);
     }
     if (elapsed - lastModelTick < 0.2) return;
     lastModelTick = elapsed;
     const timestamp = now();
-    weather.active = selectClimateCity(lastPlayerDirection, weather.active);
     weatherTarget = activeWeatherFactors();
     if (weatherTarget.kind !== surfaceWeather) {
       surfaceWeather = weatherTarget.kind;
       setSurfaceWeather(surfaceWeather, groundMaterial);
     }
-    solar = solarState(timestamp, lastPlayerDirection.toArray(viewArray));
-    sunDir.fromArray(solar.sunDirection);
-    sun.position.copy(sunDir).multiplyScalar(54);
-    celestial.sunDirection.copy(sunDir);
-    celestial.moonDirection.copy(sunDir).negate();
-    const nextSeason = seasonPreset || seoulSeason(timestamp);
+    solar = solarState(timestamp, place);
+    const nextSeason = seasonPreset || localSeason(timestamp, place);
     if (nextSeason !== season) {
       season = nextSeason;
       setSurfaceSeason(season, groundMaterial);
@@ -99,11 +115,11 @@ export function createSkySystem({
   function updateWeatherPanel(elapsed) {
     if (elapsed - lastPanelTick < 0.5 && lastPanelKey !== null) return;
     lastPanelTick = elapsed;
-    const entry = weatherStore.get(weather.active);
+    const entry = weatherStore.get(place);
     const current = entry.current;
-    const clock = localClock(now(), weather.active);
+    const clock = localClock(now(), place);
     const night = solar.day < 0.15;
-    const stamp = [weather.active, current?.time, current?.weather_code, current?.temperature_2m,
+    const stamp = [place.name, current?.time, current?.weather_code, current?.temperature_2m,
       entry.source, weatherPreset, season, night, clock.time, seasonPreset].join('|');
     if (stamp === lastPanelKey) return;
     lastPanelKey = stamp;
@@ -113,23 +129,21 @@ export function createSkySystem({
     if (tempEl) tempEl.textContent = !weatherPreset && current ? Math.round(current.temperature_2m) + '°' : '--°';
     if (timeEl) {
       timeEl.textContent = clock.time;
-      timeEl.title = `${CITIES[weather.active].name} 기준 시각`;
+      timeEl.title = `${place.name} 시각`;
     }
     const source = weatherPreset ? '연출 날씨' : entry.source === 'live' ? '실제 날씨'
       : entry.source === 'cached' ? '최근 저장 날씨' : '날씨 연결 대기 · 기본 하늘';
-    const locationLabel = weather.active === 'seoul' ? '서울' : '반대편 · 리우 기준';
     const temperature = !weatherPreset && current ? ` · ${Math.round(current.temperature_2m)}°C` : '';
-    const status = `${locationLabel}${temperature} · ${source}\n${SEASON_SURFACES[season].label} · ${seasonPreset ? '선택한 계절' : '서울 달력 기준'}`;
+    const status = `${place.name}${temperature} · ${source}\n${SEASON_SURFACES[season].label} · ${seasonPreset ? '선택한 계절' : '접속 지역 달력 기준'}`;
     if (climateStatus) climateStatus.textContent = status;
     const seasonChip=document.getElementById('seasonChip');
-    // Over the far side the panel follows the city there. It names that city: the season is Seoul's.
-    if (seasonChip) seasonChip.textContent = weather.active === 'seoul' ? SEASON_SURFACES[season].label : CITIES[weather.active].name;
+    if (seasonChip) seasonChip.textContent = `${place.name} · ${SEASON_SURFACES[season].label}`;
     const toggle = document.getElementById('climateToggle');
     if (toggle) toggle.title = `${status}\n${weatherPreset || current ? description : '날씨 정보 없음'}`;
   }
 
   function activeWeatherFactors() {
-    return weatherPreset ? WEATHER_PRESETS[weatherPreset] : weatherFactors(weatherStore.get(weather.active).current);
+    return weatherPreset ? WEATHER_PRESETS[weatherPreset] : weatherFactors(weatherStore.get(place).current);
   }
 
   function updateDayNight(dt) {
@@ -285,16 +299,22 @@ export function createSkySystem({
     celestial.polaris.material.opacity = Math.min(1, strength);
   }
 
+  // Seoul's sky, where it stands in for the visitor's own, is shown at the visitor's hour.
+  const hoursAhead = (where) => zoneOffsetMs(now(), where.timeZone) / 3600000;
+  const momentOver = (over) => skyMoment(now() + (hoursAhead(place) - hoursAhead(over)) * 3600000, seasonPreset, hoursAhead(over));
+
   function update({ dt, elapsed, playerDirection, viewDirection = playerDirection, polaris = TRUE_NORTH }) {
     lastPlayerDirection.copy(viewDirection).normalize();
     updateClimate(elapsed);
+    followSun(dt);
     updateWeatherPanel(elapsed);
     updateDayNight(dt);
     updateWeatherVisuals(dt, elapsed, lastPlayerDirection);
     updateCelestialAnchors(polaris);
+    const over = skyPlace(place);
     constellations.update({ camera, polaris, lens: walkingLens(), night: 1 - visibleDayFactor,
       time: reducedMotion.matches ? 0 : elapsed, pixels: renderer.getPixelRatio?.() || 1,
-      moment: skyMoment(now(), seasonPreset), dt, planet: radius, calm: reducedMotion.matches });
+      moment: momentOver(over), place: over, dt, planet: radius, calm: reducedMotion.matches });
   }
 
   function updateEdit(dt, elapsed = 0) {
@@ -315,13 +335,12 @@ export function createSkySystem({
   }
 
   function dayState() {
-    const hour = localClock(now(), weather.active).hour;
+    const hour = localClock(now(), place).hour;
     return {
-      city: weather.active,
+      city: place.name,
       shiftedHour: +hour.toFixed(3),
       targetDayFactor: +solar.day.toFixed(3),
-      solarElevation: +solar.solarElevation.toFixed(3),
-      sunDirection: solar.sunDirection.map(v => +v.toFixed(4)),
+      sunDirection: sunDir.toArray().map(v => +v.toFixed(4)),
       visibleDayFactor: +visibleDayFactor.toFixed(3),
       twilightFactor: +Math.sin(Math.PI * visibleDayFactor).toFixed(3),
       fogDensity: +scene.fog.density.toFixed(5),
@@ -336,10 +355,10 @@ export function createSkySystem({
 
   function weatherState() {
     return {
-      city: weather.active,
+      city: place.name,
       preset: weatherPreset || null,
       kind: weatherVisual.kind,
-      source: weatherPreset ? 'preview' : weatherStore.get(weather.active).source,
+      source: weatherPreset ? 'preview' : weatherStore.get(place).source,
       season,
       seasonPreset: seasonPreset || null,
       precip: +weatherVisual.precip.toFixed(3),
@@ -383,8 +402,18 @@ export function createSkySystem({
   });
   weatherPreset = preferences.weather;
   seasonPreset = preferences.season;
-  season = seasonPreset || seoulSeason(now());
+  season = seasonPreset || localSeason(now(), place);
   setSurfaceSeason(season);
+
+  // Development servers have no such address; there the time zone is all there is.
+  const placeFound = placeKnown || /^(localhost|127\.|\[::1\])/.test(globalThis.location?.hostname ?? 'localhost')
+    ? Promise.resolve(null) : askPlace();
+  placeFound.then((found) => {
+    if (found) place = found;
+    placeKnown = true;
+    lastModelTick = -Infinity;
+    lastPanelKey = null;
+  });
 
   return {
     attachGround(material) { groundMaterial = material; setSurfaceSeason(season, material); setSurfaceWeather(surfaceWeather, material); },
@@ -400,9 +429,14 @@ export function createSkySystem({
       polaris: celestial.polaris,
     },
     constellations,
-    /** What Seoul's sky holds now, or by day tonight. */
-    tonight: () => ({ night: Math.abs(localClock(now()).hour - 12) >= 6, season: SEASON_SURFACES[season].label,
-      constellation: `${highestTonight(skyMoment(now(), seasonPreset))}자리` }),
+    /** Settles once it is known where the visitor is, or that nobody can tell. */
+    placeFound,
+    /** What the sky holds now, or by day tonight. */
+    tonight: () => {
+      const over = skyPlace(place);
+      return { night: Math.abs(localClock(now(), place).hour - 12) >= 6, city: over.name, season: SEASON_SURFACES[season].label,
+        constellation: `${highestTonight(momentOver(over), over)}자리` };
+    },
   };
 }
 

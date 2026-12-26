@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 import { agents, agentOf, measure } from './paper-fixture.mjs';
-import { DESIGN_REVISION, animateWalk, dressVisitor, dyeCoat, makePerson } from '../src/world/people.js?v=161';
+import { DESIGN_REVISION, animateWalk, dressVisitor, dyeCoat, makePerson, animateGesture, GESTURES } from '../src/world/people.js?v=162';
 
 test('six companions share one walking skeleton and leave room for their labels', () => {
   for (const agent of agents) {
@@ -63,21 +63,41 @@ test('walking and idle motion stay finite; held tools stay steady and Argos keep
   }
 });
 
-test('the visitor can change hair, outfit and colour', () => {
+test('the visitor is a boy or a girl, in a coat of any colour', () => {
   const visitor = makePerson({ label: '여행자', coat: 0xcf7954 }), { joints } = visitor.userData;
-  const seen = () => Object.entries(joints).filter(([name, joint]) => /^(hair|outfit)-/.test(name) && joint.visible).map(([name]) => name).sort();
-  assert.deepEqual(seen(), ['hair-crop', 'outfit-jacket']);
-  const looks = new Set();
-  for (const hair of ['crop', 'bob', 'bun']) for (const outfit of ['jacket', 'cape', 'vest']) {
-    dressVisitor(visitor, hair, outfit);
-    assert.deepEqual(seen(), [`hair-${hair}`, `outfit-${outfit}`]);
-    looks.add(measure(visitor).triangles);
-  }
-  assert.ok(looks.size > 6, 'the choices really change the figure');
+  const seen = () => Object.entries(joints).filter(([name, joint]) => /^(boy|girl)-/.test(name) && joint.visible).map(([name]) => name).sort();
+  assert.deepEqual(seen(), ['boy-hair']);
+  const boy = measure(visitor).triangles;
+  dressVisitor(visitor, 'girl');
+  assert.deepEqual(seen(), ['girl-hair', 'girl-skirt']);
+  assert.notEqual(measure(visitor).triangles, boy);
   dyeCoat(visitor, 0x336699);
   assert.equal(visitor.userData.coat.color.getHex(), 0x336699);
   assert.equal(visitor.userData.modelHeight, 1.35);
   assert.equal(visitor.userData.labelHeight, 1.62);
+});
+
+test('every greeting is a different movement that ends where it began', () => {
+  const visitor = makePerson({ coat: 0xcf7954 }), { body, limbs, headRig } = visitor.userData;
+  const pose = (gesture, at) => {
+    body.position.set(0, 0, 0);
+    animateWalk(visitor, 0, 0);
+    const moved = gesture ? animateGesture(visitor, gesture, at) : { lift: 0, turn: 0 };
+    return [moved.lift, moved.turn % (Math.PI * 2), ...[body, headRig, ...Object.values(limbs)].flatMap((part) => [...part.position.toArray(), part.rotation.x, part.rotation.y, part.rotation.z])];
+  };
+  const rest = pose(), apart = (a, b) => Math.max(...a.map((value, i) => Math.abs(value - b[i]))), middles = [];
+  for (const [gesture, seconds] of Object.entries(GESTURES)) {
+    assert.ok(seconds >= 1 && seconds <= 2.5, gesture);
+    assert.ok(apart(pose(gesture, 0), rest) < 1e-6 && apart(pose(gesture, 1), rest) < 1e-6, gesture);
+    for (let at = 0.01; at <= 1; at += 0.01) {
+      const step = pose(gesture, at), before = pose(gesture, at - 0.01);
+      assert.ok(step.every(Number.isFinite) && step[0] >= 0);
+      assert.ok(apart(step.slice(2), before.slice(2)) < 0.4, `${gesture} jumps at ${at}`);
+    }
+    middles.push(pose(gesture, 0.3));
+    assert.ok(apart(middles.at(-1), rest) > 0.4, gesture);
+  }
+  middles.forEach((a, i) => middles.slice(i + 1).forEach((b) => assert.ok(apart(a, b) > 0.3)));
 });
 
 test('an agent without a known style still gets a figure in the agent\'s own colour', () => {

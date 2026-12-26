@@ -1,17 +1,4 @@
-export const CITIES = Object.freeze({
-  seoul: Object.freeze({
-    name: '\uC11C\uC6B8',
-    lat: 37.5665,
-    lon: 126.978,
-    fallbackOffsetSeconds: 32400,
-  }),
-  rio: Object.freeze({
-    name: '\uB9AC\uC6B0',
-    lat: -22.9068,
-    lon: -43.1729,
-    fallbackOffsetSeconds: -10800,
-  }),
-});
+import { SEOUL } from './place.js?v=162';
 
 export const WEATHER_PRESETS = Object.freeze({
   clear: Object.freeze({ kind: 'clear', precip: 0, snow: 0, cloud: 0.02, wind: 0.14 }),
@@ -21,13 +8,11 @@ export const WEATHER_PRESETS = Object.freeze({
   storm: Object.freeze({ kind: 'storm', precip: 1, snow: 0, cloud: 1, wind: 0.92 }),
 });
 
-const DEFAULT_FRONT = Object.freeze([0, 0.5774647206268071, 0.8164156395068652]);
 const CLOUD_FLOORS = Object.freeze({ cloudy: 0.58, fog: 0.78, rain: 0.68, snow: 0.72, storm: 0.88 });
 const HOUR_MS = 3600000;
-const MAX_TIMESTAMP_MS = 8640000000000000 - CITIES.seoul.fallbackOffsetSeconds * 1000;
+const MAX_TIMESTAMP_MS = 8640000000000000 - 15 * HOUR_MS;
 
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 function finiteNumber(value, fallback = 0) {
   const number = typeof value === 'number'
@@ -78,12 +63,27 @@ export function weatherFactors(current) {
   };
 }
 
-/** Fixed city-key offsets only. Invalid timestamps use epoch 0; unknown cities use Seoul. */
-export function localClock(timestampMs, city = 'seoul') {
-  const timestamp = Number.isFinite(timestampMs) && Math.abs(timestampMs) <= MAX_TIMESTAMP_MS
-    ? timestampMs : 0;
-  const offset = (city === 'rio' ? CITIES.rio : CITIES.seoul).fallbackOffsetSeconds;
-  const local = new Date(timestamp + offset * 1000);
+const formats = new Map(), offsets = new Map();
+/** How far a time zone's clocks are ahead of UTC at a moment, summer time included. */
+export function zoneOffsetMs(timestampMs, timeZone) {
+  const quarter = Math.floor(timestampMs / 900000), key = `${timeZone} ${quarter}`;
+  if (offsets.has(key)) return offsets.get(key);
+  let offset = 9 * HOUR_MS;
+  try {
+    if (!formats.has(timeZone)) formats.set(timeZone, new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', era: 'short',
+      year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }));
+    const at = quarter * 900000, part = Object.fromEntries(formats.get(timeZone).formatToParts(at).map(({ type, value }) => [type, value]));
+    offset = Date.UTC(+part.year, part.month - 1, +part.day, +part.hour, +part.minute, +part.second) - at;
+  } catch { /* An unknown zone keeps Seoul's hour. */ }
+  if (offsets.size > 64) offsets.clear();
+  offsets.set(key, offset);
+  return offset;
+}
+
+/** The clock on the wall at a place. Invalid timestamps use epoch 0. */
+export function localClock(timestampMs, { timeZone } = SEOUL) {
+  const timestamp = Number.isFinite(timestampMs) && Math.abs(timestampMs) <= MAX_TIMESTAMP_MS ? timestampMs : 0;
+  const local = new Date(timestamp + zoneOffsetMs(timestamp, timeZone));
   const hour = local.getUTCHours();
   const minute = local.getUTCMinutes();
   return {
@@ -93,62 +93,23 @@ export function localClock(timestampMs, city = 'seoul') {
   };
 }
 
-export function seoulSeason(timestampMs) {
-  const { month } = localClock(timestampMs);
-  if (month >= 3 && month <= 5) return 'spring';
-  if (month >= 6 && month <= 8) return 'summer';
-  if (month >= 9 && month <= 11) return 'autumn';
-  return 'winter';
+/** The season there: turned round south of the equator, and always summer between the tropics. */
+export function localSeason(timestampMs, place = SEOUL) {
+  if (Number.isFinite(place.lat) && Math.abs(place.lat) < 23.4) return 'summer';
+  const month = (localClock(timestampMs, place).month + (place.lat < 0 ? 6 : 0)) % 12;
+  return ['winter', 'spring', 'summer', 'autumn'][Math.floor(month / 3)];
 }
 
-function unitDirection(value, fallback) {
-  const indexed = Array.isArray(value) || ArrayBuffer.isView(value);
-  const x = indexed ? value[0] : value?.x;
-  const y = indexed ? value[1] : value?.y;
-  const z = indexed ? value[2] : value?.z;
-  if (![x, y, z].every(Number.isFinite)) return fallback;
-  const scale = Math.max(Math.abs(x), Math.abs(y), Math.abs(z));
-  if (scale === 0) return fallback;
-  // Scale first to avoid overflow or underflow for finite nonzero vectors.
-  const scaled = [x / scale, y / scale, z / scale];
-  const length = Math.hypot(...scaled);
-  return scaled.map(component => component / length);
-}
-
+const DEG = Math.PI / 180;
+const between = (value, low, high) => { const t = clamp((value - low) / (high - low)); return t * t * (3 - 2 * t); };
 /**
- * Directions accept arrays, typed arrays, or {x,y,z}. Invalid front falls back
- * to DEFAULT_FRONT; invalid view falls back to the normalized front.
- * solarElevation is a signed dot product, not an angle in degrees/radians.
+ * The light at a place: how far the day has come, from 0 at night to 1, and how far the sun stands
+ * from overhead, in radians, negative before noon. It is the same hour all over the small planet.
+ * By day the sun is kept from sinking so low that it no longer reaches the ground it lights.
  */
-export function solarState(timestampMs, viewDirection, frontDirection = DEFAULT_FRONT) {
-  const front = unitDirection(frontDirection, unitDirection(DEFAULT_FRONT));
-  const view = unitDirection(viewDirection, front);
-  // Project +X onto the front's tangent plane; +Y handles a parallel front.
-  const axis = Math.abs(front[0]) > 1 - 1e-12 ? [0, 1, 0] : [1, 0, 0];
-  const alignment = dot(axis, front);
-  const east = unitDirection(axis.map((component, index) => component - alignment * front[index]));
-  const seoulHour = localClock(timestampMs).hour;
-  const angle = (seoulHour - 12) * Math.PI / 12;
-  const sunDirection = unitDirection(front.map((component, index) =>
-    component * Math.cos(angle) + east[index] * Math.sin(angle)));
-  const solarElevation = clamp(dot(view, sunDirection), -1, 1);
-  const twilight = clamp((solarElevation + 0.18) / 0.36);
-  return {
-    seoulHour,
-    day: twilight * twilight * (3 - 2 * twilight),
-    solarElevation,
-    sunDirection,
-  };
-}
-
-/** Fixed hemispheres, independent of daylight. Invalid views retain the previous city. */
-export function selectClimateCity(viewDir, previous = 'seoul', frontDir = DEFAULT_FRONT) {
-  const city = previous === 'rio' ? 'rio' : 'seoul';
-  const front = unitDirection(frontDir, unitDirection(DEFAULT_FRONT));
-  const view = unitDirection(viewDir);
-  if (!view) return city;
-  const hemisphere = dot(view, front);
-  if (hemisphere > 0.08) return 'seoul';
-  if (hemisphere < -0.08) return 'rio';
-  return city;
+export function solarState(timestampMs, place = SEOUL) {
+  const { hour } = localClock(timestampMs, place), angle = (hour - 12) * 15, far = Math.abs(angle);
+  const high = Math.min(far, 50 + Math.max(0, far - 50) * 0.4);
+  const tilt = Math.sign(angle) * (high + (far - high) * between(far, 72, 104)) * DEG;
+  return { hour, day: between(Math.cos(angle * DEG), -0.18, 0.18), tilt };
 }

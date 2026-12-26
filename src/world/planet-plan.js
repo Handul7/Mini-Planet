@@ -11,7 +11,7 @@
 //
 // Longitude 0 faces the opening camera and longitude grows to the right (east).
 // Everything here is plain data so terrain, nature and layout agree with each other.
-import { PLANET_RADIUS } from './world-scale.js?v=161';
+import { PLANET_RADIUS } from './world-scale.js?v=162';
 
 const DEG = Math.PI / 180;
 const unit = ([x, y, z]) => {

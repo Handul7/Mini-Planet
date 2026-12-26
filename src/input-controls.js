@@ -109,6 +109,7 @@ export function readGamepadControls(gamepads) {
       jump: false,
       interact: false,
       back: false,
+      greet: false,
     };
   }
 
@@ -127,5 +128,6 @@ export function readGamepadControls(gamepads) {
     jump: buttonPressed(pad.buttons[0]),
     interact: buttonPressed(pad.buttons[2]),
     back: buttonPressed(pad.buttons[1]),
+    greet: buttonPressed(pad.buttons[3]),
   };
 }

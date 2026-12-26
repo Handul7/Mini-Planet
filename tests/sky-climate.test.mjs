@@ -2,6 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 import { createSkySystem } from '../src/sky.js';
+import { SEOUL } from '../src/place.js';
 
 const FRONT = new THREE.Vector3(0, 0.5774647206268071, 0.8164156395068652).normalize();
 const BACK = FRONT.clone().negate();
@@ -53,7 +54,8 @@ function disposeScene(scene) {
   scene.clear();
 }
 
-function fixture(t, { timestamp = NOON, storage = 'absent', transport, ...options } = {}) {
+// Visits come from Seoul, whatever clock the computer running this keeps.
+function fixture(t, { devPlace = SEOUL, timestamp = NOON, storage = 'absent', transport, ...options } = {}) {
   let wallTime = timestamp;
   let elapsed = 0;
   let nextTimer = 1;
@@ -146,7 +148,7 @@ function fixture(t, { timestamp = NOON, storage = 'absent', transport, ...option
   }
   orbit(FRONT);
   const sky = createSkySystem({ scene, camera, renderer, vignettePass, theme,
-    radius: 8, weatherElements, ...options });
+    radius: 8, weatherElements, devPlace, ...options });
 
   function frame({ edit = false, dt = 0.1 } = {}) {
     elapsed += dt;
@@ -196,6 +198,8 @@ function current(overrides = {}) {
     precipitation: 0, snowfall: 0, cloud_cover: 20, ...overrides };
 }
 
+const LONDON = { name: '런던', lat: 51.5, lon: -0.1, timeZone: 'Europe/London' };
+
 function response(weather, utc_offset_seconds = 43200) {
   return { ok: true, json: async () => ({ current: weather, utc_offset_seconds }) };
 }
@@ -205,12 +209,12 @@ describe('integrated sky climate', { concurrency: false }, () => {
   for (const [label, timestamp, day, time] of [
     ['noon', NOON, 1, '12:00'], ['midnight', NOON + 12 * HOUR_MS, 0, '00:00'],
   ]) {
-    test(`initial Seoul ${label} uses the fixed solar clock`, t => {
+    test(`initial Seoul ${label} shows the hour of the place`, t => {
       const f = fixture(t, { timestamp, devWeatherPreset: 'clear' });
       close(f.sky.dayState().visibleDayFactor, day);
       f.settle();
       const state = f.sky.dayState();
-      assert.equal(state.city, 'seoul');
+      assert.equal(state.city, '서울');
       close(state.targetDayFactor, day);
       close(state.visibleDayFactor, day);
       assert.equal(f.weatherElements.time.textContent, time);
@@ -218,38 +222,35 @@ describe('integrated sky climate', { concurrency: false }, () => {
     });
   }
 
-  test('camera orbit changes hemisphere and eases daylight while the player stays fixed', t => {
-    const f = fixture(t, { devWeatherPreset: 'clear' });
+  test('it is one hour all over the planet, and the sun keeps to the side that is looked at', t => {
+    const f = fixture(t, { devWeatherPreset: 'clear', devPlace: SEOUL });
     f.settle();
-    const noon = f.sky.dayState();
-    const player = f.player.clone();
-    const sunDirection = f.sky.celestial.sun.position.clone().sub(f.camera.position).normalize();
-    close(sunDirection.dot(FRONT), 1);
-
-    f.orbit(BACK);
-    f.frame({ dt: 0.25 });
-    const transitioning = f.sky.dayState();
-    assert.equal(transitioning.city, 'rio');
-    close(transitioning.targetDayFactor, 0);
-    assert.ok(transitioning.visibleDayFactor > 0 && transitioning.visibleDayFactor < 1);
+    const sun = () => new THREE.Vector3(...f.sky.dayState().sunDirection);
+    assert.ok(sun().dot(FRONT) > 0.999);
+    // A few steps leave the shadows where they are.
+    f.settle(FRONT.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), 0.3));
+    assert.ok(sun().dot(FRONT) > 0.999);
     f.settle(BACK);
-    const night = f.sky.dayState();
-    close(night.visibleDayFactor, 0);
-    close(noon.targetDayFactor + night.targetDayFactor, 1);
-    close(noon.solarElevation, 1);
-    close(night.solarElevation, -1);
-    assert.equal(f.weatherElements.time.textContent, '00:00');
-    assert.notDeepEqual(night.sky, noon.sky);
-    assert.ok(night.exposure < noon.exposure);
-    assert.ok(f.sky.celestial.moon.material.opacity > f.sky.celestial.sun.material.opacity);
-    assert.deepEqual(f.sky.celestial.sun.position.clone().sub(f.camera.position).normalize().toArray(),
-      sunDirection.toArray());
-    assert.deepEqual(f.player.toArray(), player.toArray());
-
-    f.settle();
-    assert.equal(f.sky.dayState().city, 'seoul');
-    close(f.sky.dayState().visibleDayFactor, 1);
+    const state = f.sky.dayState();
+    close(state.visibleDayFactor, 1);
+    assert.equal(state.city, '서울');
     assert.equal(f.weatherElements.time.textContent, '12:00');
+    assert.ok(sun().dot(BACK) > 0.88, 'the far side is as bright');
+    close(sun().length(), 1);
+    assert.deepEqual(f.player.toArray(), FRONT.toArray());
+  });
+
+  test('a visitor elsewhere has the hour, the season and the sky of that place', t => {
+    const f = fixture(t, { devWeatherPreset: 'clear', devPlace: LONDON });   // noon in Seoul, four in the morning there
+    f.settle();
+    close(f.sky.dayState().visibleDayFactor, 0);
+    assert.equal(f.weatherElements.time.textContent, '04:00');
+    assert.equal(f.weatherElements.time.title, '런던 시각');
+    assert.equal(f.sky.tonight().city, '런던');
+    const south = fixture(t, { devWeatherPreset: 'clear', devPlace: { name: '시드니', lat: -33.9, lon: 151.2, timeZone: 'Australia/Sydney' } });
+    south.settle();
+    assert.equal(south.sky.weatherState().season, 'spring');
+    assert.equal(south.sky.tonight().city, '서울', 'Polaris never rises there, so the sky is Seoul\'s');
   });
 
   for (const preset of ['clear', 'cloudy']) {
@@ -377,15 +378,12 @@ describe('integrated sky climate', { concurrency: false }, () => {
     });
   }
 
-  test('edit updates follow the camera hemisphere and rebase snow independently of the player', t => {
+  test('edit updates follow the camera and rebase snow independently of the player', t => {
     const f = fixture(t, { devWeatherPreset: 'snow' });
     f.settle();
     f.settle(BACK, { edit: true });
     const camera = f.camera.position.clone();
-    assert.equal(f.sky.dayState().city, 'rio');
-    close(f.sky.dayState().targetDayFactor, 0);
-    close(f.sky.dayState().visibleDayFactor, 0);
-    assert.equal(f.weatherElements.time.textContent, '00:00');
+    close(f.sky.dayState().visibleDayFactor, 1);
     const positions = particles(f).snow.geometry.getAttribute('position');
     const mean = new THREE.Vector3();
     const position = new THREE.Vector3();
@@ -393,23 +391,17 @@ describe('integrated sky climate', { concurrency: false }, () => {
     assert.ok(mean.normalize().dot(BACK) > 0.9);
     assert.deepEqual(f.player.toArray(), FRONT.toArray());
     assert.deepEqual(f.camera.position.toArray(), camera.toArray());
-    f.settle(FRONT, { edit: true });
-    assert.equal(f.sky.dayState().city, 'seoul');
-    close(f.sky.dayState().visibleDayFactor, 1);
   });
 
   test('live weather blends code floors, separates snow/rain and ignores API clock offsets', async t => {
-    const f = fixture(t, { storage: 'denied', transport: async url => {
-      const seoul = Number(new URL(url).searchParams.get('latitude')) > 0;
-      return response(current(seoul
-        ? { weather_code: 73, temperature_2m: -2.4, cloud_cover: 80 }
-        : { weather_code: 63, temperature_2m: 25.4, cloud_cover: 90 }), seoul ? -43200 : 43200);
-    } });
+    const f = fixture(t, { storage: 'denied', transport: async () => response(current({ weather_code: 73, temperature_2m: -2.4, cloud_cover: 80 }), -43200) });
     assert.equal(f.requests.length, 0);
     assert.equal(f.sky.weatherState().source, 'fallback');
+    await flush();
     f.frame();
     await flush();
-    assert.equal(f.requests.length, 2);
+    assert.equal(f.requests.length, 1);
+    assert.equal(f.requests[0].url.searchParams.get('latitude'), '37.6');
     f.settle();
     const snow = f.sky.weatherState();
     assert.equal(snow.source, 'live');
@@ -422,19 +414,7 @@ describe('integrated sky climate', { concurrency: false }, () => {
     assert.equal(f.weatherElements.time.textContent, '12:00');
     assert.equal(f.weatherElements.temp.textContent, '-2\u00b0');
 
-    f.settle(BACK);
-    const rain = f.sky.weatherState();
-    assert.equal(rain.city, 'rio');
-    assert.equal(rain.source, 'live');
-    assert.equal(rain.kind, 'rain');
-    assert.equal(rain.raining, true);
-    assert.ok(rain.precip >= 0.15);
-    assert.equal(rain.snowing, false);
-    close(rain.snow, 0);
-    assert.ok(f.sky.ambientState().precip > 0.15);
-    assert.equal(f.weatherElements.time.textContent, '00:00');
-    assert.equal(f.weatherElements.temp.textContent, '25\u00b0');
-    assert.equal(f.requests.length, 2);
+    assert.equal(f.requests.length, 1);
     assert.equal([...f.timers.values()].filter(timer => !timer.repeat).length, 0);
   });
 
@@ -453,7 +433,7 @@ describe('integrated sky climate', { concurrency: false }, () => {
     f.doc.hidden = false;
     f.frame();
     await flush();
-    assert.equal(f.requests.length, 2);
+    assert.equal(f.requests.length, 1);
     for (const { url, init } of f.requests) {
       assert.equal(url.origin, 'https://api.open-meteo.com');
       assert.ok(init.signal instanceof AbortSignal);
@@ -462,32 +442,33 @@ describe('integrated sky climate', { concurrency: false }, () => {
     f.advance(600000 - 1);
     f.frame();
     await flush();
-    assert.equal(f.requests.length, 2);
+    assert.equal(f.requests.length, 1);
     f.advance(1);
     await flush();
-    assert.equal(f.requests.length, 2, 'wall-clock passage alone must not fetch');
+    assert.equal(f.requests.length, 1, 'wall-clock passage alone must not fetch');
     f.frame();
     await flush();
-    assert.equal(f.requests.length, 4);
+    assert.equal(f.requests.length, 2);
 
     f.doc.hidden = true;
     f.advance(HOUR_MS);
     f.settle();
     await flush();
-    assert.equal(f.requests.length, 4);
+    assert.equal(f.requests.length, 2);
     f.doc.hidden = false;
     f.frame();
     await flush();
-    assert.equal(f.requests.length, 6);
+    assert.equal(f.requests.length, 3);
     f.settle();
     await flush();
-    assert.equal(f.requests.length, 6);
+    assert.equal(f.requests.length, 3);
     assert.equal([...f.timers.values()].filter(timer => !timer.repeat).length, 0);
   });
 
   for (const storage of ['absent', 'denied']) {
     test(`offline weather still shows advancing local clocks with ${storage} localStorage`, async t => {
       const f = fixture(t, { storage });
+      await flush();
       f.frame();
       await flush();
       f.settle();
@@ -495,23 +476,19 @@ describe('integrated sky climate', { concurrency: false }, () => {
       assert.equal(f.sky.weatherState().kind, 'clear');
       assert.equal(f.weatherElements.temp.textContent, '--\u00b0');
       assert.equal(f.weatherElements.time.textContent, '12:00');
-      const title = f.weatherElements.time.title;
       f.advance(61000);
       f.settle();
       assert.equal(f.weatherElements.time.textContent, '12:01');
-      f.settle(BACK);
-      assert.equal(f.sky.weatherState().source, 'fallback');
-      assert.equal(f.weatherElements.time.textContent, '00:01');
-      assert.notEqual(f.weatherElements.time.title, title);
       assert.equal(f.sky.weatherState().precip, 0);
       assert.equal(f.sky.weatherState().snow, 0);
-      assert.equal(f.requests.length, 2);
+      assert.equal(f.requests.length, 1);
     });
   }
 
   for (const preset of ['constructor', '__proto__']) {
     test(`prototype-like dev weather and season preset ${preset} is ignored with finite state`, async t => {
       const f = fixture(t, { devWeatherPreset: preset, devSeasonPreset: preset });
+      await flush();
       f.frame();
       await flush();
       f.settle();
@@ -526,7 +503,7 @@ describe('integrated sky climate', { concurrency: false }, () => {
       assert.equal(state.raining, false);
       assert.equal(state.snowing, false);
       close(f.sky.dayState().visibleDayFactor, 1);
-      assert.equal(f.requests.length, 2, 'invalid previews must not disable live refresh');
+      assert.equal(f.requests.length, 1, 'invalid previews must not disable live refresh');
     });
   }
 });

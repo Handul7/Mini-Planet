@@ -46,5 +46,7 @@ test('d-pad works and missing pads return a neutral snapshot', () => {
     jump: false,
     interact: false,
     back: false,
+    greet: false,
   });
+  assert.equal(readGamepadControls([pad({ pressed: [3] })]).greet, true);
 });

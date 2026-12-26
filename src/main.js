@@ -5,43 +5,46 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=161';
-import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=161';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=161';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=161';
-import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=161';
-import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=161';
-import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=161';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=161';
-import { createStoryDialog } from './story-dialog.js?v=161';
-import { PLACE_STORIES, agentStory } from './stories.js?v=161';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=162';
+import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=162';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=162';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=162';
+import { readTraveller, createTravellerCard, NAMELESS } from './traveller.js?v=162';
+import { makePerson, dressVisitor, dyeCoat, animateWalk, animateGesture, GESTURES } from './world/people.js?v=162';
+import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=162';
+import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=162';
+import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=162';
+import { createStoryDialog } from './story-dialog.js?v=162';
+import { PLACE_STORIES, agentStory } from './stories.js?v=162';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=161';
+import { createVillageBoard } from './village-board.js?v=162';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=161';
+} from './world/spatial-structure.js?v=162';
 import {
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=161';
+} from './world/harbor-kit.js?v=162';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=161';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=161';
-import { shineLights, lampStrength } from './world/night-lights.js?v=161';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=161';
-import { createNature } from './world/nature.js?v=161';
-import { createSkySystem } from './sky.js?v=161';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=161';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=162';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=162';
+import { shineLights, lampStrength } from './world/night-lights.js?v=162';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES, PEAKS, MESAS, VOLCANOES } from './world/planet-plan.js?v=162';
+import { createNature } from './world/nature.js?v=162';
+import { createFooting, STEP } from './world/footing.js?v=162';
+import { placeNamed } from './place.js?v=162';
+import { createSkySystem } from './sky.js?v=162';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=162';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=161';
-import { createPerformanceGovernor } from './performance.js?v=161';
+import { createAgentActivityTools } from './agent-activity.js?v=162';
+import { createPerformanceGovernor } from './performance.js?v=162';
 import { createAgentSeparation } from './agent-separation.js?v=115';
-import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=161';
+import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=162';
 import {
   cleanPublicText,
   evaluateSnapshotFreshness,
@@ -50,7 +53,7 @@ import {
   normalizePublicDashboardView,
   selectPublicResultProjection,
 } from './public-dashboard.js?v=70';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=161';
+import { auditLayout, summarizeFleet } from './release-quality.js?v=162';
 import {
   formatResultDate,
   mergePublicResults,
@@ -90,12 +93,12 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 const IS_LOCAL_RUNTIME = LOCAL_HOSTS.has(location.hostname);
 
 // ---------------------------------------------------------------------------
-// Persistent state (localStorage) — currently just the player's avatar color.
+// Persistent state (localStorage) — currently just the visitor's traveller.
 // (The village layout has its own key: see LAYOUT_KEY below.)
 // ---------------------------------------------------------------------------
 const SAVE_KEY = 'HandulPlanet_data';
 const save = {
-  data: { modelFiles: { base: 0xff9e80 } },
+  data: {},
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -108,13 +111,8 @@ const save = {
   },
 };
 save.load();
-const visitorColors = [0xff9e80, 0xe8896b, 0x5b7c99, 0x62a69a, 0x8e78b5];
-const savedLook = save.data.modelFiles || {};
-save.data.modelFiles = {
-  base: visitorColors.includes(savedLook.base) ? savedLook.base : visitorColors[0],
-  hair: ['crop','bob','bun'].includes(savedLook.hair) ? savedLook.hair : 'crop',
-  outfit: ['jacket','cape','vest'].includes(savedLook.outfit) ? savedLook.outfit : 'jacket',
-};
+const traveller = readTraveller(save.data.traveller, save.data.modelFiles);   // an older wardrobe keeps its colour
+save.data = { traveller };
 
 // ---------------------------------------------------------------------------
 // WORLD CONFIG — the agent roster (config/agents.json) and the house→service
@@ -275,7 +273,6 @@ const {
 // Scene, camera, renderer
 // ---------------------------------------------------------------------------
 const app = document.getElementById('app');
-const emojibarEl = document.getElementById('emojibar');
 const intro = document.getElementById('intro');
 const startScreenOpen = () => document.body.classList.contains('intro-active');
 const wxIconEl = document.getElementById('wxIcon');
@@ -623,6 +620,7 @@ const skySystem = createSkySystem({
   radius: PLANET_R,
   devTimeShiftMs: DEV_TIME_SHIFT_MS,
   devWeatherPreset: DEV_WEATHER_PRESET,
+  devPlace: URL_PARAMS.has('dev') && URL_PARAMS.has('place') ? placeNamed(URL_PARAMS.get('place')) : null,
   devSeasonPreset: URL_PARAMS.has('dev') ? URL_PARAMS.get('seasonPreset') : '',
   weatherElements: { icon: wxIconEl, temp: wxTempEl, time: wxTimeEl },
 });
@@ -637,7 +635,7 @@ const storyDialog = createStoryDialog({ onOpen: () => {
 } });
 
 // While a story or the notice board is open, keys and sticks belong to it.
-const dialogOpen = () => villageBoard.isOpen() || storyDialog.isOpen();
+const dialogOpen = () => villageBoard.isOpen() || storyDialog.isOpen() || !!travellerCard?.isOpen();
 
 // ---------------------------------------------------------------------------
 // The planet
@@ -3214,7 +3212,20 @@ function plantNature() {
   }
   for (let i = surfaceColliders.length - 1; i >= 0; i--) if (surfaceColliders[i].label === 'nature') surfaceColliders.splice(i, 1);
   for (const { dir, radius } of nature.plant(obstacles)) registerSurfaceCollider(dir, radius / R, 'nature');
+  measureFooting();
 }
+
+// ---- What the visitor can climb: everything but thin poles, flowers and what floats ----
+const footing = createFooting({ radius: PLANET_R, groundRadius: (dir) => terrainRadius(dir) + 0.05 });
+const UNCLIMBED = new Set(['seaRing', 'flower', 'streetLamp', 'trafficLight', 'utilityPole', 'wayfinder', 'guardRail',
+  'fishingBoat', 'harborBuoy', 'channelBeacon', 'cargoFerry']);
+let footingWait = 0;
+function measureFooting() {
+  clearTimeout(footingWait);   // once the layout has come to rest, and the first picture is out
+  footingWait = setTimeout(() => footing.build(climbables(), DEFAULT_PLAYER_SPAWN_DIR), 900);
+}
+const climbables = () => [...nature.climbables(),
+  ...editables.filter((item) => !UNCLIMBED.has(item.data.type)).map((item) => ({ object: item.mesh }))];
 plantNature();
 
 // ---------------------------------------------------------------------------
@@ -3233,8 +3244,9 @@ const _labelRaycaster = new THREE.Raycaster();
 let worldLabelFrame = 0;
 
 const LABEL_PRIORITY = {
+  player: 115,   // the visitor's own name keeps its place, and speech makes room for it
   bubble: 110,
-  player: 95,
+  always: 95,    // from here on a label is never left out
   agent: 75,
   landmark: 60,
   home: 40,
@@ -3246,14 +3258,13 @@ function createWorldLabel(text, {
   offset = new THREE.Vector3(),
   direction = null,
   bubble = false,
-  emoji = false,
   color = null,
   kind = bubble ? 'bubble' : 'default',
   visibilityDot = 0.14,
   onActivate = null,
 } = {}) {
   const element = document.createElement(onActivate ? 'button' : 'div');
-  element.className = `world-label ${kind}${bubble ? ' bubble' : ''}${emoji ? ' emoji' : ''}`;
+  element.className = `world-label ${kind}${bubble ? ' bubble' : ''}`;
   if (onActivate) {
     element.type = 'button';
     element.classList.add('interactive');
@@ -3281,7 +3292,6 @@ function createWorldLabel(text, {
     alpha: 1,
     enabled: true,
     kind,
-    emoji,
     visibilityDot,
     occluded: false,
     collisionHidden: false,
@@ -3369,7 +3379,6 @@ function labelOcclusionReason(label, buildings) {
 
 function labelPriority(label) {
   let priority = label.isServiceDoor ? 105 : LABEL_PRIORITY[label.kind] || LABEL_PRIORITY.default;
-  if (label.emoji) priority += 8;
   if (typeof focusNpc !== 'undefined' && label.target === focusNpc) priority += 20;
   return priority;
 }
@@ -3395,11 +3404,21 @@ function addLabelUiObstacles(accepted) {
   }
 }
 
+/** On a roof or in front of a door, no sign covers the visitor. */
+function addPlayerObstacle(accepted) {
+  if (overviewActive() || !player.visible) return;
+  const feet = _labelProjected.copy(player.position).project(camera), x = (feet.x * 0.5 + 0.5) * innerWidth, bottom = (0.5 - feet.y * 0.5) * innerHeight;
+  const head = _labelProjected.copy(player.position).addScaledVector(playerDir, CHARACTER_WORLD_SCALE * 1.35).project(camera);
+  const top = (0.5 - head.y * 0.5) * innerHeight, half = Math.abs(bottom - top) * 0.3;
+  accepted.push(new DOMRect(x - half, Math.min(top, bottom), half * 2, Math.abs(bottom - top)));
+}
+
 function updateWorldLabels() {
   worldLabelFrame++;
   const measureAt = performance.now();
   const accepted = [];
   addLabelUiObstacles(accepted);
+  addPlayerObstacle(accepted);
   _labelCameraDir.copy(camera.position).normalize();
   const mobileControlsVisible = experienceMode === 'explore' && innerWidth <= 520;
   const candidates = [];
@@ -3423,7 +3442,8 @@ function updateWorldLabels() {
 
   for (const label of worldLabels) {
     const { target, element } = label;
-    const hideName = experienceMode === 'explore' && (label.kind === 'agent' || label.kind === 'player');
+    // The visitor's own name goes along with them. While they dress, it is the only one there.
+    const hideName = experienceMode === 'explore' && (label.kind === 'agent' || (mirror && label.target !== player));
     const hideHomeLabel = label.kind === 'home'
       && (experienceMode === 'dashboard' || (!label.isServiceDoor && label !== nearestHomeLabel));
     if (!label.enabled || !target?.parent || hideHomeLabel || hideName) {
@@ -3493,7 +3513,7 @@ function updateWorldLabels() {
   for (const candidate of candidates) {
     const { label, x: anchorX, y, width, height, scale } = candidate;
     label.element.style.opacity = candidate.opacity.toFixed(3);
-    const x = candidate.priority >= LABEL_PRIORITY.player
+    const x = candidate.priority >= LABEL_PRIORITY.always
       ? THREE.MathUtils.clamp(anchorX, 8 + width / 2, innerWidth - 8 - width / 2)
       : anchorX;
     const canSettle = Math.abs(label.screenOffsetY) > 0.5
@@ -3502,6 +3522,7 @@ function updateWorldLabels() {
       ...(canSettle ? [0] : []),
       label.screenOffsetY,
       ...baseOffsets,
+      ...(label.kind === 'bubble' ? [-76, 76, -98, 98] : []),
     ]
       .filter((value, index, all) => all.findIndex((other) => Math.abs(other - value) < 0.5) === index);
     let placed = null;
@@ -3523,7 +3544,7 @@ function updateWorldLabels() {
 
     // Speech and player feedback must never disappear; lower-priority chips
     // yield when the frame is too crowded.
-    if (!placed && candidate.priority >= LABEL_PRIORITY.player) {
+    if (!placed && candidate.priority >= LABEL_PRIORITY.always) {
       const anchorY = THREE.MathUtils.clamp(y + (label.screenOffsetY || 0), height + 8, innerHeight - 8);
       const offsetY = anchorY - y;
       placed = {
@@ -3565,14 +3586,14 @@ function updateCharacterContactShadow(character, lift = 0, move01 = 0, hidden = 
 }
 
 const CHARACTER_WORLD_SCALE = 0.72;
-const player = makePerson({ label: '여행자', coat: save.data.modelFiles.base });
-dressVisitor(player, save.data.modelFiles.hair, save.data.modelFiles.outfit);
+const player = makePerson({ label: traveller.name || NAMELESS, coat: traveller.coat });
+dressVisitor(player, traveller.figure);
 player.scale.setScalar(CHARACTER_WORLD_SCALE);
 const body = player.userData.body;
 scene.add(player);
 
 // ---------------------------------------------------------------------------
-// Public visitor UI — a small checklist and avatar palette. This borrows the
+// Public visitor UI — a small checklist. This borrows the
 // reference site's "world first, paper UI on demand" rhythm without copying
 // its game objectives or visual assets.
 // ---------------------------------------------------------------------------
@@ -3604,7 +3625,7 @@ function markVisitorStep(key) {
 }
 
 function closeVisitorPanels(exceptId = '') {
-  for (const [panelId, toggleId] of [['visitorGuide', 'guideToggle'], ['appearancePanel', 'appearanceToggle']]) {
+  for (const [panelId, toggleId] of [['visitorGuide', 'guideToggle']]) {
     if (panelId === exceptId) continue;
     const panel = document.getElementById(panelId);
     const toggle = document.getElementById(toggleId);
@@ -3616,7 +3637,6 @@ function closeVisitorPanels(exceptId = '') {
 (function wireVisitorUI() {
   const pairs = [
     ['guideToggle', 'visitorGuide', 'guideClose'],
-    ['appearanceToggle', 'appearancePanel', 'appearanceClose'],
   ];
   for (const [toggleId, panelId, closeId] of pairs) {
     const toggle = document.getElementById(toggleId);
@@ -3629,31 +3649,6 @@ function closeVisitorPanels(exceptId = '') {
       toggle.setAttribute('aria-expanded', String(willOpen));
     });
     document.getElementById(closeId)?.addEventListener('click', () => closeVisitorPanels());
-  }
-  const look = save.data.modelFiles;
-  for (const [id, field] of [['guestHair', 'hair'], ['guestCoat', 'outfit']]) {
-    const select = document.getElementById(id);
-    select.value = look[field];
-    select.addEventListener('change', () => {
-      look[field] = select.value;
-      dressVisitor(player, look.hair, look.outfit);
-      save.store();
-    });
-  }
-  const current = look.base;
-  for (const swatch of document.querySelectorAll('[data-avatar-color]')) {
-    const color = parseInt(swatch.dataset.avatarColor, 16);
-    swatch.classList.toggle('active', color === current);
-    swatch.setAttribute('aria-pressed', String(color === current));
-    swatch.addEventListener('click', () => {
-      dyeCoat(player, color);
-      save.data.modelFiles.base = color;
-      save.store();
-      document.querySelectorAll('[data-avatar-color]').forEach(b => {
-        b.classList.toggle('active', b === swatch);
-        b.setAttribute('aria-pressed', String(b === swatch));
-      });
-    });
   }
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dialogOpen()) closeVisitorPanels(); });
   updateVisitorGuide();
@@ -4055,9 +4050,7 @@ function boardBoat(item) {
   playerForward.copy(propFacing(item.dir, item.data.yaw || 0)).normalize();
   camDir.copy(playerForward);
   keepPlayerForwardTangent();
-  jumpVel = 0;
-  jumpHeight = 0;
-  onGround = true;
+  landOnGround();
   player.visible = false;
   if (player.userData.nameLabel) player.userData.nameLabel.enabled = false;
   document.body.classList.add('boat-mode');
@@ -4101,6 +4094,7 @@ function disembarkBoat({ notify = true } = {}) {
   syncActiveBoatTransform();
   activeBoatItem = null;
   commitPlayerSurfaceDirection(shore);
+  landOnGround();
   lastSafePlayerDir.copy(shore);
   playerBlockedFor = 0;
   player.visible = experienceMode === 'explore' && !activeBoatItem;
@@ -4120,6 +4114,7 @@ function cancelBoatModeToSafeSurface() {
   syncActiveBoatTransform();
   activeBoatItem = null;
   commitPlayerSurfaceDirection(lastSafePlayerDir);
+  landOnGround();
   document.body.classList.remove('boat-mode');
 }
 
@@ -4169,7 +4164,7 @@ function recoverPlayerToSafeSurface({ notify = true, force = false } = {}) {
   const options = playerEscapeOptionCount(playerDir);
   lastPlayerEscapeOptions = options;
   if (!force && clear && options > 1) return false;
-  if (force && clear && options >= 4) {
+  if (force && clear && options >= 4 && jumpHeight < STEP) {
     if (notify) showAppNotice('현재 위치는 충분히 이동할 수 있는 공간이에요.');
     return false;
   }
@@ -4179,10 +4174,11 @@ function recoverPlayerToSafeSurface({ notify = true, force = false } = {}) {
     return false;
   }
   commitPlayerSurfaceDirection(safe);
+  landOnGround();
   lastSafePlayerDir.copy(safe);
   playerBlockedFor = 0;
   playerRecoveryCount++;
-  if (notify) showAppNotice('좁은 틈에서 가까운 안전 지점으로 이동했어요.');
+  if (notify) showAppNotice('가까운 평지로 내려왔어요.');
   return true;
 }
 
@@ -4191,6 +4187,7 @@ function tryMovePlayerOnSurface(travel, step) {
     .sub(playerDir.clone().multiplyScalar(travel.dot(playerDir)));
   if (tangent.lengthSq() < 1e-10) return false;
   tangent.normalize();
+  if (!activeBoatItem && footing.ready()) return climbAlong(tangent, rad(step) * PLANET_R);
 
   const direct = surfaceStepDirection(playerDir, tangent, step);
   if (playerSurfaceAllowed(direct) && hasSurfaceClearance(direct, PLAYER_CLEARANCE_RADIUS)) {
@@ -4232,9 +4229,73 @@ function tryMovePlayerOnSurface(travel, step) {
   return false;
 }
 
-// jump state — vertical hop above the surface (height in world units along `up`)
-let jumpVel = 0, jumpHeight = 0, onGround = true;
-const JUMP_SPEED = 4.0, GRAVITY = 12.0;
+// jump state — height of the feet above the ground, in world units along `up`.
+// It is zero on open ground and as high as the roof on a roof.
+let jumpVel = 0, jumpHeight = 0, onGround = true, hops = 0;
+let footLag = 0;   // what the body still has to catch up with after a step up or down
+const JUMP_SPEED = 4.0, GRAVITY = 12.0, HOPS = 2;   // a second jump in the air reaches the eaves
+
+/** Rest the feet on whatever is under them, or let them fall. */
+function settleFeet() {
+  const under = footing.support(playerDir, jumpHeight);
+  if (jumpHeight - under > STEP * 1.4) { onGround = false; jumpVel = 0; hops = 1; return; }
+  footLag += jumpHeight - under;
+  jumpHeight = under;
+}
+function landOnGround() {
+  jumpVel = jumpHeight = footLag = hops = 0;
+  onGround = true;
+}
+function updateJump(dt) {
+  if (jumpRequested && !activeBoatItem && experienceMode === 'explore' && !dialogOpen() && (onGround || hops < HOPS)) {
+    endWelcome();
+    jumpVel = JUMP_SPEED;
+    onGround = false;
+    hops++;
+  }
+  jumpRequested = false;
+  if (onGround) { if (!activeBoatItem) settleFeet(); }
+  if (!onGround) {
+    jumpHeight += jumpVel * dt;
+    jumpVel -= GRAVITY * dt;
+    const under = footing.support(playerDir, jumpHeight);
+    if (jumpVel <= 0 && jumpHeight <= under) {
+      footLag += jumpHeight - under;
+      jumpHeight = under;
+      jumpVel = hops = 0;
+      onGround = true;
+    }
+  }
+  footLag *= Math.exp(-dt * 16);
+}
+
+/** Walk `distance` world units: up slopes and steps, along walls, and never into them. */
+const _climbTangent = new THREE.Vector3(), _climbSide = new THREE.Vector3(), _climbWay = new THREE.Vector3();
+function climbAlong(tangent, distance) {
+  let moved = false;
+  for (let guard = 0; distance > 1e-4 && guard < 40; guard++) {
+    _climbTangent.copy(tangent).addScaledVector(playerDir, -tangent.dot(playerDir)).normalize();
+    _climbSide.crossVectors(playerDir, _climbTangent);
+    const inside = footing.blocked(playerDir, jumpHeight) || footing.cornered(playerDir, jumpHeight);   // any way out is good
+    const flat = Math.min(0.05, distance), from = footing.support(playerDir, jumpHeight);
+    let next = null;
+    for (const angle of [0, 0.45, -0.45, 0.85, -0.85, 1.15, -1.15]) {
+      _climbWay.copy(_climbTangent).multiplyScalar(Math.cos(angle)).addScaledVector(_climbSide, Math.sin(angle));
+      const way = surfaceStepDirection(playerDir, _climbWay, flat * Math.cos(angle) / PLANET_R * WORLD_SCALE);
+      if (!inside && footing.hits(way, _climbWay, jumpHeight)) continue;
+      if (isInWaterDir(way) && footing.support(way, jumpHeight) <= STEP) continue;
+      next = way;
+      break;
+    }
+    if (!next) break;
+    commitPlayerSurfaceDirection(next);
+    moved = true;
+    // A slope is as long as it is steep.
+    distance -= Math.min(flat * 2.5, Math.hypot(flat, onGround ? footing.support(playerDir, jumpHeight) - from : 0));
+    if (onGround) settleFeet();
+  }
+  return moved;
+}
 
 // (The old parcel-delivery minigame was removed — the planet is now the
 // Hermes agent dashboard. Walking, agents, weather, and editing all remain.)
@@ -4275,6 +4336,7 @@ addEventListener('keydown', e => {
     recoverPlayerToSafeSurface({ notify: true, force: true });
     return;
   }
+  if (e.code === 'KeyE' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) greetAround();   // whatever letter the keyboard is set to
   arriving = 0;
   if (movementKey || key === 'escape') {
     dashboardStopPatrol();
@@ -4435,6 +4497,7 @@ addEventListener('pointermove', e => {
   }
   camPitch += delta.dy * 0.005;
   camPitch = Math.max(0.05, Math.min(1.2, camPitch));
+  walkPitch = null;
 });
 
 // ---- zoom: mouse wheel + two-finger pinch ----
@@ -4442,11 +4505,13 @@ const ZOOM_MIN = 4, ZOOM_MAX = 112;
 const DASHBOARD_ZOOM_MIN = PLANET_R + 12;
 const DASHBOARD_CAM_DIST = 55;
 const MOBILE_DASHBOARD_CAM_DIST = 88.0;
-const EXPLORE_CAM_DIST = 14.2;
-const MOBILE_EXPLORE_CAM_DIST = 18.5;
+const EXPLORE_CAM_DIST = 9.5;
+const MOBILE_EXPLORE_CAM_DIST = 12.5;
 const DASHBOARD_CAM_PITCH = 0.87;            // looks down on latitude ~12, so the rose crowns the outline
-const EXPLORE_CAM_PITCH = 0.92;
-const MOBILE_EXPLORE_CAM_PITCH = 1.02;
+const EXPLORE_CAM_PITCH = 0.78;
+const MOBILE_EXPLORE_CAM_PITCH = 0.86;
+const WALK_VIEW = { pitch: [0.5, 1.0], near: 5, lead: 0.07, settle: 0.4, over: 1.4 };
+let walkPitch = null, clearPitch = 0, viewCheck = 0;   // the pitch to walk with, until the visitor picks another
 let camDist = DASHBOARD_CAM_DIST;
 let experienceMode = 'dashboard';
 // A visit opens on the whole planet; the first step brings the camera down to the visitor.
@@ -4465,6 +4530,7 @@ function endWelcome() {
   welcoming = false;
   camDist = exploreCameraDistance();
   camPitch = exploreCameraPitch();
+  walkPitch = null;
 }
 
 function dashboardCameraDistance() {
@@ -4487,12 +4553,108 @@ function frameStartScreen() {
   startView.y = top + height * (wide ? 0.535 : 0.56) - innerHeight / 2;
   startView.distance = PLANET_R / Math.sin(Math.atan(radius / (innerHeight / 2) * Math.tan(THREE.MathUtils.degToRad(OVERVIEW_FOV / 2))));
 }
+const viewShift = { x: 0, y: 0 };   // the same for the traveller's card: how far the picture has moved out of its way
 function updateStartView(dt) {
-  if (!startView.share) return;
-  if (!startScreenOpen()) startView.share = Math.max(0, startView.share - dt / 1.7);
-  const share = THREE.MathUtils.smoothstep(startView.share, 0, 1);
-  if (share) camera.setViewOffset(innerWidth, innerHeight, -startView.x * share, -startView.y * share, innerWidth, innerHeight);
-  else camera.clearViewOffset();
+  if (startView.share && !startScreenOpen()) startView.share = Math.max(0, startView.share - dt / 1.7);
+  const share = THREE.MathUtils.smoothstep(startView.share, 0, 1), ease = 1 - Math.exp(-dt * 4);
+  for (const axis of ['x', 'y']) {
+    const goal = mirror && !mirror.leaving ? mirror[axis] : 0;
+    viewShift[axis] = Math.abs(goal - viewShift[axis]) < 0.5 ? goal : viewShift[axis] + (goal - viewShift[axis]) * ease;
+  }
+  const x = startView.x * share + viewShift.x, y = startView.y * share + viewShift.y;
+  if (x || y) camera.setViewOffset(innerWidth, innerHeight, -x, -y, innerWidth, innerHeight);
+  else if (camera.view?.enabled) camera.clearViewOffset();
+}
+
+// ---- The traveller's card, and the greeting chosen on it ----
+// While the card is open the traveller turns round to the visitor, as if to a mirror.
+// The camera stays on its side of them, comes close, and leaves room for the card.
+let mirror = null;        // { x, y, distance, pitch, leaving }
+let turningBack = false;
+let greeting = null;      // { gesture, at }
+const travellerCard = createTravellerCard({
+  form: document.getElementById('travellerCard'),
+  traveller,
+  onChange(what) {
+    if (what === 'name') renamePlayer();
+    else if (what === 'figure') dressVisitor(player, traveller.figure);
+    else if (what === 'coat') dyeCoat(player, traveller.coat);
+    else greet();
+    save.store();
+  },
+  onDone() {
+    const first = !traveller.met;
+    traveller.met = true;
+    save.store();
+    document.body.classList.remove('dressing');
+    document.querySelector('.ui').inert = false;
+    if (first) greet();       // the first thing a traveller does on the planet
+    mirror.leaving = true;    // once the greeting is over the camera goes back behind them
+    if (first) setTimeout(greetVisitor, GESTURES[traveller.gesture] * 1000 + 900);
+  },
+});
+function renamePlayer() {
+  const { element } = player.userData.nameLabel;
+  element.lastElementChild.textContent = player.userData.labelText = traveller.name || NAMELESS;
+  labelSizeCache.remove(element);
+}
+function openTravellerCard({ first = false } = {}) {
+  if (editMode || travellerCard.isOpen()) return;
+  if (activeBoatItem) { showAppNotice('배에서 내리면 꾸밀 수 있어요.'); return; }
+  closeVisitorPanels();
+  closeServicePanel();
+  dashboardCloseCard();
+  if (experienceMode !== 'explore') setExperienceMode('explore');
+  endWelcome();
+  resetTransientControls();
+  mirror ??= { distance: camDist, pitch: camPitch };
+  mirror.leaving = false;
+  greeting = null;
+  document.body.classList.add('dressing');
+  document.querySelector('.ui').inert = true;
+  travellerCard.show({ first });
+  frameMirror();
+}
+function frameMirror() {
+  const card = document.getElementById('travellerCard'), wide = innerWidth > innerHeight;   // as in src/home.css
+  const width = wide ? innerWidth - card.offsetLeft - card.offsetWidth : innerWidth;
+  const height = wide ? innerHeight : innerHeight - card.offsetHeight - 14;
+  mirror.x = wide ? (innerWidth - width) / 2 : 0;
+  mirror.y = height / 2 - innerHeight / 2 + height * 0.05;   // a little low: the name goes over the head
+  // Tall enough to see what is chosen, with room for a hop.
+  const share = Math.min(height * 0.5, width * 0.62) / innerHeight;
+  camDist = CHARACTER_WORLD_SCALE * 1.35 / share / (2 * Math.tan(THREE.MathUtils.degToRad(WALKING_FOV / 2)));
+  camPitch = 0.16;
+  walkPitch = null;
+  while (camPitch < 1.1 && viewHidden(camPitch)) camPitch += 0.1;
+}
+function closeMirror() {
+  if (!mirror) return;
+  camDist = mirror.distance;
+  camPitch = mirror.pitch;
+  mirror = null;
+  turningBack = true;
+}
+function greet() { greeting = { gesture: traveller.gesture, at: 0 }; }
+/** The greeting in the middle of a walk: whoever stands near answers. */
+function greetAround() {
+  if (editMode || experienceMode !== 'explore' || dialogOpen() || activeBoatItem || greeting || overviewActive()) return;
+  greet();
+  const near = npcs.filter((npc) => npc.visible && !npc.userData.bubble && npc.userData.dir.angleTo(playerDir) * PLANET_R < 2.6)
+    .sort((a, b) => a.userData.dir.angleTo(playerDir) - b.userData.dir.angleTo(playerDir))[0];
+  if (near) speak(near, traveller.name ? `안녕하세요, ${traveller.name}님!` : '안녕하세요!', 3);
+}
+/** Turns the traveller to the mirror or back to the way they look, and takes the greeting on. */
+function updateTraveller(dt, moving) {
+  if (mirror?.leaving && (moving || !greeting)) closeMirror();
+  if (moving) { turningBack = false; greeting = null; }
+  if (mirror || turningBack) {
+    const side = mirror ? -1 : 1;
+    const gap = Math.atan2(_look.crossVectors(playerForward, camDir).dot(playerDir) * side, playerForward.dot(camDir) * side);
+    playerForward.applyAxisAngle(playerDir, THREE.MathUtils.clamp(gap, -6 * dt, 6 * dt));
+    if (Math.abs(gap) < 0.01) turningBack = false;
+  }
+  if (greeting && (greeting.at += dt / GESTURES[greeting.gesture]) >= 1) greeting = null;
 }
 
 function exploreCameraDistance() {
@@ -4583,10 +4745,32 @@ function updateDashboardSpin(dt) {
 
 const _exploreLookTarget = new THREE.Vector3();
 function exploreLookTarget() {
-  // Frame the body and the street ahead, not the sky above the visitor's head.
+  // The visitor stays in the middle of the picture at every zoom, a touch below it so the way ahead has room.
   return _exploreLookTarget.copy(player.position)
-    .addScaledVector(playerDir, CHARACTER_WORLD_SCALE * 0.6 - Math.min(5.7, Math.max(0, camDist - 7) * .56))
-    .addScaledVector(camDir, 1.2);
+    .addScaledVector(playerDir, CHARACTER_WORLD_SCALE * 0.6)
+    .addScaledVector(camDir, camDist * WALK_VIEW.lead);
+}
+
+/** Whether a mountain or a home stands between the visitor and a camera at this pitch. */
+const _viewFrom = new THREE.Vector3(), _viewTo = new THREE.Vector3();
+function viewHidden(pitch) {
+  _viewTo.copy(player.position).addScaledVector(playerDir, CHARACTER_WORLD_SCALE * 0.8);
+  _viewFrom.copy(player.position).addScaledVector(playerDir, Math.sin(pitch) * camDist).addScaledVector(camDir, -Math.cos(pitch) * camDist);
+  return footing.hides(_viewFrom, _viewTo);
+}
+
+/** Standing still any view goes. Walking brings the camera back to where the visitor is easy to follow. */
+function easeIntoWalkView(dt) {
+  const ease = 1 - Math.exp(-dt / WALK_VIEW.settle);
+  walkPitch ??= THREE.MathUtils.clamp(camPitch, ...WALK_VIEW.pitch);
+  // Look over whatever comes in between, and come back down behind it.
+  if ((viewCheck -= dt) <= 0) {
+    viewCheck = 0.12;
+    clearPitch = walkPitch;
+    while (clearPitch < WALK_VIEW.over && viewHidden(clearPitch)) clearPitch += 0.12;
+  }
+  camPitch += (Math.min(clearPitch, WALK_VIEW.over) - camPitch) * ease;
+  camDist += (THREE.MathUtils.clamp(camDist, WALK_VIEW.near, exploreCameraDistance()) - camDist) * ease;
 }
 
 function snapFollowCamera() {
@@ -4629,6 +4813,7 @@ function setExperienceMode(mode) {
   }
   camDist = experienceMode === 'dashboard' ? dashboardCameraDistance() : exploreCameraDistance();
   camPitch = experienceMode === 'dashboard' ? DASHBOARD_CAM_PITCH : exploreCameraPitch();
+  walkPitch = null;
   if (experienceMode === 'dashboard') {
     stickVec.x = stickVec.y = 0;
     jumpRequested = false;
@@ -4636,7 +4821,7 @@ function setExperienceMode(mode) {
 }
 
 function applyZoom(delta) {
-  if (startScreenOpen()) return;
+  if (startScreenOpen() || mirror) return;
   arriving = 0;
   dashboardStopPatrol();
   const dashboard = overviewActive();
@@ -4683,6 +4868,7 @@ let gamepadSnapshot = readGamepadControls([]);
 let gamepadJumpHeld = false;
 let gamepadInteractHeld = false;
 let gamepadBackHeld = false;
+let gamepadGreetHeld = false;
 function pollGamepadInput(dt) {
   const next = readGamepadControls(
     typeof navigator.getGamepads === 'function' ? navigator.getGamepads() : [],
@@ -4695,11 +4881,13 @@ function pollGamepadInput(dt) {
     return next;
   }
   if (dialogOpen()) {   // the button that opened a story turns its pages, B puts it away
-    if (next.back && !gamepadBackHeld) storyDialog.close();
+    if (travellerCard.isOpen()) { if ((next.jump && !gamepadJumpHeld) || (next.back && !gamepadBackHeld)) travellerCard.finish(); }
+    else if (next.back && !gamepadBackHeld) storyDialog.close();
     else if ((next.interact && !gamepadInteractHeld) || (next.jump && !gamepadJumpHeld)) storyDialog.next();
     gamepadJumpHeld = next.jump;
     gamepadInteractHeld = next.interact;
     gamepadBackHeld = next.back;
+    gamepadGreetHeld = next.greet;
     gamepadSnapshot = next;
     return { ...next, forward: 0, turn: 0, lookX: 0, lookY: 0, jump: false, interact: false };
   }
@@ -4712,6 +4900,7 @@ function pollGamepadInput(dt) {
     jumpRequested = true;
   }
   if (next.interact && !gamepadInteractHeld) activateNearbyService();
+  if (next.greet && !gamepadGreetHeld) greetAround();
 
   if (!editMode && experienceMode === 'explore') {
     if (Math.abs(next.lookX) > 0.01) {
@@ -4720,32 +4909,17 @@ function pollGamepadInput(dt) {
     }
     if (Math.abs(next.lookY) > 0.01) {
       camPitch = THREE.MathUtils.clamp(camPitch + next.lookY * dt * 1.35, 0.05, 1.2);
+      walkPitch = null;
     }
   }
 
   gamepadJumpHeld = next.jump;
   gamepadInteractHeld = next.interact;
   gamepadBackHeld = next.back;
+  gamepadGreetHeld = next.greet;
   gamepadSnapshot = next;
   return next;
 }
-
-// emoji popups use the same bloom-free DOM overlay as speech bubbles.
-const emojiBubbles = [];
-function popEmoji(ch) {
-  const bubble = createWorldLabel(ch, {
-    target: player,
-    offset: new THREE.Vector3(0, (player.userData.labelHeight || 1.62) + 0.28, 0),
-    direction: () => playerDir,
-    bubble: true,
-    emoji: true,
-  });
-  bubble.age = 0;
-  emojiBubbles.push(bubble);
-}
-emojibarEl.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (b) popEmoji(b.dataset.e);
-});
 
 // ---------------------------------------------------------------------------
 // Helpers for sphere-walking math
@@ -5801,17 +5975,8 @@ function animate(dt, elapsed, now) {
     closeServicePanel();   // cheap no-op when nothing is open
   }
 
-  // ---- jump physics (vertical hop above the surface) ----
-  if (experienceMode === 'explore' && !dialogOpen() && !activeBoatItem && jumpRequested && onGround) {
-    endWelcome();
-    jumpVel = JUMP_SPEED; onGround = false;
-  }
-  jumpRequested = false;
-  if (!onGround) {
-    jumpHeight += jumpVel * dt;
-    jumpVel -= GRAVITY * dt;
-    if (jumpHeight <= 0) { jumpHeight = 0; jumpVel = 0; onGround = true; }
-  }
+  updateTraveller(dt, Math.abs(fwd) > 0.001 || Math.abs(turn) > 0.001 || jumpRequested);
+  updateJump(dt);
 
   // ---- turn: A/D rotates the character like before. The camera anchor turns
   // in lockstep, so the view follows the turn while any drag-look offset the
@@ -5834,20 +5999,15 @@ function animate(dt, elapsed, now) {
     }
     const travel = playerForward.clone().multiplyScalar(Math.sign(fwd));
     playerMoved = tryMovePlayerOnSurface(travel, moveMag * (activeBoatItem ? SAIL : WALK) * dt);
+    easeIntoWalkView(dt);
   }
 
-  // Keep a comfortable point behind the visitor as a recovery anchor. When a
-  // layout edit or a narrow collider wedge leaves too few exits, recover after
-  // a short grace period; simply walking into one wall never teleports anyone.
+  // Keep a comfortable point behind the visitor as a recovery anchor. Homes and mountains are climbed
+  // rather than run into, so only open water under the feet, after a layout edit, calls for help.
   const playerClearance = surfaceColliderClearance(playerDir);
-  const playerClear = playerSurfaceAllowed(playerDir) && playerClearance >= PLAYER_CLEARANCE_RADIUS;
-  const roomyClearance = playerClearance > PLAYER_CLEARANCE_RADIUS + 0.035;
-  if (!activeBoatItem && playerClear && roomyClearance) lastSafePlayerDir.copy(playerDir);
-  let needsRecovery = !playerClear;
-  if (!needsRecovery && Math.abs(fwd) > 0.001 && !playerMoved) {
-    lastPlayerEscapeOptions = playerEscapeOptionCount(playerDir);
-    needsRecovery = lastPlayerEscapeOptions <= 1;
-  }
+  const dry = playerSurfaceAllowed(playerDir);
+  if (!activeBoatItem && dry && jumpHeight < STEP && playerClearance > PLAYER_CLEARANCE_RADIUS + 0.035) lastSafePlayerDir.copy(playerDir);
+  const needsRecovery = !dry && jumpHeight < STEP;
   playerBlockedFor = needsRecovery ? playerBlockedFor + dt : 0;
   if (playerBlockedFor > 0.42) {
     recoverPlayerToSafeSurface({ notify: true });
@@ -5855,7 +6015,7 @@ function animate(dt, elapsed, now) {
 
   // ---- place & orient the player on the surface (+ jump height along up) ----
   const { up } = tangentBasis(playerDir);
-  player.position.copy(playerDir.clone().multiplyScalar(terrainRadius(playerDir) + 0.05 + jumpHeight));
+  player.position.copy(playerDir.clone().multiplyScalar(terrainRadius(playerDir) + 0.05 + jumpHeight + footLag));
   if (activeBoatItem) syncActiveBoatTransform();
   // face along the transported tangent vector, standing up along `up`
   keepPlayerForwardTangent();
@@ -5867,10 +6027,11 @@ function animate(dt, elapsed, now) {
 
   // little bob while walking
   playerStride += ((moveMag > 0.001 ? moveMag : 0) - playerStride) * Math.min(1, dt * 10);
-  const playerInWater = !activeBoatItem && isInWaterDir(playerDir);
-  body.position.y = playerStride * Math.abs(Math.sin(elapsed * 9)) * 0.05 - (playerInWater ? 0.08 : 0);
+  const playerInWater = !activeBoatItem && jumpHeight < STEP && isInWaterDir(playerDir);
+  body.position.set(0, playerStride * Math.abs(Math.sin(elapsed * 9)) * 0.05 - (playerInWater ? 0.08 : 0), 0);
   animateWalk(player, playerStride, elapsed);
-  updateCharacterContactShadow(player, jumpHeight, playerStride, playerInWater);
+  const posed = greeting ? animateGesture(player, greeting.gesture, greeting.at) : null;
+  updateCharacterContactShadow(player, (posed?.lift ?? 0) + jumpHeight - footing.support(playerDir, jumpHeight), playerStride, playerInWater);
 
   // ---- 집 문 앞 감지: 가까우면 입장 프롬프트가 뜬다 (F / 탭) ----
   updateServiceProximity();
@@ -5956,16 +6117,10 @@ function animate(dt, elapsed, now) {
     }
   }
 
-  // ---- animate DOM emoji bubbles (float up & fade) ----
-  for (let i = emojiBubbles.length - 1; i >= 0; i--) {
-    const bubble = emojiBubbles[i];
-    bubble.age += dt;
-    bubble.offset.y = 1.8 + bubble.age * 0.8;
-    bubble.alpha = Math.max(0, 1 - bubble.age / 1.6);
-    if (bubble.age > 1.6) {
-      removeWorldLabel(bubble);
-      emojiBubbles.splice(i, 1);
-    }
+  // The hop and the turn of a greeting, after the camera has looked: it does not go along with them.
+  if (posed) {
+    player.position.addScaledVector(up, posed.lift * CHARACTER_WORLD_SCALE);
+    player.rotateY(posed.turn);
   }
 
   // ---- NPCs wander the planet with smooth steering; they never overlap ----
@@ -6009,10 +6164,13 @@ addEventListener('resize', () => {
   } else if (!overviewActive()) {
     // A turned phone keeps the visitor's own zoom, measured against what suits the new shape.
     const distance = exploreCameraDistance(), pitch = exploreCameraPitch();
-    camDist *= distance / exploreFraming.distance;
-    camPitch += pitch - exploreFraming.pitch;
+    const view = mirror ?? { distance: camDist, pitch: camPitch };
+    view.distance *= distance / exploreFraming.distance;
+    view.pitch += pitch - exploreFraming.pitch;
+    if (!mirror) ({ distance: camDist, pitch: camPitch } = view);
   }
   exploreFraming = { distance: exploreCameraDistance(), pitch: exploreCameraPitch() };
+  if (mirror && !mirror.leaving) frameMirror();
 });
 
 // The cover lifts once the planet is on screen: labels have no place before the first frame.
@@ -6037,8 +6195,12 @@ renderer.domElement.addEventListener('webglcontextlost', () => worldLoop.refresh
 renderer.domElement.addEventListener('webglcontextrestored', () => worldLoop.refresh());
 worldLoop.start();
 
-const tonight = skySystem.tonight();
-document.getElementById('startSky').textContent = `${tonight.night ? '지금' : '오늘 밤'} 서울 하늘 · ${tonight.season} · ${tonight.constellation}`;
+function showTonight() {
+  const tonight = skySystem.tonight();
+  document.getElementById('startSky').textContent = `${tonight.night ? '지금' : '오늘 밤'} ${tonight.city} 하늘 · ${tonight.season} · ${tonight.constellation}`;
+}
+showTonight();
+skySystem.placeFound.then(showTonight);
 if (STARTUP_WARNINGS.length) {
   setTimeout(() => showAppNotice(STARTUP_WARNINGS.join(' '), {
     actionLabel: '다시 시도',
@@ -6080,13 +6242,18 @@ function beginGame(mode = 'dashboard', { glide = false } = {}) {
 function enterFromStart(mode) {
   if (!startScreenOpen()) return;
   beginGame(mode, { glide: true });
-  if (mode === 'explore') setTimeout(greetVisitor, 1600);
+  if (mode === 'explore') meetTraveller();
+}
+/** Before the first walk, who is walking; after that straight on. */
+function meetTraveller() {
+  if (traveller.met) setTimeout(greetVisitor, 1600);
+  else openTravellerCard({ first: true });
 }
 function greetVisitor() {
   const guide = npcs.find((npc) => npc.userData.agent?.key === 'rodi');
   if (!guide || dialogOpen() || experienceMode !== 'explore') return;
   for (const { userData } of npcs) if (userData.bubble) { removeWorldLabel(userData.bubble); userData.bubble = null; }
-  speak(guide, '어서 오세요! 북극성을 따라가면 장미가 있어요.', 5.5);
+  speak(guide, `${traveller.name ? `${traveller.name}님, ` : ''}어서 오세요! 북극성을 따라가면 장미가 있어요.`, 5.5);
 }
 function anyKeyStart(e) {
   if (isUiInteractionTarget(e.target)) return;
@@ -6097,7 +6264,11 @@ function anyKeyStart(e) {
   }
 }
 document.getElementById('dashboardModeBtn')?.addEventListener('click', () => setExperienceMode('dashboard'));
-document.getElementById('exploreModeSwitchBtn')?.addEventListener('click', () => setExperienceMode('explore'));
+document.getElementById('exploreModeSwitchBtn')?.addEventListener('click', () => {
+  setExperienceMode('explore');
+  if (!traveller.met) openTravellerCard({ first: true });
+});
+document.getElementById('appearanceToggle')?.addEventListener('click', () => openTravellerCard());
 setExperienceMode('dashboard');
 frameStartScreen();
 camDist = startView.distance;
@@ -7054,7 +7225,7 @@ addEventListener('keydown', anyKeyStart);
   let clickStart = null;
   renderer.domElement.addEventListener('pointerdown', (e) => {
     if (touchPts.size > 1) { clickStart = null; return; }
-    if (editMode || e.button !== 0 || startScreenOpen()) return;
+    if (editMode || e.button !== 0 || startScreenOpen() || mirror) return;
     clickStart = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
   });
   addEventListener('pointermove', (e) => {
@@ -7077,6 +7248,8 @@ addEventListener('keydown', anyKeyStart);
       ...editables.filter((item) => item.mesh.visible).map((item) => item.mesh)], true)
       .find((hit) => hit.object.material?.visible !== false);
     const inFront = (hit) => !(nearest?.distance < hit.distance - 0.01);
+    const ownHit = player.visible && raycaster.intersectObject(player, true)[0];
+    if (ownHit && inFront(ownHit)) { greetAround(); return; }
     const roseHit = poleRose.visible && raycaster.intersectObject(poleRose, true)[0];
     if (roseHit && inFront(roseHit)) { openStory(PLACE_STORIES.rose); return; }
     const sceneryHit = raycaster.intersectObjects(nature.storyMeshes, false)[0];
@@ -7864,6 +8037,7 @@ if (URL_PARAMS.has('dev')) {
     setCamera(pitch = camPitch, distance = camDist) {
       camPitch = pitch;
       camDist = distance;
+      walkPitch = null;
       return { pitch: camPitch, distance: camDist };
     },
     aimEditCamera(x, y, z) {
@@ -8252,6 +8426,49 @@ if (URL_PARAMS.has('dev')) {
     terrainCoverage(sampleCount = 4096) {
       return terrainCoverageSummary(sampleCount);
     },
+    feet: () => ({ height: jumpHeight, onGround, hops, pitch: camPitch, distance: camDist, standing: footing.at(playerDir) }),
+    /** Walk at a place from `away` world units, jumping whenever the way is barred, and report how high the feet got. */
+    testClimb(dir, away = 3, { bearing = 0, seconds = 12, jumps = true } = {}) {
+      const goal = new THREE.Vector3(...dir).normalize(), basis = tangentBasis(goal);
+      const original = { player: playerDir.clone(), forward: playerForward.clone(), camera: camDir.clone(), mode: experienceMode };
+      const out = basis.north.multiplyScalar(Math.cos(bearing)).addScaledVector(basis.east, Math.sin(bearing));
+      try {
+        experienceMode = 'explore';
+        commitPlayerSurfaceDirection(surfaceStepDirection(goal, out, away / PLANET_R * WORLD_SCALE));
+        landOnGround();
+        let highest = 0, dt = 1 / 60, hopsMade = 0;
+        for (let t = 0; t < seconds; t += dt) {
+          const left = playerDir.angleTo(goal) * PLANET_R;
+          if (left < 0.06) break;
+          const barred = !tryMovePlayerOnSurface(goal.clone().sub(playerDir), Math.min(left / PLANET_R * WORLD_SCALE, WALK * dt))
+            || playerDir.angleTo(goal) * PLANET_R > left - 0.005;
+          if (jumps && barred && (onGround || jumpVel < 0.3)) { jumpRequested = true; hopsMade++; }
+          updateJump(dt);
+          if (onGround) highest = Math.max(highest, jumpHeight);
+        }
+        for (let i = 0; i < 200 && !onGround; i++) updateJump(dt);   // come down on it
+        highest = Math.max(highest, jumpHeight);
+        return { highest: +highest.toFixed(2), stands: +jumpHeight.toFixed(2), left: +(playerDir.angleTo(goal) * PLANET_R).toFixed(2), jumps: hopsMade };
+      } finally {
+        playerDir.copy(original.player); playerForward.copy(original.forward); camDir.copy(original.camera); experienceMode = original.mode;
+        landOnGround();
+      }
+    },
+    /** Every mountain and every roof can be stood on, coming from at least one side. */
+    async testClimbs() {
+      await footing.build(climbables(), DEFAULT_PLAYER_SPAWN_DIR, { now: true });
+      const climb = (name, dir, away, enough) => {
+        const sides = [0, 1, 2, 3].map((side) => this.testClimb(dir, away, { bearing: side * Math.PI / 2 }));
+        return { name, sides, pass: sides.some(({ stands }) => stands >= enough) };
+      };
+      const tops = [
+        ...PEAKS.map(([n, height, base]) => climb(`peak ${height}`, n, base + 1.2, height * 0.7)),
+        ...MESAS.map(([n, height, base]) => climb(`mesa ${height}`, n, base + 1.2, height * 0.5)),
+        ...VOLCANOES.map(({ at, height, radius }) => climb(`volcano ${height}`, at, radius + 1.2, height * 0.4)),
+        ...AGENTS.filter(({ home }) => home).map(({ key, home }) => climb(key, home.dir.toArray(), 2.6, 0.9)),
+      ];
+      return { tops, pass: tops.every(({ pass }) => pass) };
+    },
     testPlayerRecovery() {
       const original = {
         dir: playerDir.clone(),
@@ -8614,6 +8831,14 @@ if (URL_PARAMS.has('dev')) {
         && journey.pass
         ? 'pass'
         : 'fail';
+      // Doors were reached before anything could be climbed; now again, with every home and mountain in the way.
+      if (document.documentElement.dataset.qaReady !== 'pass') return;
+      document.documentElement.dataset.qaReady = 'climbing';
+      window.devPlanet.testClimbs().then((climbs) => {
+        document.documentElement.dataset.qaClimbs = JSON.stringify(climbs);
+        document.documentElement.dataset.qaReady = climbs.pass && window.devPlanet.testHomeWalks().pass
+          && window.devPlanet.testHarborJourney().pass ? 'pass' : 'fail';
+      });
     });
   }
   if (URL_PARAMS.get('verifyPlayerRecovery') === '1') {
@@ -8694,7 +8919,7 @@ if (requestedVisit) {
     if (!welcoming) return;
     if (!reducedMotionQuery.matches) arriving = 1;
     endWelcome();
-    setTimeout(greetVisitor, 1600);
+    meetTraveller();
   }, 1500);
   if (requestedVisit === 'studio') enterEditMode();
 } else {

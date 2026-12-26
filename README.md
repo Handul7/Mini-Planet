@@ -63,7 +63,10 @@ and up to six sanitized recent results without adding another central building.
 ## ✨ Features
 
 - **Service directory** — static links open the public services. Three.js loads on entering the village.
-- **Guest walks** — each visitor chooses hair, outfit and jacket color. The choices stay in the current browser.
+- **A traveller of your own** — the first walk opens with one small card: a name, a boy or a girl,
+  a coat colour, and a greeting, all with defaults, so one press is enough. The name floats over the
+  traveller's head. It is remembered in this browser only, never sent, and changed from the
+  `꾸미기` button ([`src/traveller.js`](src/traveller.js)).
 - **The planet is the dashboard** — a team bar lists all six agents with published states;
   clicking an agent (in 3D or on the bar) opens a status card with their role, fantasy
   identity, public SOUL summary, channel, autonomy boundary, core responsibilities, compact
@@ -110,8 +113,10 @@ and up to six sanitized recent results without adding another central building.
   [`src/agent-signatures.js`](src/agent-signatures.js), while geometry stays in
   [`src/main.js`](src/main.js). Updating a style without a registered signature fails the
   release tests instead of silently producing a generic home.
-- **Live weather (Open-Meteo)** — bright side shows **Seoul** weather, dark side **Rio**;
-  cloud cover, day/night-aware rain streaks, wind-driven foliage/flags, and harbor motion
+- **Live weather (Open-Meteo)** — the planet has the weather, the hour, and the season of
+  the **visitor's own city**. `functions/api/place.js` (a Cloudflare Pages Function) answers with the
+  city Cloudflare already knows for the request, rounded to about ten kilometres and never stored;
+  elsewhere the browser's time zone picks the nearest known city, or Seoul. Cloud cover, day/night-aware rain streaks, wind-driven foliage/flags, and harbor motion
   reflect real conditions. WMO weather kinds keep snow/fog from masquerading as rain, and
   the opening frame starts at the correct local time instead of fading in from noon.
 - **Opt-in procedural ambience** — the weather chip can enable softly synthesized waves,
@@ -131,11 +136,13 @@ and up to six sanitized recent results without adding another central building.
 | Action | Desktop | Mobile | Standard gamepad |
 |--------|---------|--------|------------------|
 | Move | `W A S D` / Arrows (automatically enters Explore mode) | Virtual joystick | Left stick / D-pad |
-| Jump | `Space` | `↑` action button | A |
+| Jump (again in mid-air to go higher) | `Space` | `↑` action button | A |
+| Climb | Walk up slopes, jump onto rocks and roofs | same | same |
 | Enter a house (service) | `F` at the door, or click the house | `⌂` near a door / tap the house | X |
 | Board / leave a boat | `F` beside the harbor boat / near shore | `⛵` action button | X |
 | Read a story | `F` at the place, then `Enter` for the next page, `Esc` to close | The place's icon button, then `→` / `×` | X opens and turns the page, B closes |
-| Look / Zoom | Drag / Wheel | Drag / Pinch | Right stick |
+| Greet (nearby agents answer) | `E`, or click your traveller | Tap your traveller | Y |
+| Look / Zoom (walking brings the view back behind the visitor) | Drag / Wheel | Drag / Pinch | Right stick |
 | Agent card | Click an agent, team bar, or press `1`–`6` | Tap | — |
 | Ambient sound | `♬` in the weather chip (muted by default) | Tap `♬` | — |
 | Edit mode | Header `편집` or `E` | Header `편집` or the pencil tile | — |
@@ -157,7 +164,7 @@ Edits are saved only in the current browser's local storage; they never change t
 published homepage source.
 
 For deterministic atmosphere QA, development mode also accepts
-`&weatherPreset=clear|cloudy|rain|storm`; `devPlanet.weatherState()`,
+`&weatherPreset=clear|cloudy|rain|storm` and `&place=London` (any city of `src/place.js`); `devPlanet.weatherState()`,
 `devPlanet.ambientMotionState()`, and `devPlanet.audioState()` expose compact checks.
 
 > Pond / sand fills triangulate radially from the outline's center, so they
@@ -255,7 +262,7 @@ The home-based exhibition direction is recorded in
 │   │   ├── paper-models.js # reads the folded-paper model pack, shared paper materials
 │   │   ├── inflate.js      # unpacks that file where the browser has no DecompressionStream
 │   │   ├── homes.js        # each owner's home, moving roof signatures
-│   │   ├── people.js       # the six residents and the visitor's outfits
+│   │   ├── people.js       # the six residents and the visitor, a boy or a girl
 │   │   ├── places.js       # plaza, shelter, lookout, boats, landmarks
 │   │   ├── nature.js       # plants per region, seasons, mountains
 │   │   └── harbor-kit.js   # curbs, hedges, and quay rails

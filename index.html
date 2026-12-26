@@ -50,8 +50,8 @@
 <link rel="icon" href="favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="manifest.json" />
-<link id="appStyles" rel="stylesheet" href="src/style.css?v=161" />
-<link rel="stylesheet" href="src/home.css?v=161" />
+<link id="appStyles" rel="stylesheet" href="src/style.css?v=162" />
+<link rel="stylesheet" href="src/home.css?v=162" />
 </head>
 <body class="intro-active village-loading">
 <div id="villageLoading" role="status"><span class="loading-star" aria-hidden="true">✷</span><span>종이 행성을 펼치는 중…</span><span id="loadingHelp" hidden>조금 오래 걸리고 있어요. <a href="">다시 불러오기</a> · <a href="?visit=directory">서비스 목록 보기</a></span></div>
@@ -121,6 +121,31 @@
   <p class="start-sky" id="startSky" role="status">종이 행성을 펼치는 중…</p>
 </div>
 
+<!-- Who is walking: shown once before the first walk, and again from the 꾸미기 button. src/traveller.js -->
+<form id="travellerCard" class="traveller-card" hidden autocomplete="off" aria-labelledby="travellerTitle">
+  <h2 id="travellerTitle">어떤 모습으로 걸을까요?</h2>
+  <label class="traveller-name">이름<input name="name" type="text" maxlength="10" placeholder="여행자" enterkeyhint="done" autocapitalize="off" spellcheck="false" /></label>
+  <fieldset><legend>모습</legend>
+    <label><input type="radio" name="figure" value="boy" /><span>남자</span></label>
+    <label><input type="radio" name="figure" value="girl" /><span>여자</span></label>
+  </fieldset>
+  <fieldset class="traveller-coats"><legend>옷 색</legend>
+    <label style="--coat:#ff9e80"><input type="radio" name="coat" value="ff9e80" aria-label="산호색" /><span></span></label>
+    <label style="--coat:#e79fb6"><input type="radio" name="coat" value="e79fb6" aria-label="분홍색" /><span></span></label>
+    <label style="--coat:#62a69a"><input type="radio" name="coat" value="62a69a" aria-label="청록색" /><span></span></label>
+    <label style="--coat:#5b7c99"><input type="radio" name="coat" value="5b7c99" aria-label="푸른색" /><span></span></label>
+    <label style="--coat:#8e78b5"><input type="radio" name="coat" value="8e78b5" aria-label="보라색" /><span></span></label>
+  </fieldset>
+  <fieldset><legend>인사</legend>
+    <label><input type="radio" name="gesture" value="wave" /><span>손 흔들기</span></label>
+    <label><input type="radio" name="gesture" value="bow" /><span>꾸벅</span></label>
+    <label><input type="radio" name="gesture" value="hop" /><span>폴짝</span></label>
+    <label><input type="radio" name="gesture" value="spin" /><span>빙글</span></label>
+  </fieldset>
+  <button type="submit">이대로 산책하기</button>
+  <p>그냥 시작해도 괜찮아요.<br>‘꾸미기’에서 바꿀 수 있고, 이 브라우저에만 저장돼요.</p>
+</form>
+
 <div class="ui" aria-hidden="true" inert>
   <div class="hud card">
     <a class="brand planet-return" href="./" aria-label="미니플랜츠 홈으로"><span class="planet-byline">한들의 종이 행성</span><span class="village-title" lang="en">Mini Planet<span>.</span></span></a>
@@ -134,7 +159,7 @@
     </div>
   </div>
   <div class="help card">
-    <kbd>WASD / ↑↓←→</kbd> 이동<span class="sep">·</span><kbd>Space</kbd> 점프<span class="sep">·</span><kbd>F</kbd> 입장<span class="sep">·</span>드래그 시점<span class="sep">·</span><kbd>휠</kbd> 줌
+    <kbd>WASD / ↑↓←→</kbd> 이동<span class="sep">·</span><kbd>Space</kbd> 점프 (공중에서 한 번 더)<span class="sep">·</span><kbd>F</kbd> 입장<span class="sep">·</span><kbd>E</kbd> 인사<span class="sep">·</span>드래그 시점<span class="sep">·</span><kbd>휠</kbd> 줌
   </div>
 
   <!-- compact weather + local time chip (top-right) -->
@@ -142,14 +167,24 @@
     <button class="climate-toggle" id="climateToggle" type="button" aria-label="계절과 날씨" title="계절과 날씨" aria-expanded="false" aria-controls="climatePanel"><span class="wx-icon" id="wxIcon">☼</span><span id="seasonChip">계절</span></button>
     <span class="wx-temp" id="wxTemp">--°</span>
     <span class="wx-time" id="wxTime">--:--</span>
-    <div class="landmark-compass" id="planetCompass" role="img" aria-label="북쪽 장미와 등대 방향 나침반" title="N: 북극의 장미 · S: 정남쪽 · 파란 표식: 실제 등대 방향">
-      <div class="compass-dial" aria-hidden="true">
-        <div class="compass-pointer compass-north" data-compass="north" hidden><span>N</span><i>S</i></div>
-        <div class="compass-pointer compass-lighthouse" data-compass="lighthouse" hidden><span>◆</span></div>
-        <b class="compass-center"></b>
-      </div>
-    </div>
     <button class="sound-toggle" id="soundToggle" type="button" aria-label="소리 켜기" aria-pressed="false" title="소리 켜기">♬</button>
+  </div>
+
+  <!-- A folded paper compass: its needle ends in the rose at the north pole, a little lighthouse goes round its rim. -->
+  <div class="landmark-compass" id="planetCompass" role="img" aria-label="북쪽 장미와 등대 방향 나침반" title="장미: 북극의 장미 · 등대: 남쪽 바다의 등대">
+    <div class="compass-pointer" data-compass="north" hidden>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path fill="#e2d3b0" d="M50 50 44 44 24 50Z M50 50 56 56 76 50Z"/><path fill="#cdbb93" d="M50 50 44 56 24 50Z M50 50 56 44 76 50Z"/>
+        <path fill="#8fa5a8" d="M50 50 42 50 50 82Z"/><path fill="#6b858b" d="M50 50 58 50 50 82Z"/>
+        <path fill="#dc6572" d="M50 50 42 50 50 24Z"/><path fill="#b23f52" d="M50 50 58 50 50 24Z"/>
+      </svg>
+      <svg class="compass-sign compass-rose" viewBox="0 0 30 30" aria-hidden="true"><g id="compassRose"><path fill="#5d8a58" d="M15 27 6 21 14 19Z M15 27 24 21 16 19Z"/><path fill="#d94c60" d="M15 3 23 7 25 15 19 22 11 22 5 15 7 7Z"/><path fill="#b1354b" d="M15 22 25 15 19 22 11 22 5 15Z"/><path fill="#f08d97" d="M15 7 20 11 17 16 11 14 11 9Z"/></g></svg>
+    </div>
+    <div class="compass-pointer" data-compass="lighthouse" hidden>
+      <svg class="compass-sign" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#2f6484"/><path fill="#fff6e2" d="M12 11h6l2 13H10Z"/><path fill="#dc6572" d="M11.6 15h6.8l.5 4h-7.8Z"/><path fill="#ffd36b" d="M12.5 7.5h5V11h-5Z"/><path fill="#dc6572" d="M15 3.5 19 7.5h-8Z"/></svg>
+    </div>
+    <b class="compass-center"></b>
+    <svg class="compass-here" viewBox="0 0 30 30" aria-hidden="true"><use href="#compassRose"/></svg>
   </div>
 
   <!-- Reference-inspired paper controls: quiet by default, useful on demand. -->
@@ -163,7 +198,7 @@
     </select>
     <label for="climateSeason">계절</label>
     <select id="climateSeason">
-      <option value="">서울의 계절</option><option value="spring">봄</option>
+      <option value="">접속 지역의 계절</option><option value="spring">봄</option>
       <option value="summer">여름</option><option value="autumn">가을</option><option value="winter">겨울</option>
     </select>
     <p id="climateStatus" role="status"></p>
@@ -172,7 +207,7 @@
   <button class="board-launch" id="villageBoardBtn" type="button" aria-label="행성 게시판 열기" title="행성 게시판"><span aria-hidden="true">▤</span><small>게시판</small></button>
   <div class="visitor-rail" aria-label="방문자 메뉴">
     <button id="guideToggle" aria-label="방문 안내 열기" title="방문 안내" aria-expanded="false"><span aria-hidden="true">☷</span><small>안내</small></button>
-    <button id="appearanceToggle" aria-label="캐릭터 꾸미기 열기" title="캐릭터 꾸미기" aria-expanded="false"><span aria-hidden="true">♟&#xFE0E;</span><small>꾸미기</small></button>
+    <button id="appearanceToggle" aria-label="캐릭터 꾸미기 열기" title="캐릭터 꾸미기" aria-controls="travellerCard"><span aria-hidden="true">♟&#xFE0E;</span><small>꾸미기</small></button>
     <button id="editModeQuickBtn" data-owner-edit hidden aria-label="행성 편집 모드 열기" title="행성 편집">✎</button>
   </div>
 
@@ -193,27 +228,6 @@
     </nav>
   </aside>
 
-  <aside class="paper-panel appearance-panel" id="appearancePanel" hidden aria-labelledby="appearanceTitle">
-    <button class="paper-close" id="appearanceClose" aria-label="꾸미기 닫기">✕</button>
-    <div class="paper-kicker">내 여행자</div>
-    <h2 id="appearanceTitle">산책 옷장</h2>
-    <p>내 여행자의 모습을 골라보세요. 이 브라우저에 저장돼요.</p>
-    <label class="wardrobe-row">머리<select id="guestHair"><option value="crop">짧은 머리</option><option value="bob">단발</option><option value="bun">묶은 머리</option></select></label>
-    <label class="wardrobe-row">옷<select id="guestCoat"><option value="jacket">재킷</option><option value="cape">망토</option><option value="vest">조끼</option></select></label>
-    <div class="avatar-swatches" role="group" aria-label="재킷 색상">
-      <button data-avatar-color="ff9e80" aria-label="산호색"></button>
-      <button data-avatar-color="e8896b" aria-label="주황색"></button>
-      <button data-avatar-color="5b7c99" aria-label="슬레이트색"></button>
-      <button data-avatar-color="62a69a" aria-label="청록색"></button>
-      <button data-avatar-color="8e78b5" aria-label="보라색"></button>
-    </div>
-  </aside>
-  <div class="emojibar" id="emojibar" aria-label="감정 표현">
-    <button data-e="👋" aria-label="손 흔들기">👋</button>
-    <button data-e="❤️" aria-label="하트 보내기">❤️</button>
-    <button data-e="😄" aria-label="웃기">😄</button>
-    <button data-e="🎉" aria-label="축하하기">🎉</button>
-  </div>
   <div class="mobile-actions" id="mobileActions" aria-label="탐험 동작">
     <button id="mobileInteractBtn" type="button" aria-label="가까운 집 입장" title="가까운 집 입장" disabled>
       <span aria-hidden="true">⌂</span>
@@ -529,6 +543,6 @@
   <button id="appNoticeAction" type="button" hidden></button>
 </div>
 
-<script type="module" src="src/boot.js?v=161"></script>
+<script type="module" src="src/boot.js?v=162"></script>
 </body>
 </html>

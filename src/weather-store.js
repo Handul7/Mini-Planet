@@ -1,7 +1,4 @@
-import { CITIES } from './climate-model.js?v=114';
-
-const CACHE_KEY = 'mini-planet:weather:v1';
-const CITY_KEYS = ['seoul', 'rio'];
+const CACHE_KEY = 'mini-planet:weather:v2';
 const DEFAULT_MAX_AGE_MS = 3 * 60 * 60 * 1000;
 const MAX_CACHE_CHARS = 4096;
 const CURRENT_FIELDS = [
@@ -36,10 +33,13 @@ function validateCurrent(value) {
   return current;
 }
 
+/** One entry for each tenth of a degree, about ten kilometres; '' where the place is unknown. */
+const keyOf = (place) => Number.isFinite(place?.lat) && Number.isFinite(place?.lon) ? `${place.lat.toFixed(1)},${place.lon.toFixed(1)}` : '';
+
 /**
- * Two-city, on-demand weather cache. `now` is an injectable wall clock (Date.now
+ * The weather at one place, fetched on demand. `now` is an injectable wall clock (Date.now
  * in production), never the sky's development time shift or the API's time.
- * Storage holds only { seoul: { current, updatedAt } | null, rio: ... }.
+ * Storage holds only the last answer: { key, current, updatedAt }.
  */
 export function createWeatherStore({
   fetchImpl = globalThis.fetch,
@@ -52,9 +52,8 @@ export function createWeatherStore({
     ? Math.min(timeoutMs, 60000) : 6000;
   const maxAge = Number.isFinite(maxAgeMs) && maxAgeMs >= 0
     ? maxAgeMs : DEFAULT_MAX_AGE_MS;
-  const entries = new Map();
-  const controllers = new Set();
-  let inFlight = null;
+  let entry = null;       // { key, current, updatedAt, source }
+  let inFlight = null;    // { key, promise, controller }
   let disposed = false;
 
   function isFresh(updatedAt, timestamp = now()) {
@@ -65,49 +64,29 @@ export function createWeatherStore({
 
   try {
     const raw = storage?.getItem(CACHE_KEY);
-    if (typeof raw === 'string' && raw.length <= MAX_CACHE_CHARS) {
-      const cached = JSON.parse(raw);
-      const timestamp = now();
-      if (isRecord(cached)) {
-        for (const key of CITY_KEYS) {
-          const entry = Object.hasOwn(cached, key) ? cached[key] : null;
-          const current = isRecord(entry) && validateCurrent(entry.current);
-          if (current && isFresh(entry.updatedAt, timestamp)) {
-            entries.set(key, { current, updatedAt: entry.updatedAt, source: 'cached' });
-          }
-        }
-      }
-    }
+    const cached = typeof raw === 'string' && raw.length <= MAX_CACHE_CHARS ? JSON.parse(raw) : null;
+    const current = isRecord(cached) && typeof cached.key === 'string' && validateCurrent(cached.current);
+    if (current && isFresh(cached.updatedAt)) entry = { key: cached.key, current, updatedAt: cached.updatedAt, source: 'cached' };
   } catch (_) {
     // Private browsing, corrupt JSON, and unavailable storage are nonfatal.
   }
 
-  function get(key) {
-    const entry = entries.get(key);
-    if (!entry || !isFresh(entry.updatedAt)) {
-      entries.delete(key);
-      return { current: null, source: 'fallback', updatedAt: null };
-    }
+  function get(place) {
+    if (!entry || entry.key !== keyOf(place) || !isFresh(entry.updatedAt)) return { current: null, source: 'fallback', updatedAt: null };
     return { current: { ...entry.current }, source: entry.source, updatedAt: entry.updatedAt };
   }
 
   function persist() {
     try {
-      const cached = {};
-      for (const key of CITY_KEYS) {
-        const { current, updatedAt } = get(key);
-        cached[key] = current ? { current, updatedAt } : null;
-      }
-      storage?.setItem(CACHE_KEY, JSON.stringify(cached));
+      const { key, current, updatedAt } = entry;
+      storage?.setItem(CACHE_KEY, JSON.stringify({ key, current, updatedAt }));
     } catch (_) {
       // A storage quota/access failure must not discard live in-memory weather.
     }
   }
 
-  async function fetchCity(key) {
-    const controller = new AbortController();
+  async function fetchWeather(key, controller) {
     const { signal } = controller;
-    controllers.add(controller);
     let onAbort;
     const aborted = new Promise((_, reject) => {
       onAbort = () => reject(new Error('Weather request aborted'));
@@ -115,11 +94,11 @@ export function createWeatherStore({
     });
     const timer = setTimeout(() => controller.abort(), timeout);
     try {
-      const city = CITIES[key];
+      const [latitude, longitude] = key.split(',');
       const url = new URL('https://api.open-meteo.com/v1/forecast');
       url.search = new URLSearchParams({
-        latitude: city.lat,
-        longitude: city.lon,
+        latitude,
+        longitude,
         current: CURRENT_FIELDS.join(','),
         timezone: 'UTC',
       }).toString();
@@ -133,46 +112,41 @@ export function createWeatherStore({
         if (signal.aborted) throw new Error('Weather request aborted');
         const current = isRecord(payload) && validateCurrent(payload.current);
         if (!current) throw new Error('Invalid current weather');
-        return { current, updatedAt: now(), source: 'live' };
+        return { key, current, updatedAt: now(), source: 'live' };
       })();
       return await Promise.race([request, aborted]);
     } finally {
       clearTimeout(timer);
       signal.removeEventListener('abort', onAbort);
-      controllers.delete(controller);
     }
   }
 
-  function refresh() {
-    if (disposed) return Promise.resolve();
-    if (inFlight) return inFlight;
-    // Defer transport startup so overlapping calls share this exact promise.
-    inFlight = Promise.resolve().then(() => {
-      if (disposed) return [];
-      return Promise.allSettled(CITY_KEYS.map(fetchCity));
-    }).then((results) => {
-      if (disposed) return;
-      results.forEach((result, index) => {
-        const key = CITY_KEYS[index];
-        if (result.status === 'fulfilled') {
-          entries.set(key, result.value);
-        } else {
-          const entry = entries.get(key);
-          if (entry) entry.source = 'cached';
-        }
-      });
+  /** Overlapping calls for one place share a request; another place takes over from the last. */
+  function refresh(place) {
+    const key = keyOf(place);
+    if (disposed || !key) return Promise.resolve();
+    if (inFlight?.key === key) return inFlight.promise;
+    inFlight?.controller.abort();
+    const controller = new AbortController(), mine = { key, controller };
+    inFlight = mine;
+    mine.promise = Promise.resolve().then(() => {
+      if (controller.signal.aborted) throw new Error('Weather request aborted');
+      return fetchWeather(key, controller);
+    }).then((found) => {
+      if (disposed || inFlight !== mine) return;
+      entry = found;
       persist();
+    }, () => {
+      if (entry && inFlight === mine) entry.source = 'cached';
     }).finally(() => {
-      inFlight = null;
+      if (inFlight === mine) inFlight = null;
     });
-    return inFlight;
+    return mine.promise;
   }
 
   function dispose() {
-    if (disposed) return;
     disposed = true;
-    for (const controller of controllers) controller.abort();
-    controllers.clear();
+    inFlight?.controller.abort();
   }
 
   return { get, refresh, dispose };
