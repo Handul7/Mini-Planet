@@ -100,9 +100,9 @@ test('piers start on land, reach the sea, and the boat waits beside them', () =>
 
 test('seas and rivers shape the land without emptying it', () => {
   const ocean = oceanPercent();
-  assert.ok(ocean > 16 && ocean < 25, `water covers ${ocean.toFixed(1)}%`);
+  assert.ok(ocean > 22 && ocean < 30, `water covers ${ocean.toFixed(1)}%`);
   for (const [at] of SEAS) assert.ok(landField(vec(at)) < 0);
-  assert.equal(BRIDGES.length, 3, 'the world road crosses three rivers');
+  assert.equal(BRIDGES.length, 6, 'three on the world road, two on the pole road and one out to the lighthouse');
 });
 
 test('every river runs unbroken from its spring to a sea', () => {
@@ -111,11 +111,19 @@ test('every river runs unbroken from its spring to a sea', () => {
   }
 });
 
-test('the lighthouse stands on a cape with open water on three sides', () => {
-  const { at } = HOMES.argos, lat = Math.asin(at[1]) * 180 / Math.PI, lon = Math.atan2(at[0], at[2]) * 180 / Math.PI;
-  const wet = [[14, 16], [0, 20], [-13, 14]].map(([north, east]) => landField(vec(place(lat + north, lon + east))));
-  assert.ok(landField(vec(at)) > 0.1);
-  assert.ok(wet.every((f) => f < 0), `water around the cape: ${wet.map((f) => f.toFixed(2))}`);
+test('the lighthouse stands on an island that only its bridge and the boat reach', () => {
+  const at = HOMES.argos.at, seen = new Set(), key = (lat, lon) => `${lat},${(lon + 540) % 360 - 180}`;
+  const queue = [[Math.round(Math.asin(at[1]) * 180 / Math.PI), Math.round(Math.atan2(at[0], at[2]) * 180 / Math.PI)]];
+  while (queue.length) {
+    const [lat, lon] = queue.pop(), id = key(lat, lon);
+    if (seen.has(id) || Math.abs(lat) > 88 || landField(vec(place(lat, lon))) <= 0) continue;
+    seen.add(id);
+    queue.push([lat + 1, lon], [lat - 1, lon], [lat, lon + 1], [lat, lon - 1]);
+  }
+  assert.ok(seen.size > 250, 'there is room to walk round the tower');
+  assert.ok(seen.size < 900, 'and the shore closes around it');
+  const [island, mainland] = [HARBOUR.farPier[0], HARBOUR.pier[0]].map(([x, y, z]) => key(Math.round(Math.asin(y) * 180 / Math.PI), Math.round(Math.atan2(x, z) * 180 / Math.PI)));
+  assert.ok(seen.has(island) && !seen.has(mainland), 'the boat joins the two shores');
 });
 
 test('land stands above the ocean surface and the seabed falls below it', () => {

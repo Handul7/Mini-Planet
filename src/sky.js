@@ -4,8 +4,8 @@ import { CITIES, WEATHER_PRESETS, weatherFactors, localClock, seoulSeason, solar
 import { createWeatherStore } from './weather-store.js?v=114';
 import { createClimateControls } from './climate-controls.js?v=114';
 import { createSnow } from './snow.js?v=114';
-import { createConstellations, skyMoment, highestTonight } from './constellations.js?v=160';
-import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=160';
+import { createConstellations, skyMoment, highestTonight } from './constellations.js?v=161';
+import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=161';
 
 /**
  * Owns every atmospheric concern: sky dome, stars, clouds, rain, lighting,
@@ -164,8 +164,9 @@ export function createSkySystem({
     scene.fog.color.copy(palette.spaceMid).lerp(palette.airDay, 0.10 + weatherFogGrade * 0.5);
     scene.fog.density = 0.0012 + weatherVisual.precip * 0.0012;
 
-    sun.intensity = (1.05 + day * 0.85) * weatherDim;
-    hemi.intensity = (1.55 - day * 0.05) * (0.96 + weatherDim * 0.04);
+    // The night is dark enough for the lamps, windows and bridges to be seen from afar (world/night-lights.js).
+    sun.intensity = (0.42 + day * 1.48) * weatherDim;
+    hemi.intensity = (0.66 + day * 0.84) * (0.96 + weatherDim * 0.04);
     sun.color.copy(palette.moonLight)
       .lerp(palette.sunLight, day)
       .lerp(palette.twilightSun, twilight * 0.72)

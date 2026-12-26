@@ -6,12 +6,12 @@
 // Where things grow comes from the plan: each region has its own mix, and
 // nothing is planted on roads, yards, water or props.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=160';
-import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=160';
-import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=160';
-import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=160';
-import { landField, regionAt, fbm } from './terrain.js?v=160';
-import { onSurfaceChange } from '../seasonal-surfaces.js?v=160';
+import { PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, BRIDGES, ISLETS, STORY_PLACES, CRYSTALS, AVENUE, ROAD_STARS } from './planet-plan.js?v=161';
+import { randomFrom, ROLE, fold, join, inked, ball, drum } from './folding.js?v=161';
+import { paperGeometry, foldedPaper, makePaperModel, castPaperShadow } from './paper-models.js?v=161';
+import { dimensionGate, sleepingMachine, resonanceCrystals, moonstone, paperStars, roadStar } from './story-places.js?v=161';
+import { landField, regionAt, fbm } from './terrain.js?v=161';
+import { onSurfaceChange } from '../seasonal-surfaces.js?v=161';
 
 /**
  * One species from the model pack, ready for instancing. Facets are taken apart so
@@ -249,6 +249,8 @@ export function createNature({ radius, terrainRadius }) {
     return spot;
   };
 
+  const nightLights = [];   // what shines on the ground around it once it is dark (see night-lights.js)
+  const shine = (spot, height, light) => nightLights.push({ at: spot.localToWorld(new THREE.Vector3(0, height, 0)), ...light });
   PEAKS.forEach(([n, height, base], i) => landmark(peak(height, base, i + 2), n, base * 0.94, i * 1.3));
   MESAS.forEach(([n, height, base], i) => landmark(mesa(height, base, i + 3), n, base, i));
   BAOBABS.forEach(([n, height], i) => landmark(baobab(height, i + 5), n, height * 0.33, i * 1.7));
@@ -259,6 +261,7 @@ export function createNature({ radius, terrainRadius }) {
     const crater = landmark(rock, spec.at, spec.radius * 0.96, i * 1.1);
     if (!lava) return;
     settle(glows, lava, crater);
+    shine(crater, spec.height + 0.1, { reach: spec.radius * 1.8, color: 0xff8a4a, power: 0.55, flicker: 0.16 });
     group.add(crater);
     for (let k = 0; k < 5; k++) {
       const puff = new THREE.Mesh(ball(1), smokeMaterial.clone());
@@ -267,7 +270,14 @@ export function createNature({ radius, terrainRadius }) {
       smoke.push(puff);
     }
   });
-  for (const [n, towards, length] of BRIDGES) settle(still, inked(bridge(length), 0.012), face(new THREE.Group(), n, towards));
+  for (const [n, towards, length] of BRIDGES) {
+    const spot = face(new THREE.Group(), n, towards), { stone, lanterns } = bridge(length, radius);
+    settle(still, inked(stone, 0.012), spot);
+    settle(glows, lanterns, spot);
+    for (const end of length > 2.2 ? [-1, 1] : [0]) {
+      nightLights.push({ at: spot.localToWorld(new THREE.Vector3(0, 0.75, end * length * 0.42)), reach: 1.9, color: 0xffb765, power: 0.95 });
+    }
+  }
   const mill = makePaperModel('windmill'), { sails } = mill.userData.joints;
   mill.scale.setScalar(1.15);
   landmarks.push({ dir: new THREE.Vector3(...WINDMILL.at), room: 0.75, solid: 0.75 });
@@ -282,8 +292,9 @@ export function createNature({ radius, terrainRadius }) {
   gate.add(night);
   group.add(gate);
   storyPlace(STORY_PLACES.machine, sleepingMachine(), 0.78);
-  storyPlace(STORY_PLACES.crystals, resonanceCrystals(), 0.55);
-  storyPlace(STORY_PLACES.moonstone, moonstone(), 0.52);
+  shine(storyPlace(STORY_PLACES.crystals, resonanceCrystals(), 0.55), 0.8, { reach: 1.7, color: 0x6fe6d2, power: 0.6 });
+  shine(storyPlace(STORY_PLACES.moonstone, moonstone(), 0.52), 0.8, { reach: 1.7, color: 0xa9b8ff, power: 0.6 });
+  shine(gate, 1.0, { reach: 2.6, color: 0xa58cff, power: 0.7 });
   for (const [i, [at, size]] of CRYSTALS.entries()) {
     const { still: rock, glow: shards } = resonanceCrystals(4, i + 11), dir = new THREE.Vector3(...at);
     const spot = stand(new THREE.Group(), dir, i * 1.3);
@@ -316,7 +327,7 @@ export function createNature({ radius, terrainRadius }) {
     colliders.length = 0;
     const taken = [...obstacles, ...landmarks].map(({ dir, room }) => ({ dir, room }));
     for (const { dir, solid } of landmarks) if (solid) colliders.push({ dir, radius: solid });
-    for (const [n] of ISLETS) {   // one palm and nothing else, so a sailor can walk around it
+    for (const [n] of ISLETS.filter(([, reach]) => reach < 10)) {   // one palm and nothing else, so a sailor can walk around it
       const dir = new THREE.Vector3(...n), { scale: [, size], trunk } = SPECIES.palm;
       placed.get('palm').push({ dir, size, turn: 0.6, shade: 0.5 });
       taken.push({ dir, room: 1.0 });
@@ -405,22 +416,37 @@ export function createNature({ radius, terrainRadius }) {
   /** What hides the things behind it: landmarks, trees and rocks, but not flowers or grass. */
   const solids = () => [scenery, lights, mill, ...[...planted].filter(([name]) => SPECIES[name].trunk).map(([, mesh]) => mesh)];
   const census = () => Object.fromEntries([...planted].map(([name, mesh]) => [name, mesh.count]));
-  return { group, plant, update, colliders, census, solids, gate, storyMeshes: [scenery, lights, night] };
+  return { group, plant, update, colliders, census, solids, gate, nightLights, storyMeshes: [scenery, lights, night] };
 }
 
-/** Stone parapets on both sides of a street, rising to the middle of the span. */
-function bridge(length) {
-  const pieces = [], box = () => new THREE.BoxGeometry(1, 1, 1), count = 7, step = length / count;
+/**
+ * A stone bridge under a street: arches standing in the water, parapets rising to
+ * the middle of the span, and a lantern on each of the four end posts. Long ones
+ * follow the round of the planet.
+ */
+function bridge(length, radius) {
+  const pieces = [], lanterns = [], box = () => new THREE.BoxGeometry(1, 1, 1), count = Math.round(length / 0.26), step = length / count;
   for (const side of [-1, 1]) {
     for (let i = 0; i < count; i++) {
       const along = (i + 0.5) / count * 2 - 1, height = 0.20 + 0.13 * Math.cos(along * Math.PI / 2);
       pieces.push(fold(box(), [0xd9cdb6, 0xcbbfa8, 0xe2d7c2][(i + (side > 0 ? 1 : 0)) % 3], { at: [side * 0.57, height / 2 + 0.06, along * length / 2],
         size: [0.13, height + 0.16, step * 0.97], role: 'stone', tone: 0.05, seed: i + 3 }));
     }
+    const arches = Math.max(2, Math.round(length / 0.8)), span = length / arches;
+    for (let i = 0; i <= arches; i++) {   // piers down into the water, a keystone lintel between them
+      pieces.push(fold(box(), 0xbcae97, { at: [side * 0.57, -0.08, i * span - length / 2], size: [0.20, 0.42, 0.17], role: 'stone', tone: 0.05, seed: i + 11 }));
+    }
     for (const end of [-1, 1]) {
-      pieces.push(fold(box(), 0xc4b69c, { at: [side * 0.57, 0.17, end * (length / 2 + 0.07)], size: [0.19, 0.46, 0.19], role: 'stone', seed: 5 }));
-      pieces.push(fold(new THREE.ConeGeometry(1, 1, 4), 0xb5593f, { at: [side * 0.57, 0.46, end * (length / 2 + 0.07)], rot: [0, Math.PI / 4, 0], size: [0.15, 0.13, 0.15] }));
+      const z = end * (length / 2 + 0.07);
+      pieces.push(fold(box(), 0xc4b69c, { at: [side * 0.57, 0.17, z], size: [0.19, 0.46, 0.19], role: 'stone', seed: 5 }));
+      lanterns.push(fold(box(), 0xffd27a, { at: [side * 0.57, 0.47, z], size: [0.115, 0.15, 0.115], tone: 0.02, seed: 5 }));
+      pieces.push(fold(new THREE.ConeGeometry(1, 1, 4), 0xb5593f, { at: [side * 0.57, 0.60, z], rot: [0, Math.PI / 4, 0], size: [0.15, 0.12, 0.15] }));
     }
   }
-  return join(pieces);
+  const settled = (list) => {
+    const g = join(list), at = g.attributes.position;
+    for (let i = 0; i < at.count; i++) at.setY(i, at.getY(i) - at.getZ(i) ** 2 / (2 * radius));
+    return g;
+  };
+  return { stone: settled(pieces), lanterns: settled(lanterns) };
 }

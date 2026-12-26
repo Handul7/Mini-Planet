@@ -31,7 +31,7 @@ setting-book canon and each owner's home marker.
 | **Yul** 율 | 엔지니어 | 마지막으로 공명을 듣는 자 | 고요한 숲 (딥 틸) |
 | **Ludwig** 루드비히 | 검증관 | 달빛의 공명학자 | 눈 덮인 산 (문라이트 그레이) |
 | **Anne** 앤 | 콘텐츠 크리에이터 | 향기를 세공하는 숲의 요정 | 꽃 들판 (세이지 그린) |
-| **Argos** 아르고스 | 리서처 · 관측자 | 감긴 백 개의 눈을 지닌 별지기 | 등대곶 (나이트워치 바이올렛) |
+| **Argos** 아르고스 | 리서처 · 관측자 | 감긴 백 개의 눈을 지닌 별지기 | 등대섬 (나이트워치 바이올렛) |
 
 Five agents own cottages and Argos owns the lighthouse; every home carries its owner's palette,
 facade crest, roof signature, and flag. Agents wander nearby, chatting in role-flavored speech

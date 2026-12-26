@@ -1,8 +1,8 @@
 // The homes. Each companion's home is one paper model with windows that show
 // their status, a roof that gathers snow and one part that moves.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { makePaperModel, foldedPaper, litPaper } from './paper-models.js?v=160';
-import { signatureForAgent } from '../agent-signatures.js?v=160';
+import { makePaperModel, foldedPaper, litPaper } from './paper-models.js?v=161';
+import { signatureForAgent } from '../agent-signatures.js?v=161';
 
 const octagon = (x, z, cut) => [[-x + cut, z], [x - cut, z], [x, z - cut], [x, -z + cut], [x - cut, -z], [-x + cut, -z], [-x, -z + cut], [-x, z - cut]];
 const oval = (rx, rz, n) => Array.from({ length: n }, (_, i) => [Math.sin(i / n * Math.PI * 2) * rx, Math.cos(i / n * Math.PI * 2) * rz]);
@@ -55,10 +55,13 @@ export function moveSignature(signature, t, { wind = 0, now = new Date() } = {})
   else if (kind === 'observe') pivot.scale.set(1 + Math.sin(time * 0.7) * 0.13 * activity, 1 + Math.sin(time * 0.7) * 0.13 * activity, 1);
 }
 
-/** The beam that sweeps the cape while Argos works. */
+/** The beam that sweeps the harbour at night, and by day while Argos works. */
 function lightBeam() {
-  const pivot = new THREE.Group(), beam = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.72, 5.6, 12, 1, true), new THREE.MeshBasicMaterial({
-    color: 0xffdc72, transparent: true, opacity: 0.27, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
+  const pivot = new THREE.Group(), cone = new THREE.CylinderGeometry(0.95, 0.07, 5.6, 20, 6, true), at = cone.attributes.position;
+  // Added light: fading to black is fading out.
+  cone.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: at.count * 3 }, (_, i) => (0.5 - at.getY(Math.floor(i / 3)) / 5.6) ** 1.4), 3));
+  const beam = new THREE.Mesh(cone, new THREE.MeshBasicMaterial({
+    color: 0xffdc72, vertexColors: true, transparent: true, opacity: 0.27, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending,
   }));
   beam.rotation.x = Math.PI / 2;
   beam.position.z = 3.3;

@@ -51,9 +51,9 @@ test('only a layout saved for this planet is loaded; earlier ones stay untouched
   context.localStorage = { getItem: (key) => stored.get(key) ?? null };
   assert.equal(context.loadPlanetLayout(), null);
   assert.equal(stored.size, 1);
-  stored.set('HandulPlanet_layout_world_v30', JSON.stringify(planet));
+  stored.set('HandulPlanet_layout_world_v31', JSON.stringify(planet));
   assert.equal(context.loadPlanetLayout().length, planet.length);
-  stored.set('HandulPlanet_layout_world_v30', '{broken');
+  stored.set('HandulPlanet_layout_world_v31', '{broken');
   assert.equal(context.loadPlanetLayout(), null);
 });
 
@@ -68,9 +68,9 @@ test('a flower keeps its colour through a reload', () => {
 
 test('a backup or a file from an earlier planet is refused', () => {
   const layout = plain(planet);
-  assert.equal(context.layoutOfThisPlanet({ schemaVersion: 3, layout }).length, planet.length);
+  assert.equal(context.layoutOfThisPlanet({ schemaVersion: 4, layout }).length, planet.length);
   for (const older of [{ schemaVersion: 2, layout }, { layout }, layout, null]) assert.equal(context.layoutOfThisPlanet(older), null);
-  assert.match(source, /const LAYOUT_BACKUP_KEY = 'HandulPlanet_layout_backups_v2';/);
+  assert.match(source, /const LAYOUT_BACKUP_KEY = 'HandulPlanet_layout_backups_v3';/);
   for (const name of ['restoreLatestLayoutBackup', 'importLayoutFromFile']) {
     assert.match(fn(name), /layoutOfThisPlanet\(/);
     assert.doesNotMatch(fn(name), /sanitizeLayout\(/);

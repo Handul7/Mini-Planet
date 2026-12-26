@@ -5,42 +5,43 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=160';
-import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=160';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=160';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=160';
-import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=160';
-import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=160';
-import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=160';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=160';
-import { createStoryDialog } from './story-dialog.js?v=160';
-import { PLACE_STORIES, agentStory } from './stories.js?v=160';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=161';
+import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=161';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=161';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=161';
+import { makePerson, dressVisitor, dyeCoat, animateWalk } from './world/people.js?v=161';
+import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=161';
+import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=161';
+import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=161';
+import { createStoryDialog } from './story-dialog.js?v=161';
+import { PLACE_STORIES, agentStory } from './stories.js?v=161';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=160';
+import { createVillageBoard } from './village-board.js?v=161';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=160';
+} from './world/spatial-structure.js?v=161';
 import {
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=160';
+} from './world/harbor-kit.js?v=161';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=160';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=160';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=160';
-import { createNature } from './world/nature.js?v=160';
-import { createSkySystem } from './sky.js?v=160';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=160';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=161';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=161';
+import { shineLights, lampStrength } from './world/night-lights.js?v=161';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES } from './world/planet-plan.js?v=161';
+import { createNature } from './world/nature.js?v=161';
+import { createSkySystem } from './sky.js?v=161';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=161';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=160';
-import { createPerformanceGovernor } from './performance.js?v=160';
+import { createAgentActivityTools } from './agent-activity.js?v=161';
+import { createPerformanceGovernor } from './performance.js?v=161';
 import { createAgentSeparation } from './agent-separation.js?v=115';
-import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=160';
+import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=161';
 import {
   cleanPublicText,
   evaluateSnapshotFreshness,
@@ -49,7 +50,7 @@ import {
   normalizePublicDashboardView,
   selectPublicResultProjection,
 } from './public-dashboard.js?v=70';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=160';
+import { auditLayout, summarizeFleet } from './release-quality.js?v=161';
 import {
   formatResultDate,
   mergePublicResults,
@@ -2709,9 +2710,9 @@ function buildLayout(layout) {
 // Layouts and backups of earlier planets stay in storage under their former keys.
 // Raise all three together when the planet changes shape: old places do not exist
 // on a new one, so a file or backup with another version is refused.
-const LAYOUT_KEY = 'HandulPlanet_layout_world_v30';
-const LAYOUT_BACKUP_KEY = 'HandulPlanet_layout_backups_v2';
-const LAYOUT_SCHEMA_VERSION = 3;
+const LAYOUT_KEY = 'HandulPlanet_layout_world_v31';
+const LAYOUT_BACKUP_KEY = 'HandulPlanet_layout_backups_v3';
+const LAYOUT_SCHEMA_VERSION = 4;
 
 function wrappedAngle(value) {
   return Math.atan2(Math.sin(value), Math.cos(value));
@@ -3001,13 +3002,11 @@ const poleRose = (() => {
   glass.renderOrder = 4;
   g.add(glass);
 
-  const glow = new THREE.PointLight(0xfff3da, 0.4, 2.4, 2);   // starlight, falling on her
-  glow.position.y = 2.1;
-  g.add(glow);
   g.userData.roseHead = flower.userData.roseHead;
-  g.userData.glow = glow;
   g.scale.setScalar(ROSE_LANDMARK_SCALE);
   placeOnSphere(g, NORTH_POLE, 0);
+  // Starlight, falling on her by day and night.
+  g.userData.glow = { at: g.localToWorld(new THREE.Vector3(0, 1.5, 0)), reach: 1.5, color: 0xfff3da, power: 0.4, always: true };
   scene.add(g);
   registerSurfaceCollider(NORTH_POLE, 0.72 * ROSE_LANDMARK_SCALE / R, 'pole-rose');
   return g;
@@ -3766,7 +3765,7 @@ function syncAgentHomeStatusVisuals() {
       signature.glowMaterial.emissiveIntensity = statusLit ? 0.86 : 0.44;
     }
     const beam = home.userData.lighthouseBeam;
-    if (beam) beam.visible = a.key === 'argos' && isWorkingStatus(a.status.state);
+    if (beam) beam.userData.working = a.key === 'argos' && isWorkingStatus(a.status.state);
   }
   syncOpsBeaconStatusVisuals();
 }
@@ -5032,6 +5031,50 @@ function updateNPCs(dt) {
   }
 }
 
+// Everything that shines on the ground around it at night. The list follows the
+// props, so a lamp or a house moved in the editor takes its light along.
+const HOME_LIGHT = { reach: 2.7, color: 0xffb35c, power: 1.05 };
+const PROP_LIGHTS = {
+  streetLamp: { height: 1.25, reach: 2.3, color: 0xffbf70, power: 1.15 },
+  islandMooring: { height: 0.8, reach: 1.7, color: 0xffb765, power: 0.8 },
+  opsBeacon: { height: 1.1, reach: 2.5, color: 0x8fe9df, power: 0.75 },
+  civicPavilion: { height: 1.0, reach: 1.8, color: 0xffbf70, power: 0.8 },
+};
+const nightLights = [], lampPoint = new THREE.Vector3();
+let nightLightsAt = -Infinity;
+function gatherNightLights() {
+  nightLights.length = 0;
+  for (const { mesh, data } of editables) {
+    const place = (x, y, z, light) => nightLights.push({ ...light, at: mesh.localToWorld(new THREE.Vector3(x, y, z)) });
+    mesh.updateWorldMatrix(true, false);
+    if (HOME_PROP_TYPES.has(data.type)) {
+      const door = mesh.userData.doorOffset;
+      place(door?.x ?? 0, 1.1, (door?.z ?? 1) * 0.95, HOME_LIGHT);
+      if (data.type === 'lighthouse') place(0, 3.8, 0, { reach: 5.4, color: 0xffd58a, power: 0.62 });
+    } else if (PROP_LIGHTS[data.type]) place(0, PROP_LIGHTS[data.type].height, 0, PROP_LIGHTS[data.type]);
+  }
+  nightLights.push(...nature.nightLights, poleRose.userData.glow);
+}
+const visitorLantern = { at: new THREE.Vector3(), reach: 1.25, color: 0xffcf94, power: 0.42 };
+const lighthouseSweep = { at: new THREE.Vector3(), reach: 2.1, color: 0xffe3a0, power: 0.85 };
+function updateNightLights(t, day) {
+  if (t - nightLightsAt > 0.5 || t < nightLightsAt) { nightLightsAt = t; gatherNightLights(); }
+  const beam = ARGOS_AGENT?.home?.mesh?.userData?.lighthouseBeam, night = lampStrength(day), lights = [...nightLights];
+  if (experienceMode === 'explore' && player.visible) {   // enough to see one's own steps by
+    visitorLantern.at.copy(player.position).multiplyScalar(1 + 0.7 / player.position.length());
+    lights.unshift(visitorLantern);
+  }
+  if (beam) {
+    beam.visible = night > 0.02 || !!beam.userData.working;
+    beam.children[0].material.opacity = beam.userData.working ? 0.42 : 0.34 * night;
+    if (beam.visible) {   // the spot it throws on the water, some way out from the tower
+      beam.localToWorld(lampPoint.set(0, 0, 4.2)).normalize();
+      lights.unshift({ ...lighthouseSweep, at: lampPoint.clone().multiplyScalar(PLANET_R + 0.5) });
+    }
+  }
+  shineLights(lights, { day, time: t, calm: reducedMotionQuery.matches });
+}
+
 // Sparse ambient motion keeps the diorama alive even when every agent is
 // idle. Wind and precipitation come from the same weather state as the sky;
 // only soft harbor materials move, so paths and clickable buildings stay calm.
@@ -5041,6 +5084,7 @@ function updateAmbientScene(t, atmosphere = {}) {
   const day = THREE.MathUtils.clamp(Number(atmosphere.day) || 0, 0, 1);
   const clock = new Date(Date.now() + DEV_TIME_SHIFT_MS);
   lightLanterns(day);
+  updateNightLights(t, day);
   for (const item of editables) {
     const root = item.mesh;
     if (!root.visible) continue;
@@ -5132,7 +5176,7 @@ function updateAmbientScene(t, atmosphere = {}) {
   if (poleRose.visible) {
     const rosePulse = 0.5 + Math.sin(t * 1.35) * 0.5;
     poleRose.userData.roseHead.rotation.y = Math.sin(t * 0.38) * 0.12;
-    poleRose.userData.glow.intensity = 0.34 + rosePulse * 0.12 + polaris.arrival * 0.5;
+    poleRose.userData.glow.power = 0.30 + rosePulse * 0.10 + polaris.arrival * 0.4;
   }
 }
 
@@ -5937,10 +5981,10 @@ function animate(dt, elapsed, now) {
   updateLandmarkCompass(now);
   updateWorldLabels();
 
-  // Argos's lighthouse works as a live status landmark: the gold beam only
-  // sweeps the cape while Argos is actively working.
+  // The lighthouse sweeps the harbour every night. By day its beam means
+  // that Argos is at work.
   const argosBeam = ARGOS_AGENT?.home?.mesh?.userData?.lighthouseBeam;
-  if (argosBeam?.visible) argosBeam.rotation.y += dt * (0.58 + atmosphere.wind * 0.34);
+  if (argosBeam?.visible && !reducedMotionQuery.matches) argosBeam.rotation.y += dt * (0.40 + atmosphere.wind * 0.2);
 
   if (!webglContextLost) {
     performanceGovernor.beforeRender(dt);
@@ -8066,10 +8110,10 @@ if (URL_PARAMS.has('dev')) {
         stages.landAtFarPier = disembarkBoat({ notify: false });
         if (!stages.landAtFarPier) return { pass: false, stages, reason: 'far-landing-blocked' };
         const landing = playerDir.clone();
-        const jarvis = AGENTS.find((agent) => agent.key === 'jarvis')?.home;
-        const door = homeDoorDir(jarvis);
+        const lighthouse = ARGOS_AGENT?.home;
+        const door = homeDoorDir(lighthouse);
         if (!door) return { pass: false, stages, reason: 'far-door-missing' };
-        const entrance = shiftSurfaceDir(door, propFacing(jarvis.dir, jarvis.data.yaw || 0), 0.04);
+        const entrance = shiftSurfaceDir(door, propFacing(lighthouse.dir, lighthouse.data.yaw || 0), 0.04);
         const footRoute = findSurfaceRoute(playerDir, entrance, onFoot);
         stages.walkToFarDoor = travel(footRoute) && playerDir.arcTo(door) < 0.18;
         stages.returnToFarPier = stages.walkToFarDoor && travel([...footRoute].reverse())
@@ -8414,8 +8458,7 @@ if (URL_PARAMS.has('dev')) {
       const original = { player: playerDir.clone(), forward: playerForward.clone(), camera: camDir.clone(),
         safe: lastSafePlayerDir.clone(), mode: experienceMode, blocked: playerBlockedFor };
       const homes = [];
-      const streets = editablePaths.filter((p) => ['road', 'lane'].includes(p.data.type)
-        && p.data.dirs.some((n) => n.y > 0)).map((p) => splineDirs(p.data.dirs, { step: 0.025 }).dirs);
+      const streets = editablePaths.filter((p) => ['road', 'lane'].includes(p.data.type)).map((p) => splineDirs(p.data.dirs, { step: 0.025 }).dirs);
       const allowed = (dir) => playerSurfaceAllowed(dir, false) && hasSurfaceClearance(dir, PLAYER_CLEARANCE_RADIUS);
       const walk = (points) => walkSurfaceRoute(points, {
         getPosition: () => playerDir, move: tryMovePlayerOnSurface, allowed,
@@ -8423,7 +8466,7 @@ if (URL_PARAMS.has('dev')) {
       try {
         experienceMode = 'explore';
         commitPlayerSurfaceDirection(DEFAULT_PLAYER_SPAWN_DIR);
-        for (const agent of AGENTS.filter((a) => a.home?.data.type === 'cottage')) {
+        for (const agent of AGENTS.filter((a) => HOME_PROP_TYPES.has(a.home?.data.type))) {
           const door = homeDoorDir(agent.home);
           const link = drivewayConnections.find((entry) => entry.home === agent.home);
           if (!door || !link) { homes.push({ key: agent.key, pass: false, reason: 'missing-driveway' }); break; }
@@ -8436,7 +8479,7 @@ if (URL_PARAMS.has('dev')) {
             pass: reachedDoor && !!back?.pass && playerDir.arcTo(DEFAULT_PLAYER_SPAWN_DIR) < 0.01 });
           if (!homes.at(-1).pass) break;
         }
-        return { routing: 'authored-streets', homes, pass: homes.length === 5 && homes.every((home) => home.pass) };
+        return { routing: 'authored-streets', homes, pass: homes.length === 6 && homes.every((home) => home.pass) };
       } finally {
         playerDir.copy(original.player); playerForward.copy(original.forward); camDir.copy(original.camera);
         lastSafePlayerDir.copy(original.safe); experienceMode = original.mode; playerBlockedFor = original.blocked;
@@ -8558,7 +8601,7 @@ if (URL_PARAMS.has('dev')) {
         && window.devPlanet.layoutAudit().status === 'ready'
         && window.devPlanet.townWalkability().pass
         && coverage.waterPercent >= 6
-        && coverage.waterPercent <= 25
+        && coverage.waterPercent <= 30
         && waterAccess.pass
         && boatLifecycle.pass
         && marineEnvironment.pass

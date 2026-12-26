@@ -3,14 +3,15 @@
 //   - the rose stands exactly on the north pole, under Polaris
 //   - the six homes are spread over every side of the planet, each in its own region
 //   - two roads run all the way around: the world road (east-west, past the four
-//     cottages of the middle latitudes) and the pole road (rose - plaza - lighthouse -
+//     cottages of the middle latitudes) and the pole road (rose - plaza - harbour coast -
 //     south pole - back over the mountains to the rose); they cross at the plaza
-//   - water shapes the land: the harbour sea wraps the lighthouse cape, a second sea lies
-//     behind the forest, and rivers run down to both from ponds, a lake and the snow
+//   - water shapes the land: the lighthouse has an island of its own in the harbour sea,
+//     reached over a long bridge or by boat; a second sea lies behind the forest, a bay on
+//     the far side, and rivers run down to them under the bridges of both roads
 //
 // Longitude 0 faces the opening camera and longitude grows to the right (east).
 // Everything here is plain data so terrain, nature and layout agree with each other.
-import { PLANET_RADIUS } from './world-scale.js?v=160';
+import { PLANET_RADIUS } from './world-scale.js?v=161';
 
 const DEG = Math.PI / 180;
 const unit = ([x, y, z]) => {
@@ -55,7 +56,7 @@ export const HOMES = Object.freeze({
   rodi: { at: place(45, -43), faces: place(30, -25) },      // meadow
   jarvis: { at: place(27, 61), faces: place(12, 49) },      // red canyon
   yul: { at: place(-11, -60), faces: place(-5, -40) },      // pine forest
-  argos: { at: place(-40, 18), faces: place(-36, 3) },      // lighthouse on the cape
+  argos: { at: place(-33, 42.5), faces: place(-34.5, 24) }, // lighthouse on its island
   ludwig: { at: place(38, 166), faces: place(19, 170) },    // snow mountains
   anne: { at: place(-20, -143), faces: place(0, -148) },    // blossom meadow
 });
@@ -80,17 +81,21 @@ export const REGIONS = Object.freeze([
 // [center, radius in degrees]
 export const SEAS = Object.freeze([
   [place(-20, 50), 28],            // harbour sea, in front and to the right
-  [place(-20, 92), 25],
+  [place(-22, 92), 28],
   [place(-10, 122), 13],
-  [place(-51, 46), 19],            // round the cape, so the lighthouse stands over open water
+  [place(-53, 50), 22],            // south and west of the lighthouse, so it stands on an island
   [place(-57.5, 27.5), 13.4],
-  [place(-38, -108), 20],          // western sea, below Anne's lookout
+  [place(-34, 18.5), 8.5],
+  [place(-37, -107), 22],          // western sea, below Anne's lookout
+  [place(-57, -118), 12.5],
+  [place(-45, 150), 17.5],           // the quiet bay on the far side
+  [place(-14, -20), 7.2],          // pond in the crook of the forest lane
   [place(20, -112), 11],           // forest lake
   [place(28, 27), 7],              // spring pond above the stream
   [place(57, -76), 6.5],           // the windmill's pond
   [place(45, 119), 5],             // snow water
 ]);
-export const ISLETS = Object.freeze([[place(-19, 80), 6.5], [place(-43, -100.5), 5.5]]);
+export const ISLETS = Object.freeze([[place(-34, 39.5), 13.5], [place(-19, 80), 6.5], [place(-43, -100.5), 5.5]]);
 // Streams: [points, half width in degrees]
 export const STREAMS = Object.freeze([
   [[place(28, 27), place(19, 29), place(10, 27), place(0, 30), place(-10, 38)], 3.7],
@@ -99,6 +104,11 @@ export const STREAMS = Object.freeze([
   [[place(20, -112), place(8, -108), place(-4, -111), place(-14, -107), place(-26, -108)], 3.5],
   // Snow water, down the border of the mountains and the canyon to the harbour sea.
   [[place(45, 119), place(35, 122), place(27, 117), place(14, 119), place(4, 116), place(-8, 121)], 2.8],
+  // From the pond under the harbour road, in full view of the plaza.
+  [[place(-14, -20), place(-19, -9), place(-18, 3), place(-21, 14), place(-24, 25)], 3],
+  // Straits that join the far bay to the seas on either side of it.
+  [[place(-43, 150), place(-37, 131), place(-27, 113), place(-20, 100)], 3.4],
+  [[place(-43, 150), place(-47, 172), place(-46, -163), place(-49, -144), place(-52, -122)], 3.2],
 ]);
 
 // Where a street crosses a stream: [place, point the street runs towards, length]
@@ -106,6 +116,9 @@ export const BRIDGES = Object.freeze([
   [place(10, 27.3), place(11, 38), 2.0],
   [place(5.4, -109.2), place(7, -100), 1.9],
   [place(19.8, 118), place(19, 122), 1.8],
+  [place(-18, 2.9), place(-28, 3), 1.7],
+  [place(-46.3, -162.8), place(-54, -161), 1.7],
+  [place(-34.5, 17), place(-34.5, 24), 2.6],     // out to the lighthouse
 ]);
 
 // ---- Landmarks that belong to the scenery ----------------------------------
@@ -187,15 +200,17 @@ export const STREETS = Object.freeze([
   ['road', WORLD_ROAD], ['road', ROSE_ROAD], ['road', SOUTH_ROAD], ['road', NORTH_PASS],
   ['lane', [place(50, 0), place(41, -13), place(30, -22), place(19, -27), place(12, -28)]],     // past Rodi's meadow
   ['lane', [place(10, -52), place(3, -43), place(-6, -39), place(-17, -39), place(-27, -33), place(-32, -18), place(-32, 3)]],   // forest lane
+  ['lane', [place(-33, 2.5), place(-34.3, 10), place(-34.5, 17), place(-34.5, 24), place(-34, 28)]],   // over the sea to the lighthouse
 ]);
 
 // ---- Harbour ---------------------------------------------------------------
 export const HARBOUR = Object.freeze({
-  pier: [place(-29, 16.5), place(-27, 25), place(-24.5, 33)],
-  boat: place(-16.5, 38),
-  mooring: place(-17, 37.5),                       // open water beside the pier end
-  farPier: [place(9, 57), place(2, 57), place(-5, 57)],
-  farMooring: place(-9.5, 64),
+  // The boat waits at the canyon pier, a short walk from the plaza, and crosses to the lighthouse.
+  pier: [place(9, 57), place(2, 57), place(-5, 57)],
+  boat: place(-9, 52),
+  mooring: place(-9.5, 64),                        // open water beside the pier end
+  farPier: [place(-24.5, 37.5), place(-19.5, 35), place(-14.5, 32.5)],
+  farMooring: place(-12, 38.5),
 });
 
 // How each home looks; the house models themselves are chosen by owner.
@@ -214,7 +229,7 @@ export function composePlanet() {
   const homes = Object.entries(HOMES).map(([ownerKey, home]) => ({
     ...HOME_LOOKS[ownerKey], ownerKey, n: home.at, yaw: yawTowards(home.at, home.faces),
   }));
-  const [world, rose, south, pass, meadowLane, forestLane] = STREETS.map(([, n]) => n);
+  const [world, rose, south, pass, meadowLane, forestLane, islandLane] = STREETS.map(([, n]) => n);
   return [
     { kind: 'path', type: 'seaRing', n: [place(-24, 61), place(-20, 97)] },
     ...street('road', 'planet.world-road', world),
@@ -223,10 +238,11 @@ export function composePlanet() {
     ...street('road', 'planet.north-pass', pass, 'ludwig'),
     ...street('lane', 'rodi.meadow-lane', meadowLane, 'rodi'),
     ...street('lane', 'yul.forest-lane', forestLane, 'yul'),
+    ...street('lane', 'argos.island-lane', islandLane, 'argos'),
     { kind: 'path', type: 'road', id: 'core.promenade', districtId: 'core', n: circleAround(PLAZA.at, PLAZA.radius, 40) },
     { kind: 'path', type: 'streetEdge', id: 'core.plaza-edge', districtId: 'core', n: circleAround(PLAZA.at, PLAZA.radius, 40) },
-    { kind: 'path', type: 'deck', id: 'argos.pier', districtId: 'argos', n: HARBOUR.pier },
-    { kind: 'path', type: 'deck', id: 'jarvis.pier', districtId: 'jarvis', n: HARBOUR.farPier },
+    { kind: 'path', type: 'deck', id: 'jarvis.pier', districtId: 'jarvis', n: HARBOUR.pier },
+    { kind: 'path', type: 'deck', id: 'argos.pier', districtId: 'argos', n: HARBOUR.farPier },
     prop('opsBeacon', PLAZA.at, { scale: 0.68 }),
     ...homes,
     prop('resultBoard', place(25.5, 10.5), { yaw: yawTowards(place(25.5, 10.5), PLAZA.at), scale: 0.62 }),
@@ -240,7 +256,7 @@ export function composePlanet() {
     prop('islandMooring', HARBOUR.farPier[2], { yaw: yawTowards(HARBOUR.farPier[2], HARBOUR.farPier[1]), scale: 0.8 }),
     prop('fishingBoat', HARBOUR.boat, { color: 0x6b9fbd, yaw: 1.2, scale: 1.3 }),
     prop('harborBuoy', place(-7, 45), { scale: 0.9 }),
-    prop('channelBeacon', place(-34, 52), { color: 0xe5b94f, scale: 0.96 }),
+    prop('channelBeacon', place(-43, 68), { color: 0xe5b94f, scale: 0.96 }),
     prop('cargoFerry', place(-16, 103), { color: 0xd98267, yaw: 1.7, scale: 0.9 }),
     prop('windLookout', place(-36, -140), { yaw: yawTowards(place(-36, -140), place(-38, -108)) }),
   ];
