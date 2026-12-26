@@ -33,6 +33,6 @@
   "homepageUrl": "",
   "developer": { "name": { "ko": "한들", "en": "Handul" }, "url": "https://github.com/Handul7" },
   "githubUrl": "https://github.com/Handul7/mini-planet",
-  "rights": { "ko": "캐릭터와 이야기 © 2026 한들", "en": "Characters and stories © 2026 Handul" },
+  "rights": { "ko": "캐릭터와 이야기 © 2026 한들 · CC BY 4.0", "en": "Characters and stories © 2026 Handul · CC BY 4.0" },
   "ownerUrl": ""
 }

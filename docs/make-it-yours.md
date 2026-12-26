@@ -47,7 +47,7 @@ npm start
 - `key`는 집의 자리입니다. 이름처럼 바꾸면 집을 찾지 못합니다. `name`과 `kor`를 고치세요.
 - `visual`이 모습을 정합니다. `style`은 `villager`로 두고, `figure`(`boy`, `girl`)와 `outfit`(`traveller` 여행자, `modern` 현대, `fantasy` 판타지, `pilot` 비행사)을 고르세요. 옷과 깃발은 `color` 색입니다.
 - `greeting`은 손님이 가까이에서 인사했을 때의 답입니다. `gesture`는 `wave`(손 흔들기), `bow`(꾸벅), `hop`(폴짝), `spin`(빙글), `clap`(짝짝), `dance`(덩실) 중 하나이고, `lines`를 차례로 말합니다. `{name}`은 손님 이름으로 바뀝니다.
-- 다른 `style`은 로디를 비롯한 원래 여섯 캐릭터의 모습입니다. 한들의 창작물이라 허락 없이 쓸 수 없습니다([캐릭터 권리](../LICENSE-CHARACTERS.md)). 나만의 캐릭터는 `art/people/visitor.py`를 본떠 만들 수 있습니다.
+- 다른 `style`은 로디를 비롯한 원래 여섯 캐릭터의 모습입니다. 한들의 창작물이며, [출처를 적으면](../LICENSE-CHARACTERS.md) 쓸 수 있습니다. 나만의 캐릭터는 `art/people/visitor.py`를 본떠 만들 수 있습니다.
 
 | `key` | 자리 |
 |-------|------|
@@ -117,5 +117,5 @@ npm run check
 - `_`로 시작하는 항목은 메모입니다. 공개되지 않습니다.
 - `tests/my-planet.test.mjs`는 원래 주인의 내용만 확인하는 검사라 `npm run starter`가 지웁니다.
 - 주민의 상태는 샘플입니다. 실제 에이전트 연결은 아직 준비 중입니다.
-- 코드와 풍경, 소품, 손님, 빈집, 등대, 예시 행성은 [MIT 라이선스](../LICENSE)입니다. 저작권 표시를 남겨 주세요. 여섯 캐릭터와 그 이야기, 집은 MIT가 아닙니다([자세히](../LICENSE-CHARACTERS.md)).
+- 코드와 풍경, 소품, 손님, 빈집, 등대, 예시 행성은 [MIT 라이선스](../LICENSE)입니다. 저작권 표시를 남겨 주세요. 여섯 캐릭터와 그 이야기, 집은 [출처를 적으면](../LICENSE-CHARACTERS.md) 쓸 수 있습니다(CC BY 4.0).
 - 날씨는 [Open-Meteo](https://open-meteo.com/)의 무료 주소에서 옵니다. 상업용 사이트라면 그곳의 이용 조건을 먼저 확인하세요.

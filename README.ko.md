@@ -1,5 +1,7 @@
 <p align="center"><img src="docs/images/banner.ko.webp" alt="Mini Planet: 걸어서 둘러보는 종이 행성" width="100%"></p>
 
+<h1 align="center"><img src="docs/images/icon.webp" width="40" align="top" alt=""> 미니플래닛</h1>
+
 <p align="center">브라우저에서 걸어 다니는 작은 종이 행성입니다. 지역마다 숨은 이야기를 읽고,<br>집의 문을 열면 프로젝트가 나옵니다.</p>
 
 <p align="center"><a href="README.md">English</a> · <b>한국어</b></p>
@@ -7,7 +9,7 @@
 <p align="center">
   <a href="https://handul.dev/"><img alt="handul.dev에서 보기" src="https://img.shields.io/badge/live-handul.dev-c0584f?style=flat-square"></a>
   <a href="LICENSE"><img alt="코드: MIT" src="https://img.shields.io/badge/code-MIT-4c8a52?style=flat-square"></a>
-  <a href="LICENSE-CHARACTERS.md"><img alt="캐릭터: 모든 권리 보유" src="https://img.shields.io/badge/characters-all_rights_reserved-4b4a86?style=flat-square"></a>
+  <a href="LICENSE-CHARACTERS.md"><img alt="캐릭터: CC BY 4.0" src="https://img.shields.io/badge/characters-CC_BY_4.0-4b4a86?style=flat-square"></a>
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-r160-31405f?style=flat-square">
   <img alt="설치할 패키지 없음" src="https://img.shields.io/badge/npm_install-not_needed-31405f?style=flat-square">
 </p>
@@ -73,7 +75,7 @@ npm start
 ## 라이선스
 
 - **코드, 풍경, 소품, 여행자, 예시 행성:** [MIT](LICENSE)
-- **여섯 주민과 그 이야기, 모습, 집, 이들이 나오는 그림**(`docs/images` 포함): © 2026 한들, 모든 권리를 보유합니다. [LICENSE-CHARACTERS.md](LICENSE-CHARACTERS.md)를 보세요.
+- **여섯 주민과 그 이야기, 모습, 집, 이들이 나오는 그림**(`docs/images` 포함): © 2026 한들. [출처를 적으면](LICENSE-CHARACTERS.md) 자유롭게 쓸 수 있습니다(CC BY 4.0).
 - Three.js(MIT)와 Nunito(OFL)는 각자의 라이선스를 따릅니다.
 
 첫 화면의 흐름은 [messenger.abeto.co](https://messenger.abeto.co)를 참고했습니다. 날씨는 [Open-Meteo](https://open-meteo.com/)에서 가져옵니다.

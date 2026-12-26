@@ -1,5 +1,7 @@
 <p align="center"><img src="docs/images/banner.webp" alt="Mini Planet: a paper planet you can walk around" width="100%"></p>
 
+<h1 align="center"><img src="docs/images/icon.webp" width="40" align="top" alt=""> Mini Planet</h1>
+
 <p align="center">A small folded-paper planet in the browser. Walk around it, read the stories left in each region,<br>and open a project at every door.</p>
 
 <p align="center"><b>English</b> · <a href="README.ko.md">한국어</a></p>
@@ -7,7 +9,7 @@
 <p align="center">
   <a href="https://handul.dev/en/"><img alt="Live at handul.dev" src="https://img.shields.io/badge/live-handul.dev-c0584f?style=flat-square"></a>
   <a href="LICENSE"><img alt="Code: MIT" src="https://img.shields.io/badge/code-MIT-4c8a52?style=flat-square"></a>
-  <a href="LICENSE-CHARACTERS.md"><img alt="Characters: all rights reserved" src="https://img.shields.io/badge/characters-all_rights_reserved-4b4a86?style=flat-square"></a>
+  <a href="LICENSE-CHARACTERS.md"><img alt="Characters: CC BY 4.0" src="https://img.shields.io/badge/characters-CC_BY_4.0-4b4a86?style=flat-square"></a>
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-r160-31405f?style=flat-square">
   <img alt="No dependencies to install" src="https://img.shields.io/badge/npm_install-not_needed-31405f?style=flat-square">
 </p>
@@ -73,7 +75,7 @@ Run `npm run check` before sending a change. It checks the settings, the code an
 ## License
 
 - **Code, landscape, props, the traveller and the starter planet:** [MIT](LICENSE)
-- **The six residents, their stories, looks and homes, and the pictures that show them** (including those in `docs/images`): © 2026 Handul, all rights reserved. See [LICENSE-CHARACTERS.md](LICENSE-CHARACTERS.md).
+- **The six residents, their stories, looks and homes, and the pictures that show them** (including those in `docs/images`): © 2026 Handul, free to use with a credit under [CC BY 4.0](LICENSE-CHARACTERS.md).
 - Three.js (MIT) and Nunito (OFL) keep their own licenses.
 
 The browsing rhythm of the start screen was informed by [messenger.abeto.co](https://messenger.abeto.co). Weather comes from [Open-Meteo](https://open-meteo.com/).

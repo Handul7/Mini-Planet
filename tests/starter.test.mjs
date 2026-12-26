@@ -29,7 +29,7 @@ test('the starter planet builds on its own, with nothing of this one on it', { s
     run('scripts/build-site.mjs');
     run('scripts/validate-site-artifact.mjs', '_site');
 
-    // The characters of this planet are not for others (LICENSE-CHARACTERS.md): the starter has plain residents and pictures of its own.
+    // The characters of this planet need a credit (LICENSE-CHARACTERS.md): the starter has plain residents and pictures of its own.
     const roster = JSON.parse(readFileSync(join(copy, 'config/agents.json'), 'utf8')).agents;
     assert.ok(roster.every(({ visual }) => visual.style === 'villager'));
     for (const picture of ['assets/home/planet-cover.webp', 'assets/home/guide-face.webp', 'assets/social/og-image.png']) assert.ok(existsSync(join(root, 'examples/starter', picture)), picture);

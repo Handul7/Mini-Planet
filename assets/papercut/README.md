@@ -2,7 +2,7 @@
 
 Code-native paper used directly by the browser, covered by the repository MIT
 license. The six residents
-and their homes are not (`LICENSE-CHARACTERS.md`). The homes, people, plants, and props are folded in Blender instead; see
+and their homes need a credit (CC BY 4.0, `LICENSE-CHARACTERS.md`). The homes, people, plants, and props are folded in Blender instead; see
 [`art/README.md`](../../art/README.md).
 
 ## What is here
