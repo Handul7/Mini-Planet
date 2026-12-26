@@ -73,7 +73,8 @@ test('every text of this planet has its English', () => {
 test('the start screen says that the agents\' work is a sample', () => assert.match(read('index.html'), /data-site="menu\.agents\.note">[^<]*샘플/));
 
 test('the characters stay with their owner, and the visitor finds who made the planet', () => {
-  assert.match(read('LICENSE'), /except the characters[\s\S]*LICENSE-CHARACTERS\.md[\s\S]*MIT License/);
+  assert.match(read('LICENSE'), /^MIT License\n/);   // unchanged text, so that GitHub names it
+  assert.match(read('LICENSE-CHARACTERS.md'), /CC BY 4\.0[\s\S]*not under the MIT License/);
   const rights = read('LICENSE-CHARACTERS.md');
   for (const { key, kor, name } of agents) { assert.ok(rights.includes(kor) && rights.includes(name), kor); assert.ok(rights.includes(`${key}.py`), key); }
   for (const page of ['index.html', 'en/index.html']) {

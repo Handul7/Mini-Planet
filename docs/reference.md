@@ -326,6 +326,7 @@ The home-based exhibition direction is recorded in
 ├── .github/workflows/
 │   └── deploy.yml          # GitHub Pages auto-deploy
 ├── LICENSE                 # MIT, for the code
+├── THIRD_PARTY.md          # Three.js and Nunito
 ├── LICENSE-CHARACTERS.md   # the six residents: CC BY 4.0, free with a credit
 └── README.md
 ```

@@ -1,13 +1,6 @@
-The MIT License below covers the code of Mini Planet and everything else in this
-repository, except the characters, their stories, looks and homes, the pictures
-that show them, and Handul's own name and introductions. Those are listed in
-LICENSE-CHARACTERS.md: the characters may be used with a credit (CC BY 4.0).
-Three.js (vendor/three) and the Nunito font (assets/fonts) keep their own
-licenses.
-
 MIT License
 
-Copyright (c) 2026 Handul
+Copyright (c) 2026 Handul (https://github.com/Handul7)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
