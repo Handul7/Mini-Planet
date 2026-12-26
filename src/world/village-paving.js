@@ -1,4 +1,5 @@
 import * as THREE from '../../vendor/three/build/three.module.min.js';
+import { mergeGeometries } from '../../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // Broad, low-contrast paper stones. One vertex-colored mesh per surface keeps
 // the pattern inexpensive and avoids tiny shadow-casting details that shimmer.
@@ -47,8 +48,8 @@ export function makeStreetPavers(points, { radius, terrainRadius, splineDirs, ma
   const builder = pavingBuilder(materialFactory, terrainRadius, lift, color);
   if (dirs.length < 2) return builder.finish('street');
   const distances = [0];
-  for (let i = 1; i < dirs.length; i++) distances.push(distances.at(-1) + dirs[i - 1].angleTo(dirs[i]) * radius);
-  const total = distances.at(-1);
+  for (let i = 1; i < dirs.length; i++) distances.push(distances[i - 1] + dirs[i - 1].angleTo(dirs[i]) * radius);
+  const total = distances[distances.length - 1];
   // Very long imported paths retain their base surface without excessive detail.
   if (total > 80) return builder.finish('street');
   const sample = (distance) => {
@@ -110,4 +111,63 @@ export function makePlazaPavers(center, rim, { radius, terrainRadius, materialFa
     }
   }
   return builder.finish('plaza');
+}
+
+// ---- Kerbs along both sides of a street ----
+function offsetPath(points, worldOffset, radius, closed = false) {
+  return points.map((dir, index) => {
+    const last = points.length - 1;
+    const previous = points[closed && index === 0 ? last - 1 : Math.max(0, index - 1)];
+    const next = points[closed && index === last ? 1 : Math.min(last, index + 1)];
+    const forward = next.clone().sub(previous);
+    forward.sub(dir.clone().multiplyScalar(forward.dot(dir))).normalize();
+    const side = new THREE.Vector3().crossVectors(dir, forward).normalize();
+    return dir.clone().add(side.multiplyScalar(worldOffset / radius)).normalize();
+  });
+}
+
+export function splitBoundaryRuns(points, isOpening) {
+  const runs = [];
+  let run = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i], b = points[i + 1];
+    const midpoint = a.clone().add(b).normalize();
+    if (isOpening(a) || isOpening(b) || isOpening(midpoint)) {
+      if (run.length >= 2) runs.push(run);
+      run = [];
+    } else {
+      if (!run.length) run.push(a);
+      run.push(b);
+    }
+  }
+  if (run.length >= 2) runs.push(run);
+  return runs;
+}
+
+export function makeStreetEdges(points, {
+  radius,
+  roadWidth,
+  splineDirs,
+  makeSurfaceRibbon,
+  materialFactory,
+  isOpening = () => false,
+}) {
+  const { dirs: curve, closed } = splineDirs(points, { step: 0.012 });
+  if (closed && curve.length) curve.push(curve[0].clone());
+  const edgeOffset = roadWidth * 0.57;
+  const left = offsetPath(curve, edgeOffset, radius, closed);
+  const right = offsetPath(curve, -edgeOffset, radius, closed);
+  const runs = [...splitBoundaryRuns(left, isOpening), ...splitBoundaryRuns(right, isOpening)];
+  const baseMaterial = materialFactory(0xa8b3ac);
+  const topMaterial = materialFactory(0xe8e1cf);
+  const group = new THREE.Group();
+  for (const [material, width, lift] of [[baseMaterial, 0.11, 0.171], [topMaterial, 0.055, 0.186]]) {
+    const geometries = runs.map((run) => makeSurfaceRibbon(run, { width, lift, material }).geometry);
+    if (!geometries.length) { material.dispose(); continue; }
+    const mesh = new THREE.Mesh(mergeGeometries(geometries, false), material);
+    geometries.forEach((geometry) => geometry.dispose());
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  return group;
 }

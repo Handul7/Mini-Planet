@@ -1,12 +1,13 @@
+import { t, localize } from './lang.js?v=164';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 import { mergeGeometries } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { guessPlace, askPlace } from './place.js?v=163';
-import { WEATHER_PRESETS, weatherFactors, localClock, localSeason, solarState, zoneOffsetMs } from './climate-model.js?v=163';
-import { createWeatherStore } from './weather-store.js?v=163';
+import { guessPlace, askPlace } from './place.js?v=164';
+import { WEATHER_PRESETS, weatherFactors, localClock, localSeason, solarState, zoneOffsetMs } from './climate-model.js?v=164';
+import { createWeatherStore } from './weather-store.js?v=164';
 import { createClimateControls } from './climate-controls.js?v=114';
 import { createSnow } from './snow.js?v=114';
-import { createConstellations, skyMoment, skyPlace, highestTonight } from './constellations.js?v=163';
-import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=163';
+import { createConstellations, skyMoment, skyPlace, highestTonight } from './constellations.js?v=164';
+import { SEASON_SURFACES, setSurfaceSeason, setSurfaceWeather } from './seasonal-surfaces.js?v=164';
 
 /**
  * Owns every atmospheric concern: sky dome, stars, clouds, rain, lighting,
@@ -42,8 +43,8 @@ export function createSkySystem({
   const sunDir = sun.position.clone().normalize();
   const celestial = createCelestialBodies(scene, sunDir);
 
-  let weatherPreset = Object.hasOwn(WEATHER_PRESETS, devWeatherPreset) ? devWeatherPreset : '';
-  let seasonPreset = Object.hasOwn(SEASON_SURFACES, devSeasonPreset) ? devSeasonPreset : '';
+  let weatherPreset = Object.prototype.hasOwnProperty.call(WEATHER_PRESETS, devWeatherPreset) ? devWeatherPreset : '';
+  let seasonPreset = Object.prototype.hasOwnProperty.call(SEASON_SURFACES, devSeasonPreset) ? devSeasonPreset : '';
   // The visitor's own city gives the weather, the hour and the season of the whole planet.
   let place = devPlace ?? guessPlace(), placeKnown = !!devPlace;
   let storage;
@@ -129,17 +130,21 @@ export function createSkySystem({
     if (tempEl) tempEl.textContent = !weatherPreset && current ? Math.round(current.temperature_2m) + '°' : '--°';
     if (timeEl) {
       timeEl.textContent = clock.time;
-      timeEl.title = `${place.name} 시각`;
+      timeEl.title = t`${place.name} 시각`;
     }
-    const source = weatherPreset ? '연출 날씨' : entry.source === 'live' ? '실제 날씨'
-      : entry.source === 'cached' ? '최근 저장 날씨' : '날씨 연결 대기 · 기본 하늘';
+    const source = weatherPreset ? t('연출 날씨') : entry.source === 'live' ? t('실제 날씨')
+      : entry.source === 'cached' ? t('최근 저장 날씨') : t('날씨 연결 대기 · 기본 하늘');
     const temperature = !weatherPreset && current ? ` · ${Math.round(current.temperature_2m)}°C` : '';
-    const status = `${place.name}${temperature} · ${source}\n${SEASON_SURFACES[season].label} · ${seasonPreset ? '선택한 계절' : '접속 지역 달력 기준'}`;
+    const status = `${place.name}${temperature} · ${source}\n${SEASON_SURFACES[season].label} · ${seasonPreset ? t('선택한 계절') : t('접속 지역 달력 기준')}`;
     if (climateStatus) climateStatus.textContent = status;
     const seasonChip=document.getElementById('seasonChip');
-    if (seasonChip) seasonChip.textContent = `${place.name} · ${SEASON_SURFACES[season].label}`;
+    if (seasonChip) {
+      seasonChip.innerHTML = '<span></span><span></span>';   // the city may be cut short where there is little room, the season goes first
+      seasonChip.firstChild.textContent = place.name;
+      seasonChip.lastChild.textContent = ` · ${SEASON_SURFACES[season].label}`;
+    }
     const toggle = document.getElementById('climateToggle');
-    if (toggle) toggle.title = `${status}\n${weatherPreset || current ? description : '날씨 정보 없음'}`;
+    if (toggle) toggle.title = `${status}\n${weatherPreset || current ? description : t('날씨 정보 없음')}`;
   }
 
   function activeWeatherFactors() {
@@ -394,8 +399,8 @@ export function createSkySystem({
   const preferences = createClimateControls({
     weather: weatherPreset, season: seasonPreset,
     onChange(next) {
-      weatherPreset = Object.hasOwn(WEATHER_PRESETS, next.weather) ? next.weather : '';
-      seasonPreset = Object.hasOwn(SEASON_SURFACES, next.season) ? next.season : '';
+      weatherPreset = Object.prototype.hasOwnProperty.call(WEATHER_PRESETS, next.weather) ? next.weather : '';
+      seasonPreset = Object.prototype.hasOwnProperty.call(SEASON_SURFACES, next.season) ? next.season : '';
       lastModelTick = -Infinity;
       lastPanelKey = null;
     },
@@ -435,7 +440,7 @@ export function createSkySystem({
     tonight: () => {
       const over = skyPlace(place);
       return { night: Math.abs(localClock(now(), place).hour - 12) >= 6, city: over.name, season: SEASON_SURFACES[season].label,
-        constellation: `${highestTonight(momentOver(over), over)}자리` };
+        constellation: t`${t(highestTonight(momentOver(over), over))}자리` };
     },
   };
 }
@@ -988,7 +993,7 @@ function createDayNightPalette(theme) {
 }
 
 function weatherCode(code, night = false) {
-  const labels = {
+  const labels = localize({
     0: ['☀️', '맑음'], 1: ['🌤️', '대체로 맑음'], 2: ['⛅', '구름 조금'], 3: ['☁️', '흐림'],
     45: ['🌫️', '안개'], 48: ['🌫️', '상고대 안개'],
     51: ['🌦️', '약한 이슬비'], 53: ['🌦️', '이슬비'], 55: ['🌧️', '강한 이슬비'],
@@ -998,9 +1003,9 @@ function weatherCode(code, night = false) {
     80: ['🌦️', '약한 소나기'], 81: ['🌧️', '소나기'], 82: ['⛈️', '강한 소나기'],
     85: ['🌨️', '약한 눈소나기'], 86: ['🌨️', '강한 눈소나기'],
     95: ['⛈️', '뇌우'], 96: ['⛈️', '뇌우·우박'], 99: ['⛈️', '강한 뇌우·우박'],
-  };
+  });
   if (night && (code === 0 || code === 1)) {
-    return ['🌙', code === 0 ? '맑은 밤' : '대체로 맑은 밤'];
+    return ['🌙', t(code === 0 ? '맑은 밤' : '대체로 맑은 밤')];
   }
   return labels[code] || ['🌡️', '—'];
 }

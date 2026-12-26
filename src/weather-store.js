@@ -26,7 +26,7 @@ function validateCurrent(value) {
   const current = { weather_code: value.weather_code };
   for (const [field, [min, max]] of Object.entries(RANGES)) {
     // Older snapshots may omit snowfall; supplied values must still be numeric.
-    const number = field === 'snowfall' && !Object.hasOwn(value, field) ? 0 : value[field];
+    const number = field === 'snowfall' && !Object.prototype.hasOwnProperty.call(value, field) ? 0 : value[field];
     if (typeof number !== 'number' || !Number.isFinite(number)) return null;
     current[field] = Math.max(min, Math.min(max, number));
   }

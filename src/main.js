@@ -5,46 +5,42 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=163';
-import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=163';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=163';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=163';
-import { readTraveller, createTravellerCard, NAMELESS } from './traveller.js?v=163';
-import { makePerson, dressVisitor, dyeCoat, animateWalk, animateGesture, GESTURES } from './world/people.js?v=163';
-import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=163';
-import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=163';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=163';
-import { createStoryDialog } from './story-dialog.js?v=163';
-import { PLACE_STORIES, agentStory } from './stories.js?v=163';
-import { createLandmarkCompass } from './landmark-compass.js?v=108';
-import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=163';
+import { applyPaperSurface, applyPaperObject } from './paper-style.js?v=164';
+import { makePaperRose } from './world/paper-assets.js?v=164';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=164';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=164';
+import { LANG, t, localize, siteFile } from './lang.js?v=164';
+import { readTraveller, createTravellerCard, NAMELESS } from './traveller.js?v=164';
+import { makePerson, dressVisitor, dyeCoat, animateWalk, animateGesture, GESTURES } from './world/people.js?v=164';
+import { makePlace, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=164';
+import { paperStock, printLandscape } from './world/stationery.js?v=164';
+import { makeStreetPavers, makePlazaPavers, makeStreetEdges } from './world/village-paving.js?v=164';
+import { createStoryDialog } from './story-dialog.js?v=164';
+import { PLACE_STORIES, agentStory } from './stories.js?v=164';
+import { createLandmarkCompass } from './landmark-compass.js?v=109';
+import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=114';
+import { createVillageBoard } from './village-board.js?v=164';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=163';
-import {
-  makeHedgeLine,
-  makeQuayRail,
-  makeStreetEdges,
-} from './world/harbor-kit.js?v=163';
+} from './world/spatial-structure.js?v=164';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=163';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=163';
-import { shineLights, lampStrength } from './world/night-lights.js?v=163';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES, PEAKS, MESAS, VOLCANOES } from './world/planet-plan.js?v=163';
-import { createNature } from './world/nature.js?v=163';
-import { createFooting, STEP } from './world/footing.js?v=163';
-import { placeNamed } from './place.js?v=163';
-import { createSkySystem } from './sky.js?v=163';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=163';
-import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=163';
-import { createPerformanceGovernor } from './performance.js?v=163';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=164';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=164';
+import { shineLights, lampStrength } from './world/night-lights.js?v=164';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES, PEAKS, MESAS, VOLCANOES } from './world/planet-plan.js?v=164';
+import { createNature } from './world/nature.js?v=164';
+import { createFooting, STEP } from './world/footing.js?v=164';
+import { placeNamed } from './place.js?v=164';
+import { createSkySystem } from './sky.js?v=164';
+import { regionGround } from './seasonal-surfaces.js?v=164';
+import { createAmbientAudio } from './ambient-audio.js?v=105';
+import { createAgentActivityTools } from './agent-activity.js?v=164';
+import { createPerformanceGovernor } from './performance.js?v=164';
 import { createAgentSeparation } from './agent-separation.js?v=115';
-import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=163';
+import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=164';
 import {
   cleanPublicText,
   evaluateSnapshotFreshness,
@@ -52,8 +48,8 @@ import {
   normalizePublicAgentStatus,
   normalizePublicDashboardView,
   selectPublicResultProjection,
-} from './public-dashboard.js?v=70';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=163';
+} from './public-dashboard.js?v=71';
+import { auditLayout, summarizeFleet } from './release-quality.js?v=164';
 import {
   formatResultDate,
   mergePublicResults,
@@ -62,7 +58,7 @@ import {
   publicResultUrl,
   resultKindMeta,
   resultStatusLabel,
-} from './agent-results.js?v=60';
+} from './agent-results.js?v=61';
 
 const URL_PARAMS = new URLSearchParams(location.search);
 let ownerExpires = 0;
@@ -121,15 +117,15 @@ save.data = { traveller };
 // if a file is missing the planet still boots, just with an empty roster.
 // ---------------------------------------------------------------------------
 async function fetchJSON(path) {
-  const res = await fetch(path, { cache: 'no-store' });
+  const res = await fetch(siteFile(path), { cache: 'no-store' });
   if (!res.ok) throw new Error(`${path} → HTTP ${res.status}`);
-  return res.json();
+  return localize(await res.json());
 }
 let AGENT_CONFIG = [], SERVICES = {}, destinations = [], RESULT_COLLECTIONS = {};
 const STARTUP_WARNINGS = [];
 let TEAM_CONFIG = {
   name: 'Rodi Team',
-  displayName: '별의 공명자들',
+  displayName: t('별의 공명자들'),
   orchestrator: 'rodi',
   verifier: 'ludwig',
   researcher: 'argos',
@@ -139,15 +135,15 @@ let TEAM_CONFIG = {
 };
 let SITE_CONFIG = {
   title: 'Handul Mini Planet',
-  description: '여섯 공명자가 일하고 결과를 쌓아가는 작은 종이 행성. 관제 화면에서 상태와 작업물을 천천히 지켜보세요.',
-  metaDescription: '여섯 AI 에이전트의 작업 상태와 결과물을 보여주는 인터랙티브 3D 종이 행성 대시보드.',
+  description: t('여섯 공명자가 일하고 결과를 쌓아가는 작은 종이 행성. 관제 화면에서 상태와 작업물을 천천히 지켜보세요.'),
+  metaDescription: t('여섯 AI 에이전트의 작업 상태와 결과물을 보여주는 인터랙티브 3D 종이 행성 대시보드.'),
   publicUrl: '', homepageUrl: '', githubUrl: '',
 };
 let RUNTIME_CONFIG = {
   publication: {
     mode: 'static-demo',
-    label: '정적 데모',
-    notice: '맥 미니 미연결 · 상태와 결과는 공개용 샘플입니다.',
+    label: t('정적 데모'),
+    notice: t('맥 미니 미연결 · 상태와 결과는 공개용 샘플입니다.'),
   },
   status: { mode: 'poll', snapshotUrl: 'agent-status.json', eventUrl: '', pollMs: 60000 },
   results: { snapshotUrl: 'agent-results.json' },
@@ -163,14 +159,14 @@ let RUNTIME_CONFIG = {
       ...(agentsCfg.team && typeof agentsCfg.team === 'object' ? agentsCfg.team : {}),
     };
   } else {
-    STARTUP_WARNINGS.push('에이전트 설정을 불러오지 못했습니다.');
+    STARTUP_WARNINGS.push(t('에이전트 설정을 불러오지 못했습니다.'));
     console.warn('config/agents.json 로드 실패 — 빈 로스터로 시작합니다:', agentsResult.reason);
   }
   if (servicesResult.status === 'fulfilled') {
     SERVICES = servicesResult.value.services || {};
     destinations = servicesResult.value.destinations || [];
   } else {
-    STARTUP_WARNINGS.push('집 서비스 설정을 불러오지 못했습니다.');
+    STARTUP_WARNINGS.push(t('집 서비스 설정을 불러오지 못했습니다.'));
     console.warn('config/services.json 로드 실패 — 집은 서비스 없이 표시됩니다:', servicesResult.reason);
   }
 }
@@ -219,19 +215,12 @@ const THEME = {
   world: {
     planet:   0x8fc070,                                  // land globe; water exists only in registered sea meshes
     landDeep: 0x365846,
-    outline:  0x5d6268,                                  // soft graphite line; agents carry the color accents
     // The planet always floats in space; by day the dark is only a little bluer.
     space:    { top: 0x060818, mid: 0x0d1330, bottom: 0x1a1a40 },
     spaceDay: { top: 0x0a0f28, mid: 0x141d42, bottom: 0x272556 },
     air:      { day: 0x9ed6ff, twilight: 0xffb9a0, night: 0x5f7fc4 },
-    water:    0x72c9e8,
     seaDeep:  0x287d91, seaMid: 0x58b5c2, seaFoam: 0xf1faf5,
-    coastSand: 0xeee2bd, breakwater: 0xa8bcc2,
-    islandGrass: 0xa8cb92,
-    marketPath: 0xc2b291, camelliaPath: 0x8fa584,
-    roadAsphalt: 0xcdb48c,
-    dirt:     0x987d60,
-    snowTop:  0xf4f9fd, snowEdge: 0xcfe0ea,
+    coastSand: 0xeee2bd, roadAsphalt: 0xcdb48c,
     rosePetal: 0xd91f4e, roseCore: 0xa80f38,
     roseStem: 0x4e8f56, roseLeaf: 0x63a86b,
     roseGlass: 0xdff6ff,
@@ -254,6 +243,9 @@ function cssHex(hex) { return '#' + hex.toString(16).padStart(6, '0'); }
 const {
   statusColor,
   isWorkingStatus,
+  isReviewStatus,
+  isErrorStatus,
+  isCompletedStatus,
   agentActivityMode,
   addAgentActivitySignal,
   updateAgentActivitySignal,
@@ -310,14 +302,14 @@ function showAppNotice(message, { actionLabel = '', onAction = null, sticky = fa
   const safe = (v, fallback = '') => typeof v === 'string' && v.trim() ? v.trim() : fallback;
   const title = safe(SITE_CONFIG.title, 'Handul Mini Planet');
   const description = safe(SITE_CONFIG.metaDescription, SITE_CONFIG.description);
-  document.title = `${title} | 한들의 미니플랜츠`;
+  document.title = t`${title} | 한들의 미니플랜츠`;
   for (const selector of ['#siteDescription', '#ogDescription', '#twitterDescription']) {
     document.querySelector(selector)?.setAttribute('content', description);
   }
   document.getElementById('ogSiteName')?.setAttribute('content', title);
   document.getElementById('ogTitle')?.setAttribute('content', title);
   document.getElementById('twitterTitle')?.setAttribute('content', title);
-  const publicUrl = safe(SITE_CONFIG.publicUrl);
+  const publicUrl = safe(SITE_CONFIG.publicUrl) && new URL(LANG === 'ko' ? './' : `${LANG}/`, SITE_CONFIG.publicUrl).href;
   if (publicUrl) {
     document.getElementById('canonicalUrl')?.setAttribute('href', publicUrl);
     document.getElementById('ogUrl')?.setAttribute('content', publicUrl);
@@ -354,8 +346,8 @@ renderer.domElement.addEventListener('webglcontextlost', (event) => {
   webglContextLost = true;
   document.body.classList.remove('village-loading');   // no frame will come to lift the cover off this notice
   renderer.domElement.style.visibility = 'hidden';     // a lost canvas turns white; the night behind it is dark
-  showAppNotice('그래픽 연결이 잠시 중단되었습니다.', {
-    actionLabel: '다시 불러오기',
+  showAppNotice(t('그래픽 연결이 잠시 중단되었습니다.'), {
+    actionLabel: t('다시 불러오기'),
     onAction: () => location.reload(),
     sticky: true,
   });
@@ -363,7 +355,7 @@ renderer.domElement.addEventListener('webglcontextlost', (event) => {
 renderer.domElement.addEventListener('webglcontextrestored', () => {
   webglContextLost = false;
   renderer.domElement.style.visibility = '';
-  showAppNotice('그래픽 연결이 복구되었습니다.');
+  showAppNotice(t('그래픽 연결이 복구되었습니다.'));
 });
 
 // ---------------------------------------------------------------------------
@@ -711,7 +703,6 @@ addOutline(planet, 1.012); // thin rim so the globe reads as one big cartoon sha
 // ---------------------------------------------------------------------------
 const surfaceColliders = [];
 const waterZones = [];
-const landZones = [];
 const bridgeZones = [];
 
 // Rough slope of the terrain field at the coast, to widen or shrink the ocean zone by an angle.
@@ -719,12 +710,6 @@ const OCEAN_FIELD_PER_RADIAN = 2.5;
 
 function registerSurfaceCollider(dir, radius, label = 'object') {
   surfaceColliders.push({ dir: dir.clone().normalize(), radius, label });
-}
-
-function registerWaterZone(dir, radius, label = 'water') {
-  const z = { dir: dir.clone().normalize(), radius: rad(radius), label };
-  waterZones.push(z);
-  return z;
 }
 
 function registerBridgeZone(dir, radius, label = 'bridge') {
@@ -740,7 +725,7 @@ function registerOceanZone(label = 'sea-ring') {
   return z;
 }
 
-// remove previously-registered zones (used when deleting an editable river)
+// remove previously-registered zones (used when deleting a road)
 function unregisterZones(zoneArray, list) {
   for (const z of list) {
     const i = zoneArray.indexOf(z);
@@ -748,32 +733,10 @@ function unregisterZones(zoneArray, list) {
   }
 }
 
-// One zone test — circular by default; zones with a `poly` payload (ponds)
-// compare the target's angular distance against the outline radius at the
-// target's bearing, so arbitrary drawn shapes register correctly.
 function zoneContains(z, target, extraRadius = 0) {
   if (z.ocean) return landField(target) <= rad(extraRadius) * OCEAN_FIELD_PER_RADIAN;
-  const dot = Math.max(-1, Math.min(1, target.dot(z.dir)));
   const radius = z.radius + rad(extraRadius);
-  if (radius < 0 || (radius < Math.PI && dot < Math.cos(radius))) return false;
-  if (!z.poly) return true;
-  const ang = Math.acos(dot);
-  const { basis, samples } = z.poly;                   // samples: [bearing, radius] sorted
-  const rel = target.clone().sub(z.dir.clone().multiplyScalar(target.dot(z.dir)));
-  if (rel.lengthSq() < 1e-12) return true;             // at the center
-  const bearing = Math.atan2(rel.dot(basis.east), rel.dot(basis.north));
-  let lo = samples[samples.length - 1], hi = samples[0], span, frac;
-  for (let i = 0; i < samples.length; i++) {
-    if (samples[i][0] >= bearing) { hi = samples[i]; lo = samples[(i - 1 + samples.length) % samples.length]; break; }
-    if (i === samples.length - 1) { lo = samples[i]; hi = samples[0]; }
-  }
-  span = hi[0] - lo[0];
-  if (span <= 0) span += Math.PI * 2;
-  let d = bearing - lo[0];
-  if (d < 0) d += Math.PI * 2;
-  frac = span < 1e-9 ? 0 : Math.min(1, d / span);
-  const rimRad = lo[1] + (hi[1] - lo[1]) * frac;
-  return ang < rimRad + rad(extraRadius);
+  return radius >= 0 && target.dot(z.dir) >= Math.cos(Math.min(Math.PI, radius));
 }
 
 function isInZone(dir, zones, extraRadius = 0) {
@@ -781,36 +744,12 @@ function isInZone(dir, zones, extraRadius = 0) {
   return zones.some(z => zoneContains(z, target, extraRadius));
 }
 
-// register a pond-shaped water zone from its (splined) rim
-function registerPolyZone(zoneList, center, rim, label) {
-  const basis = tangentBasis(center);
-  let maxRad = 0;
-  const samples = rim.map(d => {
-    const rad = Math.acos(Math.max(-1, Math.min(1, d.dot(center))));
-    maxRad = Math.max(maxRad, rad);
-    const rel = d.clone().sub(center.clone().multiplyScalar(d.dot(center)));
-    const bearing = rel.lengthSq() < 1e-12 ? 0 : Math.atan2(rel.dot(basis.east), rel.dot(basis.north));
-    return [bearing, rad];
-  }).sort((p, q) => p[0] - q[0]);
-  const z = { dir: center.clone().normalize(), radius: maxRad, label, poly: { basis, samples } };
-  zoneList.push(z);
-  return z;
-}
-
-function registerPolyWaterZone(center, rim, label = 'pond') {
-  return registerPolyZone(waterZones, center, rim, label);
-}
-
-function registerPolyLandZone(center, rim, label = 'island') {
-  return registerPolyZone(landZones, center, rim, label);
-}
-
 function isOnBridgeDir(dir) {
   return isInZone(dir, bridgeZones, 0.01);
 }
 
 function isWaterSurfaceDir(dir) {
-  return isInZone(dir, waterZones, 0) && !isInZone(dir, landZones, 0);
+  return isInZone(dir, waterZones, 0);
 }
 
 function isInWaterDir(dir) {
@@ -1035,7 +974,7 @@ function makeCountryRoad(points, { width = 0.8, lift = 0.055, color = 0xbba17a, 
   return road;
 }
 
-function registerPathZones(points, radius, label, stepAngle = 0.065, register = registerWaterZone) {
+function registerPathZones(points, radius, label, stepAngle) {
   const created = [];
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i].clone().normalize();
@@ -1043,27 +982,10 @@ function registerPathZones(points, radius, label, stepAngle = 0.065, register = 
     const angle = Math.acos(Math.max(-1, Math.min(1, a.dot(b))));
     const steps = Math.max(1, Math.ceil(angle / stepAngle));
     for (let j = i === 0 ? 0 : 1; j <= steps; j++) {
-      created.push(register(slerpDir(a, b, j / steps), radius, label));
+      created.push(registerBridgeZone(slerpDir(a, b, j / steps), radius, label));
     }
   }
   return created;
-}
-
-function makeRiver(points, { width = 1.45, shoreWidth = 1.9, lift = 0.07 } = {}) {
-  const g = new THREE.Group();
-  const shore = makeCountryRoad(points, { width: shoreWidth, lift: lift - 0.012, color: 0xd6c79e });
-  const waterMat = new THREE.MeshToonMaterial({
-    color: THEME.world.water,
-    gradientMap: TOON_GRAD,
-    emissive: 0x0e5a78,
-    emissiveIntensity: 0.15,
-    transparent: true,
-    opacity: 0.86,
-    depthWrite: false,
-  });
-  const water = makeCountryRoad(points, { width, lift, material: waterMat });
-  g.add(shore, water);
-  return g;
 }
 
 // centroid of a set of unit dirs, back on the sphere
@@ -1146,18 +1068,6 @@ function makeOceanSurface(material) {
   return mesh;
 }
 
-function makePondWaterMat() {
-  return new THREE.MeshToonMaterial({
-    color: THEME.world.water,
-    gradientMap: TOON_GRAD,
-    emissive: 0x0e5a78,
-    emissiveIntensity: 0.15,
-    transparent: true,
-    opacity: 0.86,
-    depthWrite: false,
-  });
-}
-
 function makeSeaWaterMat() {
   return printLandscape(applyPaperSurface(new THREE.MeshToonMaterial({
     color: THEME.world.seaMid,
@@ -1168,686 +1078,6 @@ function makeSeaWaterMat() {
     opacity: 1,
     depthWrite: true,
   })), true);
-}
-
-// (makeLake / registerLakeZones are gone — lakes are drawn 'pond' paths now.)
-
-function makeSurfacePatch(rx, rz, color, { opacity = 1, lift = 0.035 } = {}) {
-  const mat = new THREE.MeshToonMaterial({
-    color,
-    gradientMap: TOON_GRAD,
-    transparent: opacity < 1,
-    opacity,
-    depthWrite: opacity >= 1,
-  });
-  const patch = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.035, 18), mat);
-  patch.scale.set(rx, 1, rz);
-  patch.position.y = lift;
-  patch.receiveShadow = true;
-  return patch;
-}
-
-// A shallow, flat village ledge. The stone skirt gives the residential area a
-// readable vertical profile while the grass top keeps it part of the island.
-// Houses overlap the top slightly on purpose, so the pad reads as terrain
-// rather than a separate display plinth.
-function makeVillageTerrace(rx = 1.05, rz = 0.56, accentColor = 0x879a8b) {
-  const g = new THREE.Group();
-  const skirt = new THREE.Mesh(
-    new THREE.CylinderGeometry(1, 1.03, 0.13, 20),
-    toonMat(0x929b96)
-  );
-  skirt.scale.set(rx, 1, rz);
-  skirt.position.y = 0.065;
-  skirt.castShadow = true;
-  skirt.receiveShadow = true;
-
-  const top = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.99, 1, 0.04, 20),
-    toonMat(0xb4c49f)
-  );
-  top.scale.set(rx, 1, rz);
-  top.position.y = 0.145;
-  top.receiveShadow = true;
-  prepareSeasonalGround(top);
-  for (const side of [-1,1]) {
-    const garden=makeGardenBed(side*1.78,.54);
-    garden.position.set(side*rx*.77,.08,-rz*.37);
-    garden.rotation.y=side*1.1;
-    g.add(garden);
-  }
-  const identityRim = new THREE.Mesh(
-    new THREE.TorusGeometry(0.88, 0.035, 5, 28),
-    toonMat(accentColor),
-  );
-  identityRim.rotation.x = Math.PI / 2;
-  identityRim.scale.set(rx, rz, 1);
-  identityRim.position.y = 0.18;
-  identityRim.castShadow = true;
-
-  // Three broad pavers make the front of every lot readable from the opening
-  // camera without adding another gameplay collider.
-  const paverMat = toonMat(0xd9d3c3);
-  for (let index = -1; index <= 1; index++) {
-    const paver = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.045, 0.16), paverMat);
-    paver.position.set(index * 0.29, 0.19, rz * 0.76);
-    paver.rotation.y = index * 0.06;
-    paver.castShadow = true;
-    paver.receiveShadow = true;
-    g.add(paver);
-  }
-  g.add(skirt, top, identityRim);
-  return g;
-}
-
-function makeBridge(length = 4.3, width = 0.78) {
-  const g = new THREE.Group();
-  const plankMat = toonMat(0x9b6f4d);
-  const railMat = toonMat(0x6f4e3c);
-  for (let i = 0; i < 9; i++) {
-    const plank = new THREE.Mesh(new THREE.BoxGeometry(width, 0.09, length / 10), plankMat);
-    plank.position.z = (i - 4) * (length / 9);
-    plank.position.y = 0.05;
-    plank.castShadow = true;
-    g.add(plank);
-  }
-  [-width / 2 - 0.12, width / 2 + 0.12].forEach(x => {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, length), railMat);
-    rail.position.set(x, 0.22, 0);
-    rail.castShadow = true;
-    g.add(rail);
-  });
-  return g;
-}
-
-function makeTrafficLight() {
-  const g = new THREE.Group();
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.5, 6), toonMat(0x59636d));
-  pole.position.y = 0.75; pole.castShadow = true;
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.58, 0.16), toonMat(0x3b4550));
-  box.position.y = 1.52; box.castShadow = true; addOutline(box, 1.035);
-  [
-    [0xff5f5f, 1.70],
-    [0xffd86b, 1.52],
-    [0x73dc78, 1.34],
-  ].forEach(([color, y]) => {
-    const light = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshBasicMaterial({ color }));
-    light.position.set(0, y, 0.085);
-    g.add(light);
-  });
-  g.add(pole, box);
-  return g;
-}
-
-function makeRoadSign(kind = 'arrow') {
-  const g = new THREE.Group();
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.1, 6), toonMat(0x7a8178));
-  pole.position.y = 0.55; pole.castShadow = true;
-  const sign = new THREE.Mesh(
-    kind === 'stop' ? new THREE.CylinderGeometry(0.24, 0.24, 0.045, 8) : new THREE.BoxGeometry(0.42, 0.28, 0.045),
-    toonMat(kind === 'stop' ? 0xff7777 : 0xffee9d)
-  );
-  sign.position.y = 1.15; sign.rotation.y = Math.PI / 2; sign.castShadow = true; addOutline(sign, 1.04);
-  g.add(pole, sign);
-  return g;
-}
-
-function makeBusStop() {
-  const g = new THREE.Group();
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.52), toonMat(0xb7bec6));
-  floor.position.y = 0.04;
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.72, 0.06), toonMat(0xe8f4ff));
-  back.position.set(0, 0.46, -0.23);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.08, 0.62), toonMat(0x5d8cc8));
-  roof.position.y = 0.86;
-  const bench = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.08, 0.16), toonMat(0x9b6f4d));
-  bench.position.set(0, 0.28, 0.08);
-  const signPole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.95, 6), toonMat(0x7a8178));
-  signPole.position.set(-0.62, 0.47, 0.04);
-  const sign = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.035), toonMat(0x4f8bd8));
-  sign.position.set(-0.62, 0.96, 0.04);
-  [floor, back, roof, bench, signPole, sign].forEach(m => { m.castShadow = true; addOutline(m, 1.025); g.add(m); });
-  g.userData.colliderRadius = 0.07;
-  return g;
-}
-
-function makeUtilityPole() {
-  const g = new THREE.Group();
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 1.85, 7), toonMat(0x8a6f5a));
-  pole.position.y = 0.92;
-  const cross = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.055, 0.055), toonMat(0x6f5747));
-  cross.position.y = 1.66;
-  const capA = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), toonMat(0xf4f0d9));
-  const capB = capA.clone();
-  capA.position.set(-0.26, 1.72, 0); capB.position.set(0.26, 1.72, 0);
-  [pole, cross, capA, capB].forEach(m => { m.castShadow = true; addOutline(m, 1.025); g.add(m); });
-  g.userData.colliderRadius = 0.06;
-  return g;
-}
-
-function makeGuardRail() {
-  const g = new THREE.Group();
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.055, 0.065), toonMat(0xe9eef2));
-  rail.position.y = 0.38;
-  const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.42, 6), toonMat(0xaab2b8));
-  const p2 = p1.clone();
-  p1.position.set(-0.3, 0.2, 0); p2.position.set(0.3, 0.2, 0);
-  [rail, p1, p2].forEach(m => { m.castShadow = true; addOutline(m, 1.02); g.add(m); });
-  return g;
-}
-
-function makeMiniCar(color = 0xf0f4f7) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.32, 1.08), toonMat(color));
-  body.position.y = 0.28;
-  const cab = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.32, 0.48), toonMat(0xbfe7ff));
-  cab.position.set(0, 0.55, -0.08);
-  const wheelMat = toonMat(0x2d3338);
-  [-0.32, 0.32].forEach(x => [-0.34, 0.34].forEach(z => {
-    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 10), wheelMat);
-    wheel.rotation.z = Math.PI / 2;
-    wheel.position.set(x, 0.14, z);
-    g.add(wheel);
-  }));
-  [body, cab].forEach(m => { m.castShadow = true; addOutline(m, 1.025); g.add(m); });
-  g.userData.colliderRadius = 0.08;
-  return g;
-}
-
-function makeGreenhouse() {
-  const g = new THREE.Group();
-  const plastic = new THREE.Mesh(
-    new THREE.BoxGeometry(0.9, 0.48, 1.45),
-    new THREE.MeshToonMaterial({
-      color: 0xe8fbff,
-      gradientMap: TOON_GRAD,
-      transparent: true,
-      opacity: 0.58,
-      depthWrite: false,
-    })
-  );
-  plastic.position.y = 0.28;
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.05, 1.5), toonMat(0xa9d5a0));
-  base.position.y = 0.035;
-  [base, plastic].forEach(m => { m.castShadow = true; addOutline(m, 1.018); g.add(m); });
-  return g;
-}
-
-function makeVendingMachine() {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.22, 0.38), toonMat(0x67afa8));
-  body.position.y = 0.61;
-  const displayMat = new THREE.MeshToonMaterial({
-    color: 0xd9f4e8,
-    emissive: 0x78b9a9,
-    emissiveIntensity: 0.16,
-    gradientMap: TOON_GRAD,
-  });
-  const display = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.48, 0.035), displayMat);
-  display.position.set(0, 0.78, 0.207);
-  const controls = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.04), toonMat(0xf0d27d));
-  controls.position.set(0.15, 0.39, 0.21);
-  const slot = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.04), toonMat(0x365468));
-  slot.position.set(-0.08, 0.20, 0.21);
-  const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.09, 0.46), toonMat(0xe9e5d8));
-  canopy.position.y = 1.26;
-  const feet = [-0.18, 0.18].map((x) => {
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.12, 0.24), toonMat(0x52636a));
-    foot.position.set(x, 0.06, 0);
-    return foot;
-  });
-  [body, display, controls, slot, canopy, ...feet].forEach((mesh) => {
-    mesh.castShadow = true;
-    addOutline(mesh, 1.025);
-    g.add(mesh);
-  });
-  return g;
-}
-
-function makeConvexMirror() {
-  const g = new THREE.Group();
-  const poleMat = toonMat(0x53646a);
-  const accentMat = toonMat(0xe77f58);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.34, 7), poleMat);
-  pole.position.y = 0.67;
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.055, 0.055), poleMat);
-  arm.position.set(0.15, 1.24, 0);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.045, 6, 14), accentMat);
-  rim.position.set(0.31, 1.24, 0.035);
-  const mirrorMat = new THREE.MeshToonMaterial({
-    color: 0xcde8e6,
-    emissive: 0x6f9ea5,
-    emissiveIntensity: 0.10,
-    gradientMap: TOON_GRAD,
-    side: THREE.DoubleSide,
-  });
-  const mirror = new THREE.Mesh(new THREE.CircleGeometry(0.215, 16), mirrorMat);
-  mirror.position.set(0.31, 1.24, 0.04);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.12, 7), accentMat);
-  base.position.y = 0.06;
-  [pole, arm, rim, mirror, base].forEach((mesh) => {
-    mesh.castShadow = true;
-    addOutline(mesh, 1.025);
-    g.add(mesh);
-  });
-  return g;
-}
-
-function makeNetRack() {
-  const g = new THREE.Group();
-  const wood = toonMat(0x8d6b52);
-  const netMat = new THREE.MeshBasicMaterial({ color: 0xc9c7bd, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
-  [-0.46, 0.46].forEach(x => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.05, 6), wood);
-    post.position.set(x, 0.52, 0); post.castShadow = true; g.add(post);
-  });
-  const top = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 0.06), wood);
-  top.position.y = 1.02;
-  const net = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.72, 5, 4), netMat);
-  net.position.y = 0.6;
-  net.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
-  g.add(top, net);
-  g.userData.net = net;
-  g.userData.netBasePositions = Float32Array.from(net.geometry.attributes.position.array);
-  g.userData.motionPhase = Math.random() * Math.PI * 2;
-  return g;
-}
-
-function makeMarketStall(color = 0xe88768) {
-  const g = new THREE.Group();
-  const wood = toonMat(0x8b6b52);
-  const wall = toonMat(0xe8e3d5);
-  const trim = toonMat(0x53666a);
-  const counter = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.40, 0.54), toonMat(0xb58c68));
-  counter.position.y = 0.22;
-  const back = new THREE.Mesh(new THREE.BoxGeometry(1.08, 1.12, 0.10), wall);
-  back.position.set(0, 0.58, -0.37);
-  const sideLeft = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.88, 0.72), wall);
-  const sideRight = sideLeft.clone();
-  sideLeft.position.set(-0.49, 0.46, -0.04);
-  sideRight.position.set(0.49, 0.46, -0.04);
-  const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.42, 0.045), toonMat(0x8fb4b8));
-  hatch.position.set(0, 0.67, -0.31);
-  const sign = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.22, 0.075), trim);
-  sign.position.set(0, 1.28, -0.26);
-  const signPaper = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.07, 0.02), toonMat(0xefd477));
-  signPaper.position.set(0, 0, 0.05);
-  sign.add(signPaper);
-  const canopy = new THREE.Group();
-  canopy.position.y = 1.03;
-  const canopyColors = [color, 0xf4ead6];
-  for (let index = 0; index < 6; index++) {
-    const strip = makePaperSlab(toonMat, { width: 0.19, length: 0.72, color: canopyColors[index % 2], depth: 0.018, gap: 0.009 });
-    strip.position.x = (index - 2.5) * 0.19;
-    strip.castShadow = true;
-    addOutline(strip, 1.018);
-    canopy.add(strip);
-  }
-  [-0.44, 0.44].forEach(x => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.0, 6), wood);
-    post.position.set(x, 0.52, -0.2); g.add(post);
-  });
-  const tray = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.07, 0.34), toonMat(0x738c92));
-  tray.position.set(0, 0.47, 0.02);
-  const catchMat = toonMat(0x9fc9cc);
-  [-0.24, 0, 0.24].forEach((x, index) => {
-    const catchPiece = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.19, 3, 6), catchMat);
-    catchPiece.rotation.z = Math.PI / 2;
-    catchPiece.rotation.y = index * 0.18;
-    catchPiece.position.set(x, 0.55, 0.03);
-    catchPiece.castShadow = true;
-    g.add(catchPiece);
-  });
-  [counter, back, sideLeft, sideRight, hatch, sign, tray].forEach(m => {
-    m.castShadow = true;
-    m.receiveShadow = m === back || m === sideLeft || m === sideRight;
-    addOutline(m, 1.025);
-    g.add(m);
-  });
-  g.add(canopy);
-  g.userData.awning = canopy;
-  g.userData.motionPhase = Math.random() * Math.PI * 2;
-  return g;
-}
-
-function makeFishCrate() {
-  const g = new THREE.Group();
-  const frame = toonMat(0x5f777d);
-  const slat = toonMat(0x8fa4a7);
-  const crate = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.22, 0.40), frame);
-  crate.position.y = 0.11;
-  crate.castShadow = true;
-  addOutline(crate, 1.03);
-  g.add(crate);
-  for (let index = -1; index <= 1; index++) {
-    const frontSlat = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.16, 0.025), slat);
-    frontSlat.position.set(index * 0.18, 0.12, 0.215);
-    const backSlat = frontSlat.clone();
-    backSlat.position.z = -0.215;
-    g.add(frontSlat, backSlat);
-  }
-  const fishMat = toonMat(0xaed7da);
-  [-0.13, 0.13].forEach((x, index) => {
-    const fish = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.16, 3, 6), fishMat);
-    fish.rotation.z = Math.PI / 2;
-    fish.rotation.y = index ? 0.28 : -0.22;
-    fish.position.set(x, 0.27, 0);
-    fish.castShadow = true;
-    g.add(fish);
-  });
-  return g;
-}
-
-function makeWayfinder() {
-  const g = new THREE.Group();
-  const postMat = toonMat(0x53666a);
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 1.68, 8), postMat);
-  post.position.y = 0.84;
-  const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), toonMat(0xf0d06b));
-  cap.position.y = 1.78;
-  [post, cap].forEach((mesh) => { mesh.castShadow = true; addOutline(mesh, 1.03); g.add(mesh); });
-  const fallbackColors = [0xffd76b, 0x71879e, 0x72c8c5, 0x9188bd, 0xe99591, 0x7f79bd];
-  AGENT_CONFIG.slice(0, 6).forEach((agent, index) => {
-    const side = index % 2 ? -1 : 1;
-    const board = new THREE.Mesh(
-      new THREE.BoxGeometry(0.54, 0.14, 0.07),
-      toonMat(configHex(agent?.color, fallbackColors[index])),
-    );
-    board.position.set(side * 0.22, 1.46 - index * 0.19, 0);
-    board.rotation.y = side > 0 ? -0.08 : 0.08;
-    board.castShadow = true;
-    addOutline(board, 1.025);
-    const point = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.19, 3), board.material);
-    point.position.set(side * 0.52, board.position.y, 0);
-    point.rotation.z = side > 0 ? -Math.PI / 2 : Math.PI / 2;
-    point.castShadow = true;
-    g.add(board, point);
-  });
-  return g;
-}
-
-function makeAgentStation(agentKey = '') {
-  const g = new THREE.Group();
-  const agent = AGENT_CONFIG.find((candidate) => candidate.key === agentKey);
-  const color = configHex(agent?.color, 0x81bfbc);
-  const graphite = toonMat(0x53666a);
-  const timber = toonMat(0x8b725d);
-  const pale = toonMat(0xe9ece7);
-  const accent = toonMat(color);
-
-  const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.46, 0.08, 10), accent);
-  pad.scale.z = 0.80;
-  pad.position.y = 0.04;
-  const padTop = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.025, 10), pale);
-  padTop.scale.z = 0.80;
-  padTop.position.y = 0.09;
-  const desk = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.10, 0.24), timber);
-  desk.position.set(0, 0.34, -0.04);
-  const pedestal = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.30, 0.10), graphite);
-  pedestal.position.set(0, 0.18, -0.04);
-  const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.23, 0.055), pale);
-  monitor.position.set(0, 0.56, -0.02);
-  monitor.rotation.x = -0.10;
-  const screen = new THREE.Mesh(
-    new THREE.BoxGeometry(0.25, 0.14, 0.012),
-    new THREE.MeshToonMaterial({
-      color,
-      emissive: color,
-      emissiveIntensity: 0.45,
-      gradientMap: TOON_GRAD,
-    }),
-  );
-  screen.position.set(0, 0.56, 0.015);
-  screen.rotation.x = -0.10;
-  const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.18, 8), accent);
-  stool.position.set(0, 0.09, 0.34);
-  const stationMeshes = [pad, padTop, desk, pedestal, monitor, screen, stool];
-  stationMeshes.forEach((mesh) => {
-    mesh.castShadow = true;
-    mesh.receiveShadow = mesh === pad || mesh === padTop;
-    g.add(mesh);
-  });
-  [pad, desk, monitor].forEach((mesh) => addOutline(mesh, 1.025));
-  g.userData.stationAgentKey = agentKey;
-  return g;
-}
-
-function makeHarborCrane() {
-  const g = new THREE.Group();
-  const steel = toonMat(0x426b78);
-  const accent = toonMat(0xe4a24a);
-  const dark = toonMat(0x4f5558);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.20, 10), dark);
-  base.position.y = 0.10;
-  const mast = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.25, 0.18), steel);
-  mast.position.y = 1.28;
-  const boom = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.16, 0.18), steel);
-  boom.position.set(0.60, 2.30, 0);
-  boom.rotation.z = 0.12;
-  const brace = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.10, 0.11), accent);
-  brace.position.set(0.35, 1.82, 0);
-  brace.rotation.z = 0.72;
-  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.02, 6), dark);
-  cable.position.set(1.27, 1.73, 0);
-  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 6, 14, Math.PI * 1.45), accent);
-  hook.position.set(1.27, 1.17, 0);
-  hook.rotation.z = -0.34;
-  [base, mast, boom, brace, cable, hook].forEach((mesh) => {
-    mesh.castShadow = true;
-    g.add(mesh);
-  });
-  [base, mast, boom, hook].forEach((mesh) => addOutline(mesh, 1.025));
-  return g;
-}
-
-function makeDockBollard() {
-  const g = new THREE.Group();
-  const metal = toonMat(0x59666a);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.12, 8), metal);
-  base.position.y = 0.06;
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.13, 0.36, 8), metal);
-  post.position.y = 0.24;
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 8), toonMat(0xe7b34f));
-  cap.position.y = 0.45;
-  [base, post, cap].forEach((mesh) => { mesh.castShadow = true; g.add(mesh); });
-  addOutline(post, 1.025);
-  return g;
-}
-
-function makeCargoCluster() {
-  const g = new THREE.Group();
-  const crateA = makeFishCrate();
-  crateA.position.set(-0.22, 0, 0.05);
-  crateA.rotation.y = -0.12;
-  const crateB = makeFishCrate();
-  crateB.scale.setScalar(0.76);
-  crateB.position.set(0.30, 0, -0.08);
-  crateB.rotation.y = 0.26;
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.48, 10), toonMat(0x927053));
-  barrel.position.set(0.06, 0.24, 0.30);
-  barrel.rotation.z = 0.08;
-  const rope = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.035, 6, 18), toonMat(0xc4a36f));
-  rope.rotation.x = Math.PI / 2;
-  rope.position.set(-0.18, 0.06, -0.32);
-  barrel.castShadow = true;
-  addOutline(barrel, 1.025);
-  g.add(crateA, crateB, barrel, rope);
-  return g;
-}
-
-function makeClockKiosk() {
-  const g = new THREE.Group();
-  const dark = toonMat(0x4f5f67);
-  const bodyMat = toonMat(0x6e8aa0);
-  const faceMat = toonMat(0xf0ead7);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.18, 8), dark);
-  base.position.y = 0.09;
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.12, 0.34), bodyMat);
-  body.position.y = 0.72;
-  const crown = makePaperTierRoof(toonMat, { radius: 0.34, height: 0.28, color: 0x6e8aa0 });
-  crown.position.y = 1.28;
-  const face = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.045, 16), faceMat);
-  face.rotation.x = Math.PI / 2;
-  face.position.set(0, 1.05, 0.19);
-  const handLong = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.16, 0.025), dark);
-  handLong.position.set(0, 1.10, 0.22);
-  handLong.rotation.z = 0.45;
-  const handShort = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.026, 0.025), dark);
-  handShort.position.set(0.045, 1.05, 0.222);
-  handShort.rotation.z = -0.20;
-  [base, body, crown, face, handLong, handShort].forEach((mesh) => {
-    mesh.castShadow = true;
-    addOutline(mesh, 1.024);
-    g.add(mesh);
-  });
-  return g;
-}
-
-function makeRepairShed() {
-  const g = new THREE.Group();
-  const steel = toonMat(0x426b78);
-  const pale = toonMat(0xd9e0dc);
-  const timber = toonMat(0x8d725b);
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.12, 1.08), toonMat(0x929b99));
-  slab.position.y = 0.06;
-  const back = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.92, 0.10), steel);
-  back.position.set(0, 0.55, -0.48);
-  const sideA = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.92, 0.95), pale);
-  const sideB = sideA.clone();
-  sideA.position.set(-0.57, 0.55, 0);
-  sideB.position.set(0.57, 0.55, 0);
-  const roofA = makePaperSlab(toonMat, { width: 0.82, length: 1.28, color: 0x426b78, depth: 0.025, gap: 0.016 });
-  const roofB = roofA.clone();
-  roofA.position.set(-0.31, 1.16, -0.02); roofA.rotation.z = 0.36;
-  roofB.position.set(0.31, 1.16, -0.02); roofB.rotation.z = -0.36;
-  const bench = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.12, 0.34), timber);
-  bench.position.set(0, 0.35, -0.27);
-  const cabinet = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.54, 0.28), toonMat(0xe3a34d));
-  cabinet.position.set(0.40, 0.38, -0.28);
-  const doorMat = toonMat(0x6f8890);
-  const doorA = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.72, 0.055), doorMat);
-  const doorB = doorA.clone();
-  doorA.position.set(-0.26, 0.42, 0.49);
-  doorB.position.set(0.26, 0.42, 0.49);
-  const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.12, 0.10), timber);
-  lintel.position.set(0, 0.86, 0.50);
-  const workshopSign = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.22, 0.08), toonMat(0xe7e2d4));
-  workshopSign.position.set(0, 1.02, 0.51);
-  const signMark = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.055, 0.025), toonMat(0xe3a34d));
-  signMark.position.set(0, 0, 0.055);
-  workshopSign.add(signMark);
-  [slab, back, sideA, sideB, roofA, roofB, bench, cabinet, doorA, doorB, lintel, workshopSign].forEach((mesh) => {
-    mesh.castShadow = true;
-    mesh.receiveShadow = mesh === slab;
-    addOutline(mesh, 1.023);
-    g.add(mesh);
-  });
-  return g;
-}
-
-function makeFerryGate() {
-  const g = new THREE.Group();
-  const metal = toonMat(0x4f666c);
-  const accent = toonMat(0xd6a84e);
-  [-0.42, 0.42].forEach((x) => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 1.30, 8), metal);
-    post.position.set(x, 0.65, 0);
-    post.castShadow = true;
-    g.add(post);
-  });
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.13, 0.12), metal);
-  beam.position.y = 1.24;
-  const marker = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 7, 18), accent);
-  marker.position.set(0, 1.25, 0.08);
-  [beam, marker].forEach((mesh) => { mesh.castShadow = true; addOutline(mesh, 1.024); g.add(mesh); });
-  return g;
-}
-
-function makePlanterCluster() {
-  const g = new THREE.Group();
-  const stone = toonMat(0x9aa49d);
-  const soil = toonMat(0x6f5f4f);
-  const leafMats = [toonMat(0x5f8b68), toonMat(0x7aa077), toonMat(0x8fad7f)];
-  const ground = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.76, 0.06, 12), toonMat(0xb9c5aa));
-  ground.scale.z = 0.72;
-  ground.position.y = 0.03;
-  ground.receiveShadow = true;
-  g.add(ground);
-  [[-0.38, 0.22], [0.34, 0.20], [0, -0.25]].forEach(([x, z], index) => {
-    const box = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.25, 0.42), stone);
-    box.position.set(x, 0.15, z);
-    const bed = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.04, 0.31), soil);
-    bed.position.set(x, 0.285, z);
-    const plant = new THREE.Mesh(new THREE.IcosahedronGeometry(0.24 + index * 0.025, 1), leafMats[index]);
-    plant.scale.y = 0.78;
-    plant.position.set(x, 0.46, z);
-    box.castShadow = true;
-    plant.castShadow = true;
-    addOutline(box, 1.024);
-    g.add(box, bed, plant);
-  });
-  const marker = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.72, 0.12), toonMat(0x53666a));
-  marker.position.set(0.58, 0.36, -0.18);
-  const markerTop = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.20, 0.08), toonMat(0xe7e2d4));
-  markerTop.position.set(0.48, 0.63, -0.18);
-  marker.castShadow = true;
-  markerTop.castShadow = true;
-  addOutline(markerTop, 1.024);
-  g.add(marker, markerTop);
-  return g;
-}
-
-function makeTetrapod() {
-  const g = new THREE.Group();
-  const concrete = toonMat(0xa9adb2);
-  const core = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), concrete);
-  core.position.y = 0.22;
-  const armGeo = new THREE.CylinderGeometry(0.09, 0.15, 0.62, 6);
-  const armAngles = [
-    [0, 0, 0],
-    [Math.PI / 2, 0, 0],
-    [Math.PI / 2, 0, Math.PI / 2],
-    [0.72, 0, 0.78],
-  ];
-  for (const [rx, ry, rz] of armAngles) {
-    const arm = new THREE.Mesh(armGeo, concrete);
-    arm.position.y = 0.22;
-    arm.rotation.set(rx, ry, rz);
-    arm.castShadow = true;
-    addOutline(arm, 1.035);
-    g.add(arm);
-  }
-  core.castShadow = true;
-  addOutline(core, 1.035);
-  g.add(core);
-  return g;
-}
-
-function makeCamelliaTree() {
-  const g = new THREE.Group();
-  const canopy = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 0.9, 6), toonMat(0x86664f));
-  trunk.position.y = 0.45;
-  [[0, 1.24, 0, 0.64], [-0.38, 1.12, 0.06, 0.50], [0.38, 1.13, -0.02, 0.52]].forEach(([x,y,z,s], i) => {
-    const crown = makePaperCanopy(toonMat, { color: i % 2 ? 0x85b78e : 0x619b79 });
-    crown.scale.setScalar(s);
-    crown.position.set(x,y,z); canopy.add(crown);
-  });
-  const bloomColors = [0xe7686d, 0xf29a8f];
-  [
-    [-0.40,1.34,0.35],[-0.17,1.53,0.46],[0.12,1.48,0.53],[0.40,1.31,0.34],
-    [0.46,1.08,0.35],[0.02,1.12,0.61],[-0.38,1.04,0.42],[0.22,1.65,0.25],
-    [-0.28,1.43,-0.39],[0.30,1.38,-0.40],[-0.45,1.16,-0.24],[0.46,1.18,-0.27],
-  ].forEach(([x,y,z], i) => {
-    const bloom = makePaperRelief(toonMat, { template: 'blossom', color: bloomColors[i % 2], layers: 3, step: 0.06 });
-    bloom.scale.setScalar(i % 3 === 0 ? 0.21 : 0.17);
-    bloom.rotation.y = Math.atan2(x, z);
-    bloom.position.set(x,y,z); canopy.add(bloom);
-  });
-  trunk.castShadow = true; g.add(trunk, canopy);
-  g.userData.swayGroup = canopy;
-  g.userData.motionPhase = Math.random() * Math.PI * 2;
-  return g;
 }
 
 // a few pastel green tones so the foliage isn't flat
@@ -1877,16 +1107,6 @@ const DASHBOARD_VIEW_FORWARD = tangentBasis(DASHBOARD_VIEW_DIR).north.clone();
 // inspector offers as swatches (limited on purpose — good results without
 // color theory), `editableParams` says which knobs the inspector shows.
 const homeOwner = ({ ownerKey }) => AGENT_CONFIG.find((agent) => agent.key === ownerKey) ?? null;
-function makeGrove() {
-  const grove = new THREE.Group();
-  for (const [name, x, z, size] of [['round', -0.34, -0.18, 0.62], ['pine', 0.34, -0.12, 0.70], ['poplar', 0, 0.37, 0.56]]) {
-    const tree = makePlace(name);
-    tree.position.set(x, 0, z);
-    tree.scale.setScalar(size);
-    grove.add(tree);
-  }
-  return grove;
-}
 const PROP_DEFS = {
   opsBeacon: {
     make: () => makeBeacon(AGENT_CONFIG.map(({ key, color }) => ({ key, color: configHex(color, 0x81bfbc) }))),
@@ -1902,11 +1122,6 @@ const PROP_DEFS = {
     make: () => makeShelter('harbor-shelter'),
     lift: 0.055, collider: 0, label: 'harbor-shelter',
     category: '항구', paletteLabel: '⌂ 항구 쉼터', editableParams: ['scale', 'yaw'],
-  },
-  clockKiosk: {
-    make: () => makeClockKiosk(),
-    lift: 0.055, collider: 0.05, label: 'clock-kiosk',
-    category: '관제', paletteLabel: '◷ 시간 키오스크', editableParams: ['scale', 'yaw'],
   },
   resultBoard: {
     make: () => villageBoard.createMesh(makePlace('notice-board')),
@@ -1926,16 +1141,10 @@ const PROP_DEFS = {
       { name: '라일락', wall: 0xf4d4ff, roof: 0xb28ad8 },
     ],
   },
-  greenhouse: { make: () => makeGreenhouse(), lift: 0.055, collider: 0.12, label: 'greenhouse',
-    category: '건물', paletteLabel: '🏡 비닐하우스', editableParams: ['scale', 'yaw'] },
   islandMooring: { make: () => makePlace('mooring'), lift: 0.10, collider: 0, label: 'island-mooring',
     category: '항구', paletteLabel: '섬 선착장 표식', editableParams: ['scale', 'yaw'] },
-  paperGrove: { make: () => makeGrove(), lift: 0.035, collider: 0.11, label: 'paper-grove',
-    category: '자연', paletteLabel: '종이 수목 군락', editableParams: ['scale', 'yaw'] },
   windLookout: { make: () => makeWindLookout(), lift: 0.035, collider: 0.13, label: 'wind-lookout',
     category: '공용', paletteLabel: '바람 정원 조형물', editableParams: ['scale', 'yaw'] },
-  repairShed: { make: () => makeRepairShed(), lift: 0.055, collider: 0.14, label: 'repair-shed',
-    category: '건물', paletteLabel: '▰ 항구 수리소', editableParams: ['scale', 'yaw'] },
   tree:   { make: () => makePlace('pine'), lift: 0.035, collider: 0.12, baseScale: 1.5, label: 'tree',
     category: '자연', paletteLabel: '🌲 나무', editableParams: ['scale', 'yaw'] },
   rock:   { make: () => makePlace('greyRock'), lift: 0.03, collider: 0, label: 'rock',
@@ -1943,43 +1152,8 @@ const PROP_DEFS = {
   flower: { make: (o) => makePlace(o.kind ?? 'pinkFlowers'), lift: 0.0, collider: 0, label: 'flower',
     category: '자연', paletteLabel: '🌸 꽃', editableParams: ['variant', 'scale', 'yaw'],
     variants: [{ name: '분홍', kind: 'pinkFlowers' }, { name: '노랑', kind: 'warmFlowers' }, { name: '하양', kind: 'whiteFlowers' }] },
-  trafficLight: { make: () => makeTrafficLight(), lift: 0.08, collider: 0, baseScale: 1.2, label: 'traffic-light',
-    category: '도로변', paletteLabel: '🚦 신호등', editableParams: ['scale', 'yaw'] },
-  busStop: { make: () => makeBusStop(), lift: 0.06, collider: 0, baseScale: 1.3, label: 'bus-stop',
-    category: '도로변', paletteLabel: '🚏 버스정류장', editableParams: ['scale', 'yaw'] },
-  // Slim roadside furniture is decorative, not navigational geometry. Keeping
-  // it out of the spherical collider set prevents wandering agents getting
-  // pinned between a pole and a building while still leaving houses solid.
-  utilityPole: { make: () => makeUtilityPole(), lift: 0.055, collider: 0, label: 'utility-pole',
-    category: '도로변', paletteLabel: '🗼 전봇대', editableParams: ['scale', 'yaw'] },
   streetLamp: { make: () => makePlace('street-lamp'), lift: 0.055, collider: 0, label: 'street-lamp',
     category: '도로변', paletteLabel: '💡 항구 가로등', editableParams: ['scale', 'yaw'] },
-  wayfinder: { make: () => makeWayfinder(), lift: 0.055, collider: 0, label: 'wayfinder',
-    category: '관제', paletteLabel: '🧭 공명자 길표지', editableParams: ['scale', 'yaw'] },
-  agentStation: { make: (o) => makeAgentStation(o.agentKey), lift: 0.055, collider: 0, label: 'agent-station',
-    category: '관제', paletteLabel: '▣ 에이전트 작업대', editableParams: ['scale', 'yaw'] },
-  guardRail: { make: () => makeGuardRail(), lift: 0.09, collider: 0, label: 'guard-rail',
-    category: '도로변', paletteLabel: '🚧 가드레일', editableParams: ['scale', 'yaw'] },
-  car: {
-    make: (o) => makeMiniCar(o.color ?? 0xe7f0f2),
-    lift: 0.09, collider: 0.08, baseScale: 1.4, label: 'car',
-    category: '도로변', paletteLabel: '🚗 자동차',
-    editableParams: ['variant', 'scale', 'yaw'],
-    variants: [
-      { name: '흰색', color: 0xe7f0f2 },
-      { name: '파랑', color: 0x9fd0ff },
-      { name: '노랑', color: 0xf7d774 },
-      { name: '빨강', color: 0xe08a8a },
-    ],
-  },
-  signArrow: { make: () => makeRoadSign('arrow'), lift: 0.06, collider: 0, label: 'road-sign',
-    category: '도로변', paletteLabel: '➡️ 화살표 표지판', editableParams: ['scale', 'yaw'] },
-  signStop: { make: () => makeRoadSign('stop'), lift: 0.06, collider: 0, label: 'road-sign',
-    category: '도로변', paletteLabel: '🛑 정지 표지판', editableParams: ['scale', 'yaw'] },
-  vendingMachine: { make: () => makeVendingMachine(), lift: 0.055, collider: 0, label: 'vending-machine',
-    category: '도로변', paletteLabel: '▣ 항구 자판기', editableParams: ['scale', 'yaw'] },
-  convexMirror: { make: () => makeConvexMirror(), lift: 0.055, collider: 0, label: 'convex-mirror',
-    category: '도로변', paletteLabel: '◉ 곡선 반사경', editableParams: ['scale', 'yaw'] },
   fishingBoat: {
     make: (o) => makeFloating('fishing-boat', { tint: o.color ?? 0xf2f0e8 }),
     lift: 0.115, collider: 0, baseScale: 1.12, label: 'fishing-boat',
@@ -2010,71 +1184,8 @@ const PROP_DEFS = {
       { name: '청록', color: 0x5fa3a0 },
     ],
   },
-  netRack: { make: () => makeNetRack(), lift: 0.055, collider: 0, label: 'net-rack',
-    category: '항구', paletteLabel: '🕸️ 건조 그물', editableParams: ['scale', 'yaw'] },
-  marketStall: { make: (o) => makeMarketStall(o.color ?? 0xe88768), lift: 0.055, collider: 0, label: 'market-stall',
-    category: '항구', paletteLabel: '🏪 어시장 좌판', editableParams: ['variant', 'scale', 'yaw'],
-    variants: [
-      { name: '산호', color: 0xe88768 },
-      { name: '하늘', color: 0x76aac4 },
-      { name: '크림', color: 0xe7c875 },
-    ],
-  },
-  fishCrate: { make: () => makeFishCrate(), lift: 0.045, collider: 0, label: 'fish-crate',
-    category: '항구', paletteLabel: '🧺 어상자', editableParams: ['scale', 'yaw'] },
-  cargoCluster: { make: () => makeCargoCluster(), lift: 0.045, collider: 0, label: 'cargo-cluster',
-    category: '항구', paletteLabel: '📦 하역 화물', editableParams: ['scale', 'yaw'] },
-  harborCrane: { make: () => makeHarborCrane(), lift: 0.055, collider: 0.08, label: 'harbor-crane',
-    category: '항구', paletteLabel: '🏗️ 항구 크레인', editableParams: ['scale', 'yaw'] },
-  dockBollard: { make: () => makeDockBollard(), lift: 0.055, collider: 0, label: 'dock-bollard',
-    category: '항구', paletteLabel: '⚓ 계류 볼라드', editableParams: ['scale', 'yaw'] },
-  ferryGate: { make: () => makeFerryGate(), lift: 0.055, collider: 0, label: 'ferry-gate',
-    category: '항구', paletteLabel: '⌂ 여객 부두 게이트', editableParams: ['scale', 'yaw'] },
-  tetrapod: { make: () => makeTetrapod(), lift: 0.075, collider: 0, label: 'tetrapod',
-    category: '항구', paletteLabel: '🪨 테트라포드', editableParams: ['scale', 'yaw'] },
   lighthouse: { make: (o) => makeHome({ agent: homeOwner(o), tower: true }), lift: 0.055, collider: 0.17, label: 'lighthouse',
     category: '건물', paletteLabel: '🔦 등대', editableParams: ['scale', 'yaw'] },
-  camellia: { make: () => makeCamelliaTree(), lift: 0.035, collider: 0.08, label: 'camellia',
-    category: '자연', paletteLabel: '🌺 동백나무', editableParams: ['scale', 'yaw'] },
-  coastPine: { make: () => makePlace('bluePine'), lift: 0.03, collider: 0.10, baseScale: 1.4, label: 'coast-pine',
-    category: '자연', paletteLabel: '🌲 해안 소나무', editableParams: ['scale', 'yaw'] },
-  planterCluster: { make: () => makePlanterCluster(), lift: 0.035, collider: 0, label: 'planter-cluster',
-    category: '자연', paletteLabel: '▦ 공용 정원', editableParams: ['scale', 'yaw'] },
-  terrace: {
-    make: (o) => makeVillageTerrace(o.rx ?? 1.05, o.rz ?? 0.56, o.accent ?? 0x879a8b),
-    lift: 0.045, collider: 0, label: 'village-terrace', flat: true,
-    category: '바닥', paletteLabel: '🧱 마을 테라스', editableParams: ['yaw'],
-  },
-  workPlaza: {
-    make: (o) => makePlaza(o.rx ?? 0.82, o.rz ?? 0.43),
-    lift: 0.055, collider: 0, label: 'work-plaza', flat: true,
-    category: '바닥', paletteLabel: '◯ 공용 작업 마당', editableParams: ['yaw'],
-  },
-  field: {
-    make: (o) => makeSurfacePatch(o.rx ?? 0.74, o.rz ?? 0.40, o.color ?? 0xaed28a, { opacity: 0.9, lift: 0.04 }),
-    lift: 0.06, collider: 0, label: 'field', flat: true,
-    category: '바닥', paletteLabel: '🌾 밭',
-    editableParams: ['variant', 'yaw'],
-    variants: [
-      { name: '연두', color: 0xaed28a },
-      { name: '황금', color: 0xc6d77d },
-      { name: '초록', color: 0x9fcc83 },
-      { name: '이삭', color: 0xb6d98e },
-    ],
-  },
-  bridge: {
-    make: (o) => makeBridge(o.len ?? 2.95, 0.96),
-    lift: 0.165, collider: 0, label: 'bridge',
-    // walkable span (world units) — slightly shorter than the planks so the
-    // approaches still dip; refreshPropCollider turns this into bridge zones
-    bridgeSpan: (d) => (d.len ?? 2.95) * 0.86,
-    category: '도로변', paletteLabel: '🌉 다리',
-    editableParams: ['variant', 'scale', 'yaw'],
-    variants: [
-      { name: '작은 다리', len: 2.95 },
-      { name: '긴 다리', len: 5.4 },
-    ],
-  },
 };
 const PROP_CATEGORIES = ['관제', '건물', '항구', '자연', '도로변', '바닥'];
 
@@ -2123,20 +1234,6 @@ function refreshPropCollider(item) {
     item.collider = { dir: item.dir.clone().normalize(), radius: r, label: def.label };
     surfaceColliders.push(item.collider);
   }
-  if (item.bridgeZones && item.bridgeZones.length) {
-    unregisterZones(bridgeZones, item.bridgeZones);
-    item.bridgeZones = null;
-  }
-  if (def.bridgeSpan) {
-    const half = (def.bridgeSpan(item.data) * (item.data.scale ?? 1)) / 2 / R;
-    const face = propFacing(item.data.dir, item.data.yaw || 0);
-    const steps = Math.max(2, Math.ceil((half * 2) / 0.05));
-    item.bridgeZones = [];
-    for (let i = 0; i <= steps; i++) {
-      const t = -half + (i / steps) * half * 2;
-      item.bridgeZones.push(registerBridgeZone(shiftSurfaceDir(item.data.dir, face, t), 0.095, 'bridge'));
-    }
-  }
 }
 
 function buildPropMesh(data) {
@@ -2144,10 +1241,9 @@ function buildPropMesh(data) {
   batchStaticMeshTree(mesh, { flatten: true });
   applyPaperObject(mesh);
   // Apply user scale × the def's baseScale on top of the factory's own baked
-  // scale — unless the factory already consumed them (cottages) or it's a flat
-  // field patch (sized by rx/rz instead).
+  // scale — unless the factory already consumed them (cottages).
   const k = data.scale * (def.baseScale ?? 1);
-  if (k !== 1 && !def.scaleInFactory && !def.flat) mesh.scale.multiplyScalar(k);
+  if (k !== 1 && !def.scaleInFactory) mesh.scale.multiplyScalar(k);
   return mesh;
 }
 
@@ -2163,7 +1259,7 @@ function spawnProp(data) {
   return item;
 }
 
-// remove a prop entirely (scene + registry + collider + bridge zones)
+// remove a prop entirely (scene + registry + collider)
 function removeProp(item) {
   const idx = editables.indexOf(item);
   if (idx >= 0) editables.splice(idx, 1);
@@ -2171,7 +1267,6 @@ function removeProp(item) {
     const ci = surfaceColliders.indexOf(item.collider);
     if (ci >= 0) surfaceColliders.splice(ci, 1);
   }
-  if (item.bridgeZones && item.bridgeZones.length) unregisterZones(bridgeZones, item.bridgeZones);
   removeSceneObject(item.mesh);
 }
 
@@ -2181,8 +1276,8 @@ function clearProps() {
 }
 
 // ===========================================================================
-// EDITABLE PATHS — roads & rivers. Unlike point props these are multi-point
-// paths: a path record is { kind:'path', type:'road'|'river', n:[[x,y,z],…] }.
+// EDITABLE PATHS — roads, lanes and decks. Unlike point props these are multi-point
+// paths: a path record is { kind:'path', type:'road'|'lane', n:[[x,y,z],…] }.
 // They're drawn by clicking points in edit mode, and saved in the same layout.
 // ===========================================================================
 function streetPaper(color) {
@@ -2213,7 +1308,7 @@ const PATH_DEFS = {
         g.add(makeStreetPavers(points, { radius: PLANET_R, terrainRadius, splineDirs, materialFactory: streetPaper, color: 0xf0e0c2 }));
       }
       const walkZones = registerPathZones(
-        splineDirs(points, { step: 0.055 }).dirs, 0.09, 'road-walk', 0.055, registerBridgeZone
+        splineDirs(points, { step: 0.055 }).dirs, 0.09, 'road-walk', 0.055
       );
       return { mesh: g, zones: [], walkZones };   // paths remain walkable over the sea cap
     },
@@ -2241,7 +1336,7 @@ const PATH_DEFS = {
       g.add(makeCountryRoad(points, { width: 0.78, color: 0x9ca18e, lift: 0.139 }));
       g.add(makeCountryRoad(points, { width: 0.70, color: 0xc5c8b0, lift: 0.158 }));
       const walkZones = registerPathZones(
-        splineDirs(points, { step: 0.05 }).dirs, 0.075, 'village-lane', 0.05, registerBridgeZone
+        splineDirs(points, { step: 0.05 }).dirs, 0.075, 'village-lane', 0.05
       );
       return { mesh: g, zones: [], walkZones };
     },
@@ -2261,79 +1356,6 @@ const PATH_DEFS = {
       };
     },
   },
-  hedge: {
-    label: '생울타리',
-    build(points) {
-      return {
-        mesh: makeHedgeLine(points, {
-          radius: PLANET_R,
-          terrainRadius,
-          splineDirs,
-          materialFactory: toonMat,
-        }),
-        zones: [],
-      };
-    },
-  },
-  quayRail: {
-    label: '부두 난간',
-    build(points) {
-      return {
-        mesh: makeQuayRail(points, {
-          radius: PLANET_R,
-          terrainRadius,
-          splineDirs,
-          materialFactory: toonMat,
-        }),
-        zones: [],
-      };
-    },
-  },
-  river: {
-    label: '물길',
-    build(points) {
-      const mesh = makeRiver(points, { width: 1.35, shoreWidth: 1.82, lift: 0.076 });
-      // zones follow the SAME spline the ribbon renders, so where you see
-      // water is where you sink — raw click points would cut the corners
-      const zones = registerPathZones(splineDirs(points, { step: 0.065 }).dirs, 0.105, 'river');
-      return { mesh, zones };
-    },
-  },
-  trail: {
-    label: '흙길',
-    build(points) {
-      // plain country dirt road — no centerline
-      const mesh = makeCountryRoad(points, { width: 1.0, color: THEME.world.dirt, lift: 0.068 });
-      return { mesh, zones: [] };
-    },
-  },
-  snow: {
-    label: '눈길',
-    build(points) {
-      // snow-packed path: bright top over a pale-blue shoulder
-      const g = new THREE.Group();
-      const shoulder = makeCountryRoad(points, { width: 1.18, color: THEME.world.snowEdge, lift: 0.062 });
-      const top = makeCountryRoad(points, { width: 0.92, color: THEME.world.snowTop, lift: 0.072 });
-      g.add(shoulder, top);
-      return { mesh: g, zones: [] };
-    },
-  },
-  pond: {
-    label: '연못',
-    minPoints: 3,
-    closed: true,
-    build(points) {
-      // closed outline → splined rim → sandy shore + water fill + poly zone
-      const { dirs: rim } = splineDirs(points, { step: 0.03, forceClosed: true });
-      if (rim.length < 3) return { mesh: new THREE.Group(), zones: [] };
-      const center = centroidDir(rim);
-      const g = new THREE.Group();
-      g.add(makeCapMesh(center, rim, { lift: 0.062, grow: 0.032, material: toonMat(0xd6c79e) }));
-      g.add(makeCapMesh(center, rim, { lift: 0.074, material: makePondWaterMat() }));
-      const zone = registerPolyWaterZone(center, rim, 'pond');
-      return { mesh: g, zones: [zone] };
-    },
-  },
   seaRing: {
     label: '바다',
     minPoints: 2,
@@ -2348,126 +1370,6 @@ const PATH_DEFS = {
       };
     },
   },
-  island: {
-    label: '항구 섬',
-    minPoints: 3,
-    closed: true,
-    build(points) {
-      const { dirs: rim } = splineDirs(points, { step: 0.03, forceClosed: true });
-      if (rim.length < 3) return { mesh: new THREE.Group(), zones: [], landZones: [] };
-      const center = centroidDir(rim);
-      const land = makeCapMesh(center, rim, {
-        lift: 0.085, material: toonMat(THEME.world.islandGrass),
-      });
-      prepareSeasonalGround(land);
-      const shore = makeCapMesh(center, rim, {
-        lift: 0.076, grow: 0.027, material: toonMat(THEME.world.coastSand),
-      });
-      const paperCoast = makeSurfaceRibbon([...rim, rim[0]], {
-        width: 0.075, lift: 0.091, material: toonMat(0x6c9b85),
-      });
-      const zone = registerPolyLandZone(center, rim, 'harbor-island');
-      const g = new THREE.Group();
-      g.add(shore, land, paperCoast);
-      return { mesh: g, zones: [], landZones: [zone] };
-    },
-  },
-  sea: {
-    label: '바다',
-    minPoints: 6,
-    closed: true,
-    build(points) {
-      const { dirs: rim } = splineDirs(points, { step: 0.035, forceClosed: true });
-      if (rim.length < 6) return { mesh: new THREE.Group(), zones: [] };
-      const center = centroidDir(rim);
-      const g = new THREE.Group();
-      // A broad sand/stone shoulder gives the sea a readable coast without a
-      // heavy water shader. The water itself is one flat toon-shaded cap.
-      g.add(makeCapMesh(center, rim, {
-        lift: 0.058, grow: 0.035, material: toonMat(THEME.world.coastSand),
-      }));
-      const seaMat = makeSeaWaterMat();
-      g.add(makeCapMesh(center, rim, { lift: 0.073, material: seaMat }));
-      g.userData.seaMaterials = [seaMat];
-      const zone = registerPolyWaterZone(center, rim, 'sea');
-      return { mesh: g, zones: [zone] };
-    },
-  },
-  openWater: {
-    label: '섬 주변 바다',
-    minPoints: 6,
-    closed: true,
-    build(points) {
-      const { dirs: rim } = splineDirs(points, { step: 0.03, forceClosed: true });
-      const center = centroidDir(rim);
-      const material = makeSeaWaterMat();
-      const mesh = makeCapMesh(center, rim, { lift: 0.073, material });
-      mesh.userData.seaMaterials = [material];
-      return { mesh, zones: [registerPolyWaterZone(center, rim, 'islet-water')] };
-    },
-  },
-  wave: {
-    label: '파도 밴드',
-    build(points) {
-      const curve = splineDirs(points, { step: 0.025 });
-      const segments = curve.closed
-        ? [[...curve.dirs, curve.dirs[0].clone()]]
-        : [0.30, 0.50, 0.70].map((fraction) => {
-            const center = Math.floor((curve.dirs.length - 1) * fraction);
-            const half = Math.max(2, Math.floor(curve.dirs.length * 0.045));
-            return curve.dirs.slice(Math.max(0, center - half), Math.min(curve.dirs.length, center + half + 1));
-          }).filter(segment => segment.length > 1);
-      const g = new THREE.Group();
-      const washMat = new THREE.MeshToonMaterial({
-        color: THEME.world.seaFoam,
-        gradientMap: TOON_GRAD,
-        transparent: true,
-        opacity: 0.12,
-        depthWrite: false,
-      });
-      const crestMat = new THREE.MeshToonMaterial({
-        color: THEME.world.seaFoam,
-        gradientMap: TOON_GRAD,
-        transparent: true,
-        opacity: 0.48,
-        depthWrite: false,
-      });
-      for (const segment of segments) {
-        g.add(makeCountryRoad(segment, { width: 0.11, lift: 0.088, material: washMat }));
-        g.add(makeCountryRoad(segment, { width: 0.038, lift: 0.099, material: crestMat }));
-      }
-      g.userData.waveMaterials = [washMat, crestMat];
-      g.userData.motionPhase = Math.abs((points[0]?.x || 0) * 11 + (points[0]?.z || 0) * 7);
-      return { mesh: g, zones: [] };
-    },
-  },
-  breakwater: {
-    label: '방파제 산책로',
-    build(points) {
-      const g = new THREE.Group();
-      // Three stepped ribbons form a continuous low-poly seawall with enough
-      // height to read as a structure, while preserving the walkable top.
-      g.add(makeCountryRoad(points, { width: 1.00, color: 0x8f9497, lift: 0.078 }));
-      g.add(makeCountryRoad(points, { width: 0.80, color: THEME.world.breakwater, lift: 0.103 }));
-      g.add(makeCountryRoad(points, { width: 0.60, color: 0xd6d1ca, lift: 0.129 }));
-      const walkZones = registerPathZones(
-        splineDirs(points, { step: 0.05 }).dirs, 0.065, 'breakwater-walk', 0.05, registerBridgeZone
-      );
-      return { mesh: g, zones: [], walkZones };
-    },
-  },
-  market: {
-    label: '어시장 골목',
-    build(points) {
-      const walkZones = registerPathZones(
-        splineDirs(points, { step: 0.05 }).dirs, 0.06, 'market-walk', 0.05, registerBridgeZone
-      );
-      return {
-        mesh: makeCountryRoad(points, { width: 0.72, color: THEME.world.marketPath, lift: 0.103 }),
-        zones: [], walkZones,
-      };
-    },
-  },
   deck: {
     label: '어시장 나무 데크',
     build(points) {
@@ -2478,86 +1380,9 @@ const PATH_DEFS = {
       g.add(makeStreetPavers(points, { radius: PLANET_R, terrainRadius, splineDirs, materialFactory: streetPaper,
         color: 0x9c7450, width: 0.70, lift: 0.101, rows: 1, length: 0.145, gap: 0.022, contrast: 0.10 }));
       const walkZones = registerPathZones(
-        splineDirs(points, { step: 0.05 }).dirs, 0.10, 'harbor-deck', 0.05, registerBridgeZone
+        splineDirs(points, { step: 0.05 }).dirs, 0.10, 'harbor-deck', 0.05
       );
       return { mesh: g, zones: [], walkZones };
-    },
-  },
-  camellia: {
-    label: '동백 오솔길',
-    build(points) {
-      const g = new THREE.Group();
-      g.add(makeCountryRoad(points, { width: 0.92, color: THEME.world.camelliaPath, lift: 0.093 }));
-      g.add(makeCountryRoad(points, { width: 0.68, color: THEME.world.dirt, lift: 0.103 }));
-      const trail = splineDirs(points, { step: 0.045 }).dirs;
-      const petalGeo = new THREE.IcosahedronGeometry(0.038, 0);
-      const petalMats = [
-        new THREE.MeshBasicMaterial({ color: 0xe7686d }),
-        new THREE.MeshBasicMaterial({ color: 0xf29a8f }),
-      ];
-      const stride = Math.max(2, Math.floor(trail.length / 11));
-      for (let i = stride; i < trail.length - stride; i += stride) {
-        const dir = trail[i];
-        const side = tangentBasis(dir).east;
-        const petalDir = shiftSurfaceDir(dir, side, ((i / stride) % 3 - 1) * 0.022);
-        const petal = new THREE.Mesh(petalGeo, petalMats[(i / stride) % 2 | 0]);
-        petal.position.copy(petalDir.clone().multiplyScalar(terrainRadius(petalDir) + 0.115));
-        petal.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), petalDir);
-        petal.rotateY(i * 1.7);
-        petal.scale.set(1.1, 0.28, 0.72);
-        g.add(petal);
-      }
-      const walkZones = registerPathZones(
-        splineDirs(points, { step: 0.05 }).dirs, 0.06, 'camellia-walk', 0.05, registerBridgeZone
-      );
-      return { mesh: g, zones: [], walkZones };
-    },
-  },
-  sand: {
-    label: '모래밭',
-    minPoints: 3,
-    closed: true,
-    build(points) {
-      // ground paint: a free-form sandy patch (no water)
-      const { dirs: rim } = splineDirs(points, { step: 0.03, forceClosed: true });
-      if (rim.length < 3) return { mesh: new THREE.Group(), zones: [] };
-      const center = centroidDir(rim);
-      return { mesh: makeCapMesh(center, rim, { lift: 0.05, material: toonMat(0xdccb9e) }), zones: [] };
-    },
-  },
-  grass: {
-    label: '풀밭',
-    minPoints: 3,
-    closed: true,
-    build(points) {
-      // A restrained darker rim keeps community gardens readable as actual
-      // districts from the dashboard camera instead of another vague tint.
-      const { dirs: rim } = splineDirs(points, { step: 0.03, forceClosed: true });
-      if (rim.length < 3) return { mesh: new THREE.Group(), zones: [] };
-      const center = centroidDir(rim);
-      const mesh = new THREE.Group();
-      mesh.add(prepareSeasonalGround(makeCapMesh(center, rim, { lift: 0.100, grow: 0.012, material: toonMat(0x688c63) }), { amount: 0.7 }));
-      mesh.add(prepareSeasonalGround(makeCapMesh(center, rim, { lift: 0.116, material: toonMat(0x7cae76) })));
-      return { mesh, zones: [] };
-    },
-  },
-  courtyard: {
-    label: '건물 앞마당',
-    minPoints: 3,
-    closed: true,
-    build(points) {
-      const { dirs: rim } = splineDirs(points, { step: 0.03, forceClosed: true });
-      if (rim.length < 3) return { mesh: new THREE.Group(), zones: [] };
-      const center = centroidDir(rim);
-      const mesh = new THREE.Group();
-      mesh.add(makeCapMesh(center, rim, {
-        lift: 0.091, grow: 0.010, material: toonMat(0x8f9a94),
-      }));
-      mesh.add(makeCapMesh(center, rim, {
-        lift: 0.098, material: toonMat(0xc8c3ae),
-      }));
-      mesh.userData.districtRole = 'building-frontage';
-      return { mesh, zones: [] };
     },
   },
 };
@@ -2580,13 +1405,13 @@ function spawnPath(data) {
   if (!def) return null;
   const dirs = normalizePathDirs(data);
   if (dirs.length < (def.minPoints || 2)) return null;
-  const { mesh, zones = [], landZones: itemLandZones = [], walkZones = [] } = def.build(dirs, data);
+  const { mesh, zones = [], walkZones = [] } = def.build(dirs, data);
   batchStaticMeshTree(mesh, { flatten: true });
   applyPaperObject(mesh);
   scene.add(mesh);
   const item = {
     data: { kind: 'path', type: data.type, dirs, ...pathIdentity(data) }, mesh,
-    zones, landZones: itemLandZones, walkZones, isPath: true,
+    zones, walkZones, isPath: true,
   };
   editablePaths.push(item);
   return item;
@@ -2597,7 +1422,6 @@ function removePath(item) {
   const idx = editablePaths.indexOf(item);
   if (idx >= 0) editablePaths.splice(idx, 1);
   if (item.zones && item.zones.length) unregisterZones(waterZones, item.zones);
-  if (item.landZones && item.landZones.length) unregisterZones(landZones, item.landZones);
   if (item.walkZones && item.walkZones.length) unregisterZones(bridgeZones, item.walkZones);
   removeSceneObject(item.mesh);
 }
@@ -2708,9 +1532,9 @@ function buildLayout(layout) {
 // Layouts and backups of earlier planets stay in storage under their former keys.
 // Raise all three together when the planet changes shape: old places do not exist
 // on a new one, so a file or backup with another version is refused.
-const LAYOUT_KEY = 'HandulPlanet_layout_world_v31';
-const LAYOUT_BACKUP_KEY = 'HandulPlanet_layout_backups_v3';
-const LAYOUT_SCHEMA_VERSION = 4;
+const LAYOUT_KEY = 'HandulPlanet_layout_world_v32';
+const LAYOUT_BACKUP_KEY = 'HandulPlanet_layout_backups_v4';
+const LAYOUT_SCHEMA_VERSION = 5;
 
 function wrappedAngle(value) {
   return Math.atan2(Math.sin(value), Math.cos(value));
@@ -3188,19 +2012,14 @@ rebuildDriveways();
 // ---- Scenery: trees, mountains and flowers grow wherever the layout leaves room ----
 const nature = createNature({ radius: PLANET_R, terrainRadius });
 scene.add(nature.group);
-const STREET_ROOM = { road: 0.56, lane: 0.46, deck: 0.45, market: 0.45, trail: 0.5, river: 0.95 };
+const STREET_ROOM = { road: 0.56, lane: 0.46, deck: 0.45 };
 function plantNature() {
   const obstacles = [{ dir: NORTH_POLE, room: 1.0 }, { dir: DEFAULT_PLAYER_SPAWN_DIR, room: 0.6 }];
   const along = (dirs, room) => {
     for (const dir of splineDirs(dirs, { step: 0.035 }).dirs) obstacles.push({ dir, room });
   };
   for (const { data } of editablePaths) {
-    const def = PATH_DEFS[data.type];
     if (STREET_ROOM[data.type]) along(data.dirs, STREET_ROOM[data.type]);
-    else if (def.closed) {   // a yard or pond is kept clear as one disc
-      const dir = centroidDir(data.dirs);
-      obstacles.push({ dir, room: Math.max(...data.dirs.map((d) => d.angleTo(dir))) * PLANET_R + 0.1 });
-    }
     if (data.id === 'core.promenade') obstacles.push({ dir: centroidDir(data.dirs), room: PLAZA.radius + 0.55 });
   }
   for (const { start, end } of drivewayConnections) along([start, end], 0.36);
@@ -3217,8 +2036,7 @@ function plantNature() {
 
 // ---- What the visitor can climb: everything but thin poles, flowers and what floats ----
 const footing = createFooting({ radius: PLANET_R, groundRadius: (dir) => terrainRadius(dir) + 0.05 });
-const UNCLIMBED = new Set(['seaRing', 'flower', 'streetLamp', 'trafficLight', 'utilityPole', 'wayfinder', 'guardRail',
-  'fishingBoat', 'harborBuoy', 'channelBeacon', 'cargoFerry']);
+const UNCLIMBED = new Set(['seaRing', 'flower', 'streetLamp', 'fishingBoat', 'harborBuoy', 'channelBeacon', 'cargoFerry']);
 let footingWait = 0;
 function measureFooting() {
   clearTimeout(footingWait);   // once the layout has come to rest, and the first picture is out
@@ -3270,7 +2088,7 @@ function createWorldLabel(text, {
     element.classList.add('interactive');
     element.setAttribute('aria-label', text);
     element.inert = startScreenOpen();
-    element.title = `${text} 이야기`;
+    element.title = t`${text} 이야기`;
     element.addEventListener('click', onActivate);
   } else element.setAttribute('aria-hidden', 'true');
   if (color) {
@@ -3334,7 +2152,7 @@ function openStory(story) {
   villageBoard.close?.();
   return storyDialog.open(story);
 }
-createWorldLabel('B-612의 장미', {
+createWorldLabel(t('B-612의 장미'), {
   target: poleRose,
   offset: new THREE.Vector3(0, 2.15, 0),
   direction: NORTH_POLE,
@@ -3613,7 +2431,7 @@ function updateVisitorGuide() {
   }
   const label = document.getElementById('visitProgressText');
   const bar = document.getElementById('visitProgressBar');
-  if (label) label.textContent = `${completed} / ${keys.length} 완료`;
+  if (label) label.textContent = t`${completed} / ${keys.length} 완료`;
   if (bar) bar.style.width = `${(completed / keys.length) * 100}%`;
 }
 
@@ -3673,7 +2491,7 @@ const AGENTS = AGENT_CONFIG.map((a) => ({
   },
   lines: Array.isArray(a.lines) && a.lines.length ? a.lines : ['…'],
   status: {
-    state: a.defaultStatus?.state || '대기 중',
+    state: a.defaultStatus?.state || t('대기 중'),
     task: a.defaultStatus?.task || '',
     updatedAt: null,
     progress: null,
@@ -3705,12 +2523,12 @@ async function refreshPublicResults() {
   const timeout = setTimeout(() => controller.abort(), 8000);
   resultRefreshInFlight = (async () => {
     try {
-      const response = await fetch(RUNTIME_CONFIG.results.snapshotUrl || 'agent-results.json', {
+      const response = await fetch(siteFile(RUNTIME_CONFIG.results.snapshotUrl || 'agent-results.json'), {
         cache: 'no-store',
         signal: controller.signal,
       });
       if (!response.ok) throw new Error(`results ${response.status}`);
-      const payload = await response.json();
+      const payload = localize(await response.json());
       const collections = payload?.agents && typeof payload.agents === 'object'
         ? payload.agents
         : payload;
@@ -3935,7 +2753,7 @@ assignAgentHomes = function (repositionNpcs = false) {
 
     // nameplate above the door — moves/scales with the house in edit mode
     const entrance = publicEntrance(a);
-    const plate = createWorldLabel(entrance?.name || `${a.kor}의 집`, {
+    const plate = createWorldLabel(entrance?.name || t`${a.kor}의 집`, {
       target: home.mesh,
       offset: home.mesh.userData.homeLabelOffset || new THREE.Vector3(0, 3.9, 1.9),
       direction: () => home.dir,
@@ -3944,7 +2762,7 @@ assignAgentHomes = function (repositionNpcs = false) {
       onActivate: () => enterAgentHome(a),
     });
     plate.isServiceDoor = Boolean(entrance);
-    plate.element.title = entrance ? `${entrance.name} 열기` : `${a.kor}의 집 보기`;
+    plate.element.title = entrance ? t`${entrance.name} 열기` : t`${a.kor}의 집 보기`;
     plate.element.classList.toggle('service-door-label', plate.isServiceDoor);
     homeLabels.push(plate);
 
@@ -4056,7 +2874,7 @@ function boardBoat(item) {
   document.body.classList.add('boat-mode');
   syncActiveBoatTransform();
   ambientAudio.playEffect('board');
-  showAppNotice('어선에 승선했습니다. 방향키나 WASD로 운항하고, 해안 가까이에서 F로 내릴 수 있어요.');
+  showAppNotice(t('어선에 승선했습니다. 방향키나 WASD로 운항하고, 해안 가까이에서 F로 내릴 수 있어요.'));
   return true;
 }
 
@@ -4088,7 +2906,7 @@ function disembarkBoat({ notify = true } = {}) {
   if (!activeBoatItem) return false;
   const shore = nearestDryShoreDirection(playerDir);
   if (!shore) {
-    if (notify) showAppNotice('해안에 조금 더 가까이 가야 배에서 내릴 수 있어요.');
+    if (notify) showAppNotice(t('해안에 조금 더 가까이 가야 배에서 내릴 수 있어요.'));
     return false;
   }
   syncActiveBoatTransform();
@@ -4104,7 +2922,7 @@ function disembarkBoat({ notify = true } = {}) {
   document.body.classList.remove('boat-mode');
   if (notify) {
     ambientAudio.playEffect('land');
-    showAppNotice('해안에 내렸습니다.');
+    showAppNotice(t('해안에 내렸습니다.'));
   }
   return true;
 }
@@ -4165,12 +2983,12 @@ function recoverPlayerToSafeSurface({ notify = true, force = false } = {}) {
   lastPlayerEscapeOptions = options;
   if (!force && clear && options > 1) return false;
   if (force && clear && options >= 4 && jumpHeight < STEP) {
-    if (notify) showAppNotice('현재 위치는 충분히 이동할 수 있는 공간이에요.');
+    if (notify) showAppNotice(t('현재 위치는 충분히 이동할 수 있는 공간이에요.'));
     return false;
   }
   const safe = nearestSafePlayerDirection(playerDir);
   if (!safe) {
-    if (notify) showAppNotice('가까운 안전 지점을 찾지 못했어요. 편집 모드에서 주변 오브젝트를 조금 띄워주세요.');
+    if (notify) showAppNotice(t('가까운 안전 지점을 찾지 못했어요. 편집 모드에서 주변 오브젝트를 조금 띄워주세요.'));
     return false;
   }
   commitPlayerSurfaceDirection(safe);
@@ -4178,7 +2996,7 @@ function recoverPlayerToSafeSurface({ notify = true, force = false } = {}) {
   lastSafePlayerDir.copy(safe);
   playerBlockedFor = 0;
   playerRecoveryCount++;
-  if (notify) showAppNotice('가까운 평지로 내려왔어요.');
+  if (notify) showAppNotice(t('가까운 평지로 내려왔어요.'));
   return true;
 }
 
@@ -4388,7 +3206,6 @@ let refreshOpenServicePanel = () => {};
 let activateNearbyService = () => false;
 let updateServiceProximity = () => {};  // stepped by the main loop (집 문 앞 감지)
 
-const FOCUS_NON_OCCLUDERS = new Set(['road', 'trail', 'river', 'pond', 'sand', 'grass', 'snow']);
 const _focusRaycaster = new THREE.Raycaster();
 const _focusRayDirection = new THREE.Vector3();
 const _focusLookTarget = new THREE.Vector3();
@@ -4431,7 +3248,7 @@ function chooseAgentFocusSide(npc) {
   base.normalize();
 
   const occluders = [...nature.solids(), ...editables
-    .filter((item) => !item.isPath && !FOCUS_NON_OCCLUDERS.has(item.data.type) && item.mesh?.visible)
+    .filter((item) => item.mesh?.visible)
     .map((item) => item.mesh)];
   const lookAt = npc.position.clone().add(up.clone().multiplyScalar(0.82));
   const frontage = home?.dir ? propFacing(home.dir, home.data.yaw || 0) : base;
@@ -4491,6 +3308,8 @@ addEventListener('pointermove', e => {
   dashboardTouchedAt = performance.now();
   if (overviewActive()) {
     dashboardYaw = wrappedAngle(dashboardYaw + yawDelta);
+  } else if (mirror && !mirror.leaving) {
+    turnInMirror(delta.dx * 0.011);   // the traveller turns on the spot, to be seen from every side
   } else {
     camDir.applyAxisAngle(playerDir.clone().normalize(), yawDelta);
     keepTangentAtPlayer(camDir);
@@ -4567,19 +3386,21 @@ function updateStartView(dt) {
 }
 
 // ---- The traveller's card, and the greeting chosen on it ----
-// While the card is open the traveller turns round to the visitor, as if to a mirror.
+// While the card is open the traveller turns round to the visitor, as if to a mirror, and turns
+// on the spot when dragged: on a walk they are mostly seen from behind.
 // The camera stays on its side of them, comes close, and leaves room for the card.
-let mirror = null;        // { x, y, distance, pitch, leaving }
+let mirror = null;        // { x, y, distance, pitch, turn, leaving }
 let turningBack = false;
 let greeting = null;      // { gesture, at }
 const travellerCard = createTravellerCard({
   form: document.getElementById('travellerCard'),
   traveller,
   onChange(what) {
+    if (what === 'turn') { turnInMirror(Math.PI); return; }
     if (what === 'name') renamePlayer();
     else if (what === 'figure' || what === 'outfit') dressVisitor(player, traveller.figure, traveller.outfit);
     else if (what === 'coat') dyeCoat(player, traveller.coat);
-    else greet();
+    else { mirror.turn = 0; greet(); }   // a greeting is made to someone's face
     save.store();
   },
   onDone() {
@@ -4588,11 +3409,13 @@ const travellerCard = createTravellerCard({
     save.store();
     document.body.classList.remove('dressing');
     document.querySelector('.ui').inert = false;
+    mirror.turn = 0;
     if (first) greet();       // the first thing a traveller does on the planet
     mirror.leaving = true;    // once the greeting is over the camera goes back behind them
     if (first) setTimeout(greetVisitor, GESTURES[traveller.gesture] * 1000 + 900);
   },
 });
+function turnInMirror(angle) { mirror.turn = wrappedAngle(mirror.turn + angle); }
 function renamePlayer() {
   const { element } = player.userData.nameLabel;
   element.lastElementChild.textContent = player.userData.labelText = traveller.name || NAMELESS;
@@ -4600,7 +3423,7 @@ function renamePlayer() {
 }
 function openTravellerCard({ first = false } = {}) {
   if (editMode || travellerCard.isOpen()) return;
-  if (activeBoatItem) { showAppNotice('배에서 내리면 꾸밀 수 있어요.'); return; }
+  if (activeBoatItem) { showAppNotice(t('배에서 내리면 꾸밀 수 있어요.')); return; }
   closeVisitorPanels();
   closeServicePanel();
   dashboardCloseCard();
@@ -4609,6 +3432,7 @@ function openTravellerCard({ first = false } = {}) {
   resetTransientControls();
   mirror ??= { distance: camDist, pitch: camPitch };
   mirror.leaving = false;
+  mirror.turn = 0;
   greeting = null;
   document.body.classList.add('dressing');
   document.querySelector('.ui').inert = true;
@@ -4642,7 +3466,7 @@ function greetAround() {
   greet();
   const near = npcs.filter((npc) => npc.visible && !npc.userData.bubble && npc.userData.dir.angleTo(playerDir) * PLANET_R < 2.6)
     .sort((a, b) => a.userData.dir.angleTo(playerDir) - b.userData.dir.angleTo(playerDir))[0];
-  if (near) speak(near, traveller.name ? `안녕하세요, ${traveller.name}님!` : '안녕하세요!', 3);
+  if (near) speak(near, traveller.name ? t`안녕하세요, ${traveller.name}님!` : t('안녕하세요!'), 3);
 }
 /** Turns the traveller to the mirror or back to the way they look, and takes the greeting on. */
 function updateTraveller(dt, moving) {
@@ -4650,8 +3474,9 @@ function updateTraveller(dt, moving) {
   if (moving) { turningBack = false; greeting = null; }
   if (mirror || turningBack) {
     const side = mirror ? -1 : 1;
-    const gap = Math.atan2(_look.crossVectors(playerForward, camDir).dot(playerDir) * side, playerForward.dot(camDir) * side);
-    playerForward.applyAxisAngle(playerDir, THREE.MathUtils.clamp(gap, -6 * dt, 6 * dt));
+    const facing = Math.atan2(_look.crossVectors(playerForward, camDir).dot(playerDir) * side, playerForward.dot(camDir) * side);
+    const gap = mirror ? wrappedAngle(facing + mirror.turn) : facing;
+    playerForward.applyAxisAngle(playerDir, THREE.MathUtils.clamp(gap, -9 * dt, 9 * dt));
     if (Math.abs(gap) < 0.01) turningBack = false;
   }
   if (greeting && (greeting.at += dt / GESTURES[greeting.gesture]) >= 1) greeting = null;
@@ -4881,7 +3706,10 @@ function pollGamepadInput(dt) {
     return next;
   }
   if (dialogOpen()) {   // the button that opened a story turns its pages, B puts it away
-    if (travellerCard.isOpen()) { if ((next.jump && !gamepadJumpHeld) || (next.back && !gamepadBackHeld)) travellerCard.finish(); }
+    if (travellerCard.isOpen()) {
+      if (Math.abs(next.lookX) > 0.01) turnInMirror(next.lookX * dt * 3);
+      if ((next.jump && !gamepadJumpHeld) || (next.back && !gamepadBackHeld)) travellerCard.finish();
+    }
     else if (next.back && !gamepadBackHeld) storyDialog.close();
     else if ((next.interact && !gamepadInteractHeld) || (next.jump && !gamepadJumpHeld)) storyDialog.next();
     gamepadJumpHeld = next.jump;
@@ -5196,7 +4024,7 @@ function updateNPCs(dt) {
       // Active agents usually report the real task; idle chatter stays rare.
       const taskChance = working ? 0.72 : 0.16;
       const line = (ud.agent?.status?.task && Math.random() < taskChance)
-        ? `${ud.agent.status.task} 중…`
+        ? t`${ud.agent.status.task} 중…`
         : ud.lines[(Math.random() * ud.lines.length) | 0];
       speak(c, line, 3);
       ud.bubbleTimer = working ? 5 + Math.random() * 6 : 9 + Math.random() * 10;
@@ -5275,28 +4103,6 @@ function updateAmbientScene(t, atmosphere = {}) {
     }
     const pennant = root.userData.pennant;
     if (pennant) pennant.rotation.y = Math.sin(t * (1.7 + wind) + phase) * (0.06 + wind * 0.24);
-    const awning = root.userData.awning;
-    if (awning) awning.rotation.z = Math.sin(t * (1.0 + wind * 0.8) + phase) * (0.012 + wind * 0.035);
-    const net = root.userData.net;
-    const netBase = root.userData.netBasePositions;
-    if (net && netBase) {
-      const positions = net.geometry.attributes.position;
-      const amplitude = 0.006 + wind * 0.050;
-      for (let i = 0; i < positions.count; i++) {
-        const x = netBase[i * 3];
-        const y = netBase[i * 3 + 1];
-        const reach = THREE.MathUtils.clamp((x + 0.42) / 0.84, 0, 1);
-        positions.setZ(
-          i,
-          netBase[i * 3 + 2]
-            + Math.sin(t * (1.15 + wind) + x * 6 + y * 3 + phase)
-              * amplitude * (0.35 + reach * 0.65),
-        );
-      }
-      positions.needsUpdate = true;
-    }
-    const sway = root.userData.swayGroup;
-    if (sway) sway.rotation.z = Math.sin(t * (0.58 + wind * 0.45) + phase) * (0.010 + wind * 0.034);
     const beacon = root.userData.opsBeacon;
     if (beacon) {
       const pulse = 1 + Math.sin(t * 1.65 + phase) * 0.055;
@@ -5314,13 +4120,6 @@ function updateAmbientScene(t, atmosphere = {}) {
   for (const item of editablePaths) {
     const root = item.mesh;
     const phase = root.userData.motionPhase || 0;
-    const waveMaterials = root.userData.waveMaterials;
-    if (waveMaterials) {
-      const waveRate = 0.48 + wind * 0.42 + precip * 0.24;
-      const breath = 0.5 + Math.sin(t * waveRate + phase) * 0.5;
-      waveMaterials[0].opacity = 0.07 + breath * (0.06 + wind * 0.035);
-      waveMaterials[1].opacity = 0.35 + breath * (0.12 + wind * 0.08 + precip * 0.04);
-    }
     for (const material of root.userData.seaMaterials || []) {
       material.emissiveIntensity = 0.105 + day * 0.025
         + Math.sin(t * (0.18 + wind * 0.08) + phase) * (0.012 + wind * 0.010);
@@ -5569,8 +4368,6 @@ function duplicateSelected() {
 function addProp(type) {
   const extras = {
     cottage: { wall: 0xffe3b0, roof: 0xd98a72, scale: 0.94 },
-    field: { rx: 0.74, rz: 0.40, color: 0xaed28a },
-    car: { color: 0xe7f0f2 },
   }[type] || {};
   const item = spawnProp({
     type,
@@ -5584,17 +4381,13 @@ function addProp(type) {
 }
 
 // ---------------------------------------------------------------------------
-// Path drawing — click points on the ground to lay a road or river. A live
+// Path drawing — click points on the ground to lay a road. A live
 // preview line + dot markers follow each click; 완료 / double-click finalizes.
 // ---------------------------------------------------------------------------
-let drawingType = null;            // 'road' | 'river' while drawing, else null
+let drawingType = null;            // 'road' | 'lane' | 'deck' while drawing, else null
 let drawPoints = [];               // [[x,z], …] collected so far
 let pendingDrawDir = null;         // surface dir under a pending click (drawing)
 let drawPointerStart = null;       // pointer-down pos, to tell a click from a drag
-const STRUCTURAL_PATH_TYPES = new Set([
-  'island', 'sea', 'deck', 'market', 'breakwater', 'wave', 'camellia',
-  'streetEdge', 'laneEdge', 'hedge', 'quayRail', 'courtyard',
-]);
 const drawPreview = new THREE.Group();
 drawPreview.visible = false;
 scene.add(drawPreview);
@@ -5609,7 +4402,7 @@ function updateDrawPreview() {
   if (!drawPoints.length) { drawPreview.visible = false; return; }
   drawPreview.visible = true;
   const markerMat = new THREE.MeshBasicMaterial({
-    color: (drawingType === 'river' || drawingType === 'pond') ? 0x6fc7e8 : 0xffd24a,
+    color: 0xffd24a,
   });
   for (const dotDir of drawPoints) {
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), markerMat);
@@ -5617,17 +4410,10 @@ function updateDrawPreview() {
     drawPreview.add(dot);
   }
   if (drawPoints.length >= 2) {
-    // closed shapes (pond/sand) preview with the loop back to the first point
-    const closed = PATH_DEFS[drawingType]?.closed && drawPoints.length >= 3;
-    const ghostPts = closed ? [...drawPoints, drawPoints[0]] : drawPoints;
-    const wet = drawingType === 'river' || drawingType === 'pond';
-    const ghost = makeCountryRoad(ghostPts, {
-      width: wet ? 1.2 : 0.85,
+    const ghost = makeCountryRoad(drawPoints, {
+      width: 0.85,
       lift: 0.12,
-      material: new THREE.MeshBasicMaterial({
-        color: wet ? 0x8fd6f0 : 0xbfc6cc,
-        transparent: true, opacity: 0.55, depthWrite: false,
-      }),
+      material: new THREE.MeshBasicMaterial({ color: 0xbfc6cc, transparent: true, opacity: 0.55, depthWrite: false }),
     });
     drawPreview.add(ghost);
   }
@@ -5635,7 +4421,6 @@ function updateDrawPreview() {
 
 function startDrawing(type) {
   selectItem(null);
-  if (STRUCTURAL_PATH_TYPES.has(type)) backupCurrentLayout('before-world-structure');
   drawingType = type;
   drawPoints = [];
   updateDrawPreview();
@@ -6179,8 +4964,8 @@ const worldLoop = createVisibilityLoop({
   frame: (dt, elapsed, now) => {
     try { animate(dt, elapsed, now); } catch (error) {   // the loop stops here, so say so
       document.body.classList.remove('village-loading');
-      showAppNotice('행성을 그리다가 문제가 생겼습니다.', {
-        actionLabel: '다시 불러오기',
+      showAppNotice(t('행성을 그리다가 문제가 생겼습니다.'), {
+        actionLabel: t('다시 불러오기'),
         onAction: () => location.reload(),
         sticky: true,
       });
@@ -6197,21 +4982,21 @@ worldLoop.start();
 
 function showTonight() {
   const tonight = skySystem.tonight();
-  document.getElementById('startSky').textContent = `${tonight.night ? '지금' : '오늘 밤'} ${tonight.city} 하늘 · ${tonight.season} · ${tonight.constellation}`;
+  document.getElementById('startSky').textContent = t`${tonight.night ? t('지금') : t('오늘 밤')} ${tonight.city} 하늘 · ${tonight.season} · ${tonight.constellation}`;
 }
 showTonight();
 skySystem.placeFound.then(showTonight);
 if (STARTUP_WARNINGS.length) {
   setTimeout(() => showAppNotice(STARTUP_WARNINGS.join(' '), {
-    actionLabel: '다시 시도',
+    actionLabel: t('다시 시도'),
     onAction: () => location.reload(),
     sticky: true,
   }), 500);
 }
-addEventListener('offline', () => showAppNotice('인터넷 연결이 끊겼습니다. 저장된 행성은 계속 둘러볼 수 있습니다.', { sticky: true }));
-addEventListener('online', () => showAppNotice('인터넷 연결이 복구되었습니다.'));
-addEventListener('mini-planet-update-ready', () => showAppNotice('새 버전의 행성이 준비되었습니다.', {
-  actionLabel: '새로고침',
+addEventListener('offline', () => showAppNotice(t('인터넷 연결이 끊겼습니다. 저장된 행성은 계속 둘러볼 수 있습니다.'), { sticky: true }));
+addEventListener('online', () => showAppNotice(t('인터넷 연결이 복구되었습니다.')));
+addEventListener('mini-planet-update-ready', () => showAppNotice(t('새 버전의 행성이 준비되었습니다.'), {
+  actionLabel: t('새로고침'),
   onAction: () => location.reload(),
   sticky: true,
 }));
@@ -6253,7 +5038,7 @@ function greetVisitor() {
   const guide = npcs.find((npc) => npc.userData.agent?.key === 'rodi');
   if (!guide || dialogOpen() || experienceMode !== 'explore') return;
   for (const { userData } of npcs) if (userData.bubble) { removeWorldLabel(userData.bubble); userData.bubble = null; }
-  speak(guide, `${traveller.name ? `${traveller.name}님, ` : ''}어서 오세요! 북극성을 따라가면 장미가 있어요.`, 5.5);
+  speak(guide, traveller.name ? t`${traveller.name}님, 어서 오세요! 북극성을 따라가면 장미가 있어요.` : t('어서 오세요! 북극성을 따라가면 장미가 있어요.'), 5.5);
 }
 function anyKeyStart(e) {
   if (isUiInteractionTarget(e.target)) return;
@@ -6410,12 +5195,7 @@ addEventListener('keydown', anyKeyStart);
   }
 
   const PATH_NAMES = {
-    road: '🛣️ 도로', lane: '🧱 마을 골목', river: '🌊 물길', trail: '🛤️ 흙길',
-    snow: '❄️ 눈길', pond: '🏞️ 연못', sand: '🏖️ 모래밭', grass: '🌿 풀밭',
-    island: '🏝️ 섬', sea: '🌐 바다', deck: '▦ 데크', market: '⚑ 어시장',
-    breakwater: '▰ 방파제', wave: '≋ 파도', camellia: '✿ 동백길',
-    streetEdge: '▱ 도로 연석', laneEdge: '▱ 골목 연석', hedge: '♧ 생울타리',
-    quayRail: '⌇ 부두 난간', courtyard: '▦ 건물 앞마당',
+    road: '🛣️ 도로', lane: '🧱 골목', deck: '▦ 데크', streetEdge: '▱ 도로 연석', laneEdge: '▱ 골목 연석', seaRing: '🌐 바다',
   };
 
   // editor -> UI callbacks (referenced by name inside the editor module)
@@ -6697,7 +5477,7 @@ addEventListener('keydown', anyKeyStart);
   } catch (_) { /* malformed seen history is harmless */ }
 
   if (teamNameEl) {
-    teamNameEl.textContent = '✦ ' + (TEAM_CONFIG.displayName || TEAM_CONFIG.name || '별의 공명자들');
+    teamNameEl.textContent = '✦ ' + (TEAM_CONFIG.displayName || TEAM_CONFIG.name || t('별의 공명자들'));
     teamNameEl.title = TEAM_CONFIG.systemSummary || TEAM_CONFIG.name || '';
   }
 
@@ -6764,20 +5544,23 @@ addEventListener('keydown', anyKeyStart);
   if (!barCollapseTouched) setBarCollapsed(agentBarBreakpoint.matches);
 
   // '3분 전' style relative time for status.updatedAt (null → '')
+  function ago(iso) {
+    const at = iso ? Date.parse(iso) : NaN;
+    if (Number.isNaN(at)) return '';
+    const min = Math.max(0, Math.round((Date.now() - at) / 60000));
+    if (min < 1) return t('방금');
+    if (min < 60) return t`${min}분 전`;
+    if (min < 60 * 24) return t`${Math.round(min / 60)}시간 전`;
+    return t`${Math.round(min / 60 / 24)}일 전`;
+  }
   function timeAgo(iso) {
-    if (!iso) return '';
-    const t = Date.parse(iso);
-    if (Number.isNaN(t)) return '';
-    const min = Math.max(0, Math.round((Date.now() - t) / 60000));
-    if (min < 1) return '방금 갱신';
-    if (min < 60) return `${min}분 전 갱신`;
-    if (min < 60 * 24) return `${Math.round(min / 60)}시간 전 갱신`;
-    return `${Math.round(min / 60 / 24)}일 전 갱신`;
+    const age = ago(iso);
+    return age && t`${age} 갱신`;
   }
 
-  function setUnknownPublicStatus(agent, task = '공개 상태의 유효기간이 지났습니다.') {
+  function setUnknownPublicStatus(agent, task = t('공개 상태의 유효기간이 지났습니다.')) {
     Object.assign(agent.status, {
-      state: '상태 미확인',
+      state: t('상태 미확인'),
       task,
       updatedAt: null,
       progress: null,
@@ -6800,7 +5583,7 @@ addEventListener('keydown', anyKeyStart);
   // Live mode starts closed: curated defaults must never be mistaken for a
   // Hermes observation when the first bridge request is slow or unavailable.
   if (dashboardView.publicationMode === 'live') {
-    for (const agent of AGENTS) setUnknownPublicStatus(agent, '첫 공개 상태를 확인하는 중입니다.');
+    for (const agent of AGENTS) setUnknownPublicStatus(agent, t('첫 공개 상태를 확인하는 중입니다.'));
   }
 
   function expireLiveDashboard(reason) {
@@ -6825,8 +5608,8 @@ addEventListener('keydown', anyKeyStart);
   function renderStatusFreshness() {
     if (!freshnessEl) return;
     const now = Date.now();
-    const checked = lastStatusReceivedAt ? timeAgo(lastStatusReceivedAt).replace(' 갱신', '') : '';
-    const sourceAge = lastStatusGeneratedAt ? timeAgo(lastStatusGeneratedAt).replace(' 갱신', '') : '';
+    const checked = ago(lastStatusReceivedAt);
+    const sourceAge = ago(lastStatusGeneratedAt);
     const transportStale = lastStatusReceivedAt
       && now - Date.parse(lastStatusReceivedAt) > Math.max(120000, (RUNTIME_CONFIG.status.pollMs || 60000) * 2.5);
     if (dashboardView.publicationMode === 'live' && !dashboardView.isStale) {
@@ -6854,24 +5637,24 @@ addEventListener('keydown', anyKeyStart);
     freshnessEl.classList.toggle('stale', !!stale || connectionState === 'offline');
     if (dashboardView.publicationMode === 'static-demo') {
       freshnessEl.classList.remove('stale');
-      freshnessEl.textContent = RUNTIME_CONFIG.publication?.notice || '맥 미니 미연결 · 공개용 샘플 데이터';
+      freshnessEl.textContent = RUNTIME_CONFIG.publication?.notice || t('맥 미니 미연결 · 공개용 샘플 데이터');
     } else if (dashboardView.isStale) {
-      freshnessEl.textContent = sourceAge ? `상태 만료 · 데이터 ${sourceAge}` : '상태 만료 · 공개 상태를 확인해주세요';
-    } else if (connectionState === 'offline') freshnessEl.textContent = checked ? `연결 끊김 · 마지막 확인 ${checked}` : '상태 연결을 확인해주세요';
-    else if (!checked) freshnessEl.textContent = '첫 상태를 확인하는 중';
-    else freshnessEl.textContent = sourceAge ? `확인 ${checked} · 데이터 ${sourceAge}` : `마지막 확인 ${checked} · 항목 시각 미제공`;
+      freshnessEl.textContent = sourceAge ? t`상태 만료 · 데이터 ${sourceAge}` : t('상태 만료 · 공개 상태를 확인해주세요');
+    } else if (connectionState === 'offline') freshnessEl.textContent = checked ? t`연결 끊김 · 마지막 확인 ${checked}` : t('상태 연결을 확인해주세요');
+    else if (!checked) freshnessEl.textContent = t('첫 상태를 확인하는 중');
+    else freshnessEl.textContent = sourceAge ? t`확인 ${checked} · 데이터 ${sourceAge}` : t`마지막 확인 ${checked} · 항목 시각 미제공`;
   }
 
   function renderConnectionBadge() {
     if (!connectionEl) return;
     let state = connectionState;
-    let label = ({ live: '실시간', polling: '주기 확인', loading: '연결 중', offline: '오프라인' })[state] || state;
+    let label = ({ live: t('실시간'), polling: t('주기 확인'), loading: t('연결 중'), offline: t('오프라인') })[state] || state;
     if (dashboardView.publicationMode === 'static-demo') {
       state = 'static';
-      label = RUNTIME_CONFIG.publication?.label || '정적 데모';
+      label = RUNTIME_CONFIG.publication?.label || t('정적 데모');
     } else if (dashboardView.isStale) {
       state = 'stale';
-      label = '상태 만료';
+      label = t('상태 만료');
     }
     connectionEl.className = `status-connection ${state}`;
     connectionEl.textContent = label;
@@ -6902,8 +5685,8 @@ addEventListener('keydown', anyKeyStart);
     recentResultsBadge.hidden = unread.length === 0;
     recentResultsBadge.textContent = String(unread.length);
     recentResultsBtn.setAttribute('aria-label', unread.length
-      ? `최근 결과 열기, 새 결과 ${unread.length}건`
-      : `최근 결과 열기, 최신 ${latest.agent.kor}`);
+      ? t`최근 결과 열기, 새 결과 ${unread.length}건`
+      : t`최근 결과 열기, 최신 ${latest.agent.kor}`);
   };
 
   recentResultsBtn?.addEventListener('click', () => {
@@ -6945,24 +5728,24 @@ addEventListener('keydown', anyKeyStart);
   function renderRuntime(a) {
     const status = a.status;
     const healthLabels = {
-      healthy: '정상',
-      degraded: '주의',
-      error: '오류',
-      offline: '오프라인',
-      unknown: '미확인',
+      healthy: t('정상'),
+      degraded: t('주의'),
+      error: t('오류'),
+      offline: t('오프라인'),
+      unknown: t('미확인'),
     };
     const verificationLabels = {
-      unverified: '미검증',
-      pending: '검증 대기',
-      verified: '검증됨',
-      failed: '검증 실패',
+      unverified: t('미검증'),
+      pending: t('검증 대기'),
+      verified: t('검증됨'),
+      failed: t('검증 실패'),
       not_applicable: '',
     };
     const approvalLabels = {
       not_required: '',
-      pending: '승인 대기',
-      approved: '승인됨',
-      rejected: '승인 거절',
+      pending: t('승인 대기'),
+      approved: t('승인됨'),
+      rejected: t('승인 거절'),
     };
     const healthEl = el('agentHealth');
     const modelEl = el('agentModel');
@@ -6973,7 +5756,7 @@ addEventListener('keydown', anyKeyStart);
     const approvalLabel = approvalLabels[status.approvalState] || '';
     const riskLabel = [status.riskLevel, approvalLabel].filter(Boolean).join(' · ');
 
-    healthEl.textContent = healthLabel ? '런타임 ' + healthLabel : '';
+    healthEl.textContent = healthLabel ? t`런타임 ${healthLabel}` : '';
     healthEl.className = status.health ? 'health-' + status.health : '';
     modelEl.textContent = modelLabel;
     riskEl.textContent = riskLabel;
@@ -6989,10 +5772,10 @@ addEventListener('keydown', anyKeyStart);
     alertEl.hidden = !waitingApproval && !status.blocker;
     if (!alertEl.hidden) {
       el('agentAlertTitle').textContent = waitingApproval
-        ? '한들 승인 대기' + (status.riskLevel ? ' · ' + status.riskLevel : '')
-        : '진행 블로커';
+        ? [t('한들 승인 대기'), status.riskLevel].filter(Boolean).join(' · ')
+        : t('진행 블로커');
       el('agentAlertBody').textContent = status.blocker
-        || '외부 영향 또는 되돌리기 어려운 작업이라 확인이 필요합니다.';
+        || t('외부 영향 또는 되돌리기 어려운 작업이라 확인이 필요합니다.');
     }
   }
 
@@ -7004,7 +5787,7 @@ addEventListener('keydown', anyKeyStart);
     nameEl.textContent = a.name + ' ';
     const small = document.createElement('small');
     small.textContent = a.kor;
-    nameEl.appendChild(small);
+    if (a.kor !== a.name) nameEl.appendChild(small);
     el('agentFantasy').textContent = (a.emoji || '✦') + ' ' + (a.fantasy || '');
     el('agentRole').textContent = a.operationalRole || a.role || '';
     el('agentSoul').textContent = a.identitySummary || '';
@@ -7045,10 +5828,10 @@ addEventListener('keydown', anyKeyStart);
       const resultUrl = publicResultUrl(result.url);
       if (resultUrl) {
         resultEl.href = resultUrl;
-        resultEl.firstElementChild.textContent = 'RECENT RESULT ↗';
+        resultEl.firstElementChild.textContent = t('최근 결과 ↗');
       } else {
         resultEl.removeAttribute('href');
-        resultEl.firstElementChild.textContent = 'RECENT RESULT';
+        resultEl.firstElementChild.textContent = t('최근 결과');
       }
     } else {
       resultEl.removeAttribute('href');
@@ -7057,7 +5840,7 @@ addEventListener('keydown', anyKeyStart);
     const svcBtn = el('agentServiceBtn');
     if (a.service) {
       svcBtn.hidden = false;
-      svcBtn.textContent = `${a.service.icon || '🏠'} ${a.service.name} 보기`;
+      svcBtn.textContent = t`${a.service.icon || '🏠'} ${a.service.name} 보기`;
       svcBtn.onclick = () => { closeAgentCard(); openServicePanel(a); };
     } else {
       svcBtn.hidden = true;
@@ -7119,7 +5902,7 @@ addEventListener('keydown', anyKeyStart);
     if (patrolStateEl) {
       patrolStateEl.textContent = patrolEnabled && patrolAgent
         ? `${patrolIndex + 1}/${patrolOrder.length} · ${patrolAgent.kor}`
-        : '꺼짐';
+        : t('꺼짐');
     }
     for (const agent of AGENTS) {
       chips[agent.key]?.classList.toggle('patrol-current', patrolEnabled && agent === patrolAgent);
@@ -7162,7 +5945,7 @@ addEventListener('keydown', anyKeyStart);
     patrolTimer -= dt;
     if (patrolTimer <= 0) openNextPatrolAgent();
     else if (patrolStateEl && patrolAgent) {
-      patrolStateEl.textContent = `${patrolIndex + 1}/${patrolOrder.length} · ${Math.ceil(patrolTimer)}초`;
+      patrolStateEl.textContent = t`${patrolIndex + 1}/${patrolOrder.length} · ${Math.ceil(patrolTimer)}초`;
     }
   };
   dashboardPatrolState = () => ({
@@ -7275,22 +6058,22 @@ addEventListener('keydown', anyKeyStart);
     return node;
   };
   const taskStatusLabel = {
-    queued: '대기',
-    running: '진행',
-    blocked: '막힘',
-    waiting_approval: '승인 대기',
-    verifying: '검증',
-    completed: '완료',
-    failed: '오류',
-    cancelled: '취소',
+    queued: t('대기'),
+    running: t('진행'),
+    blocked: t('막힘'),
+    waiting_approval: t('승인 대기'),
+    verifying: t('검증'),
+    completed: t('완료'),
+    failed: t('오류'),
+    cancelled: t('취소'),
   };
-  const isQuietAgent = (agent) => /대기|휴식|오프라인|상태 미확인/.test(agent.status.state || '');
+  const isQuietAgent = (agent) => /대기|휴식|오프라인|상태 미확인|idle|resting|offline|unknown/i.test(agent.status.state || '');
   function agentTaskStatus(agent) {
     if (agent.status.approvalState === 'pending') return 'waiting_approval';
     if (agent.status.blocker) return 'blocked';
-    if (/오류|에러|실패/.test(agent.status.state || '')) return 'failed';
-    if (/검증|리뷰/.test(agent.status.state || '')) return 'verifying';
-    if (/완료/.test(agent.status.state || '')) return 'completed';
+    if (isErrorStatus(agent.status.state)) return 'failed';
+    if (isReviewStatus(agent.status.state)) return 'verifying';
+    if (isCompletedStatus(agent.status.state)) return 'completed';
     if (isWorkingStatus(agent.status.state)) return 'running';
     return 'queued';
   }
@@ -7299,7 +6082,7 @@ addEventListener('keydown', anyKeyStart);
     if (dashboardView.tasks.length) return dashboardView.tasks;
     return AGENTS.filter((agent) => !isQuietAgent(agent)).map((agent) => ({
       id: agent.status.currentTaskId || '',
-      title: agent.status.task || '현재 작업',
+      title: agent.status.task || t('현재 작업'),
       ownerAgent: agent.key,
       requester: null,
       status: agentTaskStatus(agent),
@@ -7327,8 +6110,8 @@ addEventListener('keydown', anyKeyStart);
         requestedBy: agent.key,
         riskLevel: agent.status.riskLevel || 'L4',
         status: 'pending',
-        actionSummary: agent.status.task || '승인 필요한 작업',
-        impactSummary: agent.status.blocker || '승인 전까지 실행이 보류됩니다.',
+        actionSummary: agent.status.task || t('승인 필요한 작업'),
+        impactSummary: agent.status.blocker || t('승인 전까지 실행이 보류됩니다.'),
         rollbackSummary: null,
         requestedAt: agent.status.lastActivityAt || agent.status.updatedAt,
       });
@@ -7363,8 +6146,8 @@ addEventListener('keydown', anyKeyStart);
     if (opsLinkEl) opsLinkEl.dataset.state = fleet.state;
     if (opsLinkDetailEl) {
       opsLinkDetailEl.textContent = dashboardView.publicationMode === 'static-demo'
-        ? '공개용 샘플'
-        : ({ live: '실시간', polling: '주기 확인', loading: '연결 중', offline: '다시 연결 중' })[connectionState] || '연결 중';
+        ? t('공개용 샘플')
+        : ({ live: t('실시간'), polling: t('주기 확인'), loading: t('연결 중'), offline: t('다시 연결 중') })[connectionState] || t('연결 중');
     }
     opsBeaconFleetSummary = fleet;
     syncOpsBeaconStatusVisuals(fleet);
@@ -7376,12 +6159,12 @@ addEventListener('keydown', anyKeyStart);
     const summary = el('teamNetworkSummary');
     if (summary) {
       summary.textContent = dashboardView.publicationMode === 'static-demo'
-        ? `${fleet.expected}명 샘플`
-        : `${fleet.linked} / ${fleet.expected} 연결`;
+        ? t`${fleet.expected}명 샘플`
+        : t`${fleet.linked} / ${fleet.expected} 연결`;
     }
     const linkLabels = {
-      demo: '샘플', online: '연결', degraded: '확인', missing: '누락',
-      stale: '만료', offline: '중단', error: '오류', ready: '준비',
+      demo: t('샘플'), online: t('연결'), degraded: t('확인#link'), missing: t('누락'),
+      stale: t('만료'), offline: t('중단'), error: t('오류'), ready: t('준비'),
     };
     for (const row of fleet.rows) {
       const article = makeTeamElement('article', `team-network-agent state-${row.linkState}`);
@@ -7397,10 +6180,10 @@ addEventListener('keydown', anyKeyStart);
       identity.append(dot, nameWrap);
       const activity = makeTeamElement('div', 'team-network-activity');
       activity.append(
-        makeTeamElement('strong', '', clean(row.state, 32) || '상태 미확인'),
-        makeTeamElement('small', '', clean(row.task, 80) || (row.updatedAt ? timeAgo(row.updatedAt) : '공개 작업 정보 없음')),
+        makeTeamElement('strong', '', clean(row.state, 32) || t('상태 미확인')),
+        makeTeamElement('small', '', clean(row.task, 80) || (row.updatedAt ? timeAgo(row.updatedAt) : t('공개 작업 정보 없음'))),
       );
-      const link = makeTeamElement('span', `team-network-link state-${row.linkState}`, linkLabels[row.linkState] || '확인');
+      const link = makeTeamElement('span', `team-network-link state-${row.linkState}`, linkLabels[row.linkState] || t('확인#link'));
       article.append(identity, activity, link);
       container.appendChild(article);
     }
@@ -7420,7 +6203,7 @@ addEventListener('keydown', anyKeyStart);
     container.replaceChildren();
     const routes = Array.isArray(TEAM_CONFIG.handoffs) ? TEAM_CONFIG.handoffs.slice(0, 6) : [];
     if (!routes.length) {
-      renderTeamEmpty(container, '↔', '등록된 핸드오프 없음', 'config/agents.json에서 팀 흐름을 정의할 수 있습니다.');
+      renderTeamEmpty(container, '↔', t('등록된 핸드오프 없음'), t('config/agents.json에서 팀 흐름을 정의할 수 있습니다.'));
       return;
     }
     for (const route of routes) {
@@ -7439,7 +6222,7 @@ addEventListener('keydown', anyKeyStart);
         path.appendChild(node);
         if (index < keys.length - 1) path.appendChild(makeTeamElement('i', '', '→'));
       });
-      row.append(path, makeTeamElement('small', '', clean(route.label, 80) || '넘겨주기'));
+      row.append(path, makeTeamElement('small', '', clean(route.label, 80) || t('넘겨주기')));
       container.appendChild(row);
     }
   }
@@ -7447,12 +6230,12 @@ addEventListener('keydown', anyKeyStart);
     const container = el('teamTaskList');
     if (!container) return;
     container.replaceChildren();
-    el('teamTaskCount').textContent = tasks.length + '건';
+    el('teamTaskCount').textContent = t`${tasks.length}건`;
     if (!tasks.length) {
       const copy = dashboardView.publicationMode === 'static-demo'
-        ? '맥 미니 연결 후 공개 승인된 작업만 이곳에 표시됩니다.'
-        : '공개 승인된 작업이 생기면 이곳에 흐름이 나타납니다.';
-      renderTeamEmpty(container, '☕', '공개된 작업 없음', copy);
+        ? t('맥 미니 연결 후 공개 승인된 작업만 이곳에 표시됩니다.')
+        : t('공개 승인된 작업이 생기면 이곳에 흐름이 나타납니다.');
+      renderTeamEmpty(container, '☕', t('공개된 작업 없음'), copy);
       return;
     }
     for (const task of tasks.slice(0, 8)) {
@@ -7462,7 +6245,7 @@ addEventListener('keydown', anyKeyStart);
       const ownerLabel = makeTeamElement('span', 'team-task-owner');
       const dot = makeTeamElement('i');
       dot.style.background = owner ? cssHex(owner.color) : '#9ba9a7';
-      ownerLabel.append(dot, document.createTextNode((owner?.emoji || '•') + ' ' + (owner?.kor || task.ownerAgent || '담당 미정')));
+      ownerLabel.append(dot, document.createTextNode((owner?.emoji || '•') + ' ' + (owner?.kor || task.ownerAgent || t('담당 미정'))));
       const state = makeTeamElement('span', 'team-task-status status-' + task.status, taskStatusLabel[task.status] || task.status);
       top.append(ownerLabel, state);
       article.append(top, makeTeamElement('strong', 'team-task-title', task.title));
@@ -7470,10 +6253,10 @@ addEventListener('keydown', anyKeyStart);
       const meta = makeTeamElement('div', 'team-task-meta');
       if (task.riskLevel) meta.appendChild(makeTeamElement('span', 'risk-' + task.riskLevel.toLowerCase(), task.riskLevel));
       const verifier = agentByKey.get(task.verifier);
-      if (task.verifier) meta.appendChild(makeTeamElement('span', '', (verifier?.kor || task.verifier) + ' 검증'));
-      if (task.dependencyIds.length) meta.appendChild(makeTeamElement('span', '', '의존 ' + task.dependencyIds.length));
-      const updated = timeAgo(task.updatedAt);
-      if (updated) meta.appendChild(makeTeamElement('span', '', updated.replace(' 갱신', '')));
+      if (task.verifier) meta.appendChild(makeTeamElement('span', '', t`${verifier?.kor || task.verifier} 검증`));
+      if (task.dependencyIds.length) meta.appendChild(makeTeamElement('span', '', t`의존 ${task.dependencyIds.length}`));
+      const updated = ago(task.updatedAt);
+      if (updated) meta.appendChild(makeTeamElement('span', '', updated));
       if (meta.childElementCount) article.appendChild(meta);
 
       if (Number.isFinite(task.progress)) {
@@ -7491,7 +6274,7 @@ addEventListener('keydown', anyKeyStart);
     if (!container) return;
     container.replaceChildren();
     if (!approvals.length) {
-      renderTeamEmpty(container, '✓', '승인 대기 없음', 'L4 작업이 생기면 영향과 롤백 정보를 보여줍니다.');
+      renderTeamEmpty(container, '✓', t('승인 대기 없음'), t('L4 작업이 생기면 영향과 롤백 정보를 보여줍니다.'));
       return;
     }
     for (const approval of approvals.slice(0, 8)) {
@@ -7499,12 +6282,12 @@ addEventListener('keydown', anyKeyStart);
       const article = makeTeamElement('article', 'team-approval');
       const top = makeTeamElement('div', 'team-approval-top');
       top.append(
-        makeTeamElement('span', '', (requester?.emoji || '•') + ' ' + (requester?.kor || approval.requestedBy || '로디')),
+        makeTeamElement('span', '', (requester?.emoji || '•') + ' ' + (requester?.kor || approval.requestedBy || t('로디'))),
         makeTeamElement('b', '', approval.riskLevel || 'L4'),
       );
       article.append(top, makeTeamElement('strong', '', approval.actionSummary));
       if (approval.impactSummary) article.appendChild(makeTeamElement('p', '', approval.impactSummary));
-      if (approval.rollbackSummary) article.appendChild(makeTeamElement('small', '', '되돌리기 · ' + approval.rollbackSummary));
+      if (approval.rollbackSummary) article.appendChild(makeTeamElement('small', '', t`되돌리기 · ${approval.rollbackSummary}`));
       container.appendChild(article);
     }
   }
@@ -7543,23 +6326,23 @@ addEventListener('keydown', anyKeyStart);
       error: 'error',
       offline: 'offline',
     })[fleet.state] || health;
-    const healthLabel = dashboardView.publicationMode === 'static-demo' ? '미연결' : ({
-      healthy: '정상',
-      degraded: '주의',
-      error: '오류',
-      offline: '중단',
-      unknown: '미확인',
-    }[fleetHealth] || '미확인');
+    const healthLabel = dashboardView.publicationMode === 'static-demo' ? t('미연결') : ({
+      healthy: t('정상'),
+      degraded: t('주의'),
+      error: t('오류'),
+      offline: t('중단'),
+      unknown: t('미확인'),
+    }[fleetHealth] || t('미확인'));
 
-    const teamSummary = TEAM_CONFIG.systemSummary || '역할이 분리된 에이전트 팀의 현재 흐름입니다.';
+    const teamSummary = TEAM_CONFIG.systemSummary || t('역할이 분리된 에이전트 팀의 현재 흐름입니다.');
     el('teamPanelSummary').textContent = dashboardView.publicationMode === 'static-demo'
-      ? `${teamSummary} 현재 표시는 공개용 정적 샘플입니다.`
+      ? t`${teamSummary} 현재 표시는 공개용 정적 샘플입니다.`
       : teamSummary;
     const source = dashboardView.publicationMode === 'static-demo'
-      ? (RUNTIME_CONFIG.publication?.label || '정적 데모')
+      ? (RUNTIME_CONFIG.publication?.label || t('정적 데모'))
       : `v${dashboardView.schemaVersion || '?'} · ${dashboardView.source || 'bridge'}`;
     el('teamPanelSource').textContent = source;
-    el('teamPanelSource').title = dashboardView.sourceGeneratedAt || '맥 미니 연결 전';
+    el('teamPanelSource').title = dashboardView.sourceGeneratedAt || t('맥 미니 연결 전');
     el('teamMetricAgents').textContent = String(AGENTS.length);
     el('teamMetricActive').textContent = String(activeCount);
     el('teamMetricApprovals').textContent = String(approvals.length);
@@ -7573,7 +6356,7 @@ addEventListener('keydown', anyKeyStart);
     teamOverviewBtn?.classList.toggle('has-approval', approvals.length > 0);
     teamOverviewBtn?.setAttribute(
       'aria-label',
-      approvals.length ? '팀 흐름 열기, 승인 대기 ' + approvals.length + '건' : '팀 흐름 열기',
+      approvals.length ? t`팀 흐름 열기, 승인 대기 ${approvals.length}건` : t('팀 흐름 열기'),
     );
     renderOperationalSummary(fleet);
     renderTeamNetwork(fleet);
@@ -7584,6 +6367,7 @@ addEventListener('keydown', anyKeyStart);
 
   function applyAgentStatus(data, meta = {}) {
     if (!data || typeof data !== 'object') return;
+    data = localize(data);
     lastStatusReceivedAt = new Date().toISOString();
     reportedAgentKeys = new Set(Object.keys(data).filter((key) => agentByKey.has(key)));
     dashboardView = normalizePublicDashboardView({
@@ -7603,7 +6387,7 @@ addEventListener('keydown', anyKeyStart);
       const s = data[a.key];
       if (!isRecord(s)) {
         if (dashboardView.publicationMode === 'live') {
-          setUnknownPublicStatus(a, '공개 상태가 제공되지 않았습니다.');
+          setUnknownPublicStatus(a, t('공개 상태가 제공되지 않았습니다.'));
         }
         continue;
       }
@@ -7612,8 +6396,8 @@ addEventListener('keydown', anyKeyStart);
       });
       if (!normalized) continue;
       if (dashboardView.publicationMode === 'live') {
-        a.status.state = normalized.state || '상태 미확인';
-        a.status.task = normalized.task || '공개 작업 정보 없음';
+        a.status.state = normalized.state || t('상태 미확인');
+        a.status.task = normalized.task || t('공개 작업 정보 없음');
       } else {
         if (normalized.state) a.status.state = normalized.state;
         if (normalized.task !== null) a.status.task = normalized.task;
@@ -7650,7 +6434,7 @@ addEventListener('keydown', anyKeyStart);
   renderTeamOverview();
   refreshRecentResultsUi();
   statusSource = createAgentStatusSource({
-    config: RUNTIME_CONFIG.status,
+    config: { ...RUNTIME_CONFIG.status, snapshotUrl: siteFile(RUNTIME_CONFIG.status.snapshotUrl) },
     onSnapshot: applyAgentStatus,
     onConnectionChange(state) {
       connectionState = state;
@@ -7669,7 +6453,7 @@ addEventListener('keydown', anyKeyStart);
     ]);
     refreshBtn.classList.remove('refreshing');
     refreshBtn.disabled = false;
-    showAppNotice(statusOk || resultsOk ? '상태와 결과를 새로 확인했습니다.' : '새로고침하지 못했습니다. 연결을 확인해주세요.');
+    showAppNotice(statusOk || resultsOk ? t('상태와 결과를 새로 확인했습니다.') : t('새로고침하지 못했습니다. 연결을 확인해주세요.'));
   });
   setInterval(renderStatusFreshness, 15000);
 })();
@@ -7702,7 +6486,7 @@ addEventListener('keydown', anyKeyStart);
   for (const agent of AGENTS) {
     const option = document.createElement('option');
     option.value = agent.key;
-    option.textContent = `${agent.kor} · ${agent.service?.name || '서비스 준비 중'}`;
+    option.textContent = `${agent.kor} · ${agent.service?.name || t('서비스 준비 중')}`;
     serviceSelect.appendChild(option);
   }
   serviceSelect.addEventListener('change', () => {
@@ -7741,11 +6525,11 @@ addEventListener('keydown', anyKeyStart);
       a.results,
     );
     const space = a.resultSpace && typeof a.resultSpace === 'object' ? a.resultSpace : {};
-    el('resultSpaceName').textContent = space.name || `${a.kor}의 결과 공간`;
-    el('resultSpaceSummary').textContent = space.summary || '최근 공개 결과를 조용히 모아보는 집입니다.';
+    el('resultSpaceName').textContent = space.name || t`${a.kor}의 결과 공간`;
+    el('resultSpaceSummary').textContent = space.summary || t('최근 공개 결과를 조용히 모아보는 집입니다.');
     el('resultSpaceCount').textContent = `${results.length} / 6`;
     el('resultTabCount').textContent = String(results.length);
-    resultsTabBtn?.setAttribute('aria-label', `최근 결과 ${results.length}건`);
+    resultsTabBtn?.setAttribute('aria-label', t`최근 결과 ${results.length}건`);
 
     const list = el('homeResultList');
     list.replaceChildren();
@@ -7754,8 +6538,8 @@ addEventListener('keydown', anyKeyStart);
       empty.className = 'home-result-empty';
       empty.append(
         makeResultText('span', '', '◇'),
-        makeResultText('strong', '', '아직 공개된 결과가 없습니다'),
-        makeResultText('small', '', '공개할 결과가 도착하면 이 집에 최대 6개까지 조용히 쌓입니다.'),
+        makeResultText('strong', '', t('아직 공개된 결과가 없습니다')),
+        makeResultText('small', '', t('공개할 결과가 도착하면 이 집에 최대 6개까지 조용히 쌓입니다.')),
       );
       list.appendChild(empty);
       return;
@@ -7812,10 +6596,10 @@ addEventListener('keydown', anyKeyStart);
     const svc = a.service;
     panelEl.style.setProperty('--agent-color', cssHex(a.color));
     el('serviceIcon').textContent = svc?.icon || '🏠';
-    el('serviceName').textContent = svc ? svc.name : `${a.kor}의 집`;
-    el('serviceOwner').textContent = `${a.kor}의 집`;
+    el('serviceName').textContent = svc ? svc.name : t`${a.kor}의 집`;
+    el('serviceOwner').textContent = t`${a.kor}의 집`;
     serviceSelect.value = a.key;
-    el('serviceDesc').textContent = svc ? (svc.desc || '') : '이 집엔 아직 서비스가 등록되지 않았어요. config/services.json에서 추가할 수 있습니다.';
+    el('serviceDesc').textContent = svc ? (svc.desc || '') : t('이 집엔 아직 서비스가 등록되지 않았어요. config/services.json에서 추가할 수 있습니다.');
     const details = renderServiceDetails({
       features: el('serviceFeatures'), repository: el('serviceRepoBtn'),
       open: el('serviceOpenBtn'), checked: el('serviceChecked'),
@@ -7827,7 +6611,7 @@ addEventListener('keydown', anyKeyStart);
       if (!target) continue;
       const link = document.createElement('a');
       link.href = target;
-      link.textContent = entry.name + ' 열기 ↗';
+      link.textContent = t`${entry.name} 열기 ↗`;
       doors.append(link);
     }
     const parsedUrl = details.url ? new URL(details.url) : null;
@@ -7911,24 +6695,24 @@ addEventListener('keydown', anyKeyStart);
     if (mobileInteractBtn) {
       mobileInteractBtn.disabled = !promptKey;
       const label = activeBoatItem
-        ? '배에서 내리기'
+        ? t('배에서 내리기')
         : boat
-          ? '어선 승선'
+          ? t('어선 승선')
           : best
-            ? (svc?.name || best.kor + '의 집') + ' 입장'
+            ? t`${svc?.name || t`${best.kor}의 집`} 입장`
             : spot
-              ? (spot.story.prompt || spot.story.title) + ' 이야기'
-              : '가까운 집 또는 배 이용';
+              ? t`${spot.story.prompt || spot.story.title} 이야기`
+              : t('가까운 집 또는 배 이용');
       mobileInteractBtn.setAttribute('aria-label', label);
       mobileInteractBtn.title = label;
       const icon = mobileInteractBtn.querySelector('span');
       if (icon) icon.textContent = activeBoatItem || boat ? '⛵' : spot ? spot.story.icon : '⌂';
     }
-    const press = touchOnly.matches ? '눌러서 ' : 'F ';
+    const press = (what) => touchOnly.matches ? t`눌러서 ${what}` : `F ${what}`;
     const prompt = activeBoatItem || boat
-      ? ['⛵', activeBoatItem ? '배에서 내리기' : '어선 승선', press + (activeBoatItem ? '하선' : '승선')]
-      : best ? [svc ? svc.icon || '🚪' : '🚪', svc ? svc.name : `${best.kor}의 집`, press + '입장']
-        : spot ? [spot.story.icon, spot.story.prompt || spot.story.title, press + '이야기'] : null;
+      ? ['⛵', activeBoatItem ? t('배에서 내리기') : t('어선 승선'), press(activeBoatItem ? t('하선') : t('승선'))]
+      : best ? [svc ? svc.icon || '🚪' : '🚪', svc ? svc.name : t`${best.kor}의 집`, press(t('입장'))]
+        : spot ? [spot.story.icon, spot.story.prompt || spot.story.title, press(t('이야기'))] : null;
     if (prompt) {
       const [icon, label, hint] = prompt.map((text, i) => {
         const part = document.createElement(i === 1 ? 'b' : 'span');
@@ -7973,6 +6757,7 @@ addEventListener('keydown', anyKeyStart);
 //   devPlanet.aimEditCamera(x, y, z) → point the edit camera at a direction
 // Handy for checking far-side builds without walking half the globe.
 // ---------------------------------------------------------------------------
+// <dev-only> scripts/build-site.mjs leaves everything down to the closing mark out of the published copy.
 if (URL_PARAMS.has('dev')) {
   const reviewOrbit = Number(URL_PARAMS.get('qaOrbit'));
   if (Number.isFinite(reviewOrbit)) dashboardYaw = wrappedAngle(reviewOrbit);
@@ -8620,32 +7405,16 @@ if (URL_PARAMS.has('dev')) {
     ambientMotionState() {
       const boat = editables.find((item) => item.mesh.userData.motionKind === 'boat')?.mesh;
       const buoy = editables.find((item) => item.mesh.userData.motionKind === 'buoy')?.mesh;
-      const netRoot = editables.find((item) => item.mesh.userData.net)?.mesh;
-      const netPositions = netRoot?.userData.net?.geometry?.attributes?.position;
-      const netBase = netRoot?.userData.netBasePositions;
-      let netOffset = 0;
-      if (netPositions && netBase) {
-        for (let i = 0; i < netPositions.count; i++) {
-          netOffset = Math.max(netOffset, Math.abs(netPositions.getZ(i) - netBase[i * 3 + 2]));
-        }
-      }
       const sampleTransform = (root) => {
         const body = root?.userData.floatBody;
-        return body ? {
-          y: +body.position.y.toFixed(4),
-          pitch: +body.rotation.x.toFixed(4),
-          roll: +body.rotation.z.toFixed(4),
-        } : null;
+        return body ? { y: +body.position.y.toFixed(4), pitch: +body.rotation.x.toFixed(4), roll: +body.rotation.z.toFixed(4) } : null;
       };
       return {
         boats: editables.filter((item) => item.mesh.userData.motionKind === 'boat').length,
         buoys: editables.filter((item) => item.mesh.userData.motionKind === 'buoy').length,
-        nets: editables.filter((item) => item.mesh.userData.net).length,
         flags: homeMarkers.filter((marker) => marker.userData.cloth).length,
-        waves: editablePaths.filter((item) => item.mesh.userData.waveMaterials).length,
         boatSample: sampleTransform(boat),
         buoySample: sampleTransform(buoy),
-        netOffset: +netOffset.toFixed(4),
       };
     },
     celestialState() {
@@ -8694,7 +7463,7 @@ if (URL_PARAMS.has('dev')) {
           const back = reachedDoor ? walk([link.end, ...approach.slice().reverse()]) : null;
           homes.push({ key: agent.key, outward, reachedDoor, back,
             pass: reachedDoor && !!back?.pass && playerDir.arcTo(DEFAULT_PLAYER_SPAWN_DIR) < 0.01 });
-          if (!homes.at(-1).pass) break;
+          if (!homes[homes.length - 1].pass) break;
         }
         return { routing: 'authored-streets', homes, pass: homes.length === 6 && homes.every((home) => home.pass) };
       } finally {
@@ -8722,11 +7491,11 @@ if (URL_PARAMS.has('dev')) {
         openServicePanel(a);
         const panel = document.getElementById('servicePanel');
         const panelOk = panel.classList.contains('show')
-          && document.getElementById('serviceOwner').textContent === `${a.kor}의 집`
-          && document.getElementById('serviceName').textContent === (a.service?.name || `${a.kor}의 집`);
+          && document.getElementById('serviceOwner').textContent === t`${a.kor}의 집`
+          && document.getElementById('serviceName').textContent === (a.service?.name || t`${a.kor}의 집`);
         document.getElementById('resultsTabBtn')?.click();
         const resultSpaceOk = !document.getElementById('resultsPane')?.hidden
-          && document.getElementById('resultSpaceName')?.textContent === (a.resultSpace?.name || `${a.kor}의 결과 공간`)
+          && document.getElementById('resultSpaceName')?.textContent === (a.resultSpace?.name || t`${a.kor}의 결과 공간`)
           && Number(document.getElementById('resultTabCount')?.textContent || 0) >= 0;
         results.push({
           key: a.key,
@@ -8809,7 +7578,7 @@ if (URL_PARAMS.has('dev')) {
         routes: editablePaths.filter((p) => ['road', 'lane', 'deck'].includes(p.data.type)).map((p) => {
           const points = splineDirs(p.data.dirs, { step: 0.012 }).dirs;
           return { type: p.data.type, id: p.data.id || '', start: points[0].toArray(),
-            end: points.at(-1).toArray(), length: +points.slice(1).reduce((sum, dir, i) => sum + dir.arcTo(points[i]) * R, 0).toFixed(3) };
+            end: points[points.length - 1].toArray(), length: +points.slice(1).reduce((sum, dir, i) => sum + dir.arcTo(points[i]) * R, 0).toFixed(3) };
         }),
       });
       document.documentElement.dataset.qaRecovery = JSON.stringify(window.devPlanet.testPlayerRecovery());
@@ -8909,6 +7678,7 @@ if (URL_PARAMS.has('dev')) {
     console.info('devPlanet home verification', report);
   }
 }
+// </dev-only>
 
 const requestedVisit = URL_PARAMS.get('visit');
 if (requestedVisit) {

@@ -52,7 +52,6 @@
 .service-door:hover strong { text-decoration:underline; text-underline-offset:4px; }
 .home-footer { padding:16px 0 24px; border-top:1px solid #b7b5a0; color:#646653; font-size:12px; }
 .home-noscript { position:fixed; bottom:0; left:0; z-index:36; padding:5px; background:#fff5d4; }
-.world-return { position:absolute; top:18px; left:20px; padding:8px 12px; border-radius:3px; background:#fff7df; color:#29493e; pointer-events:auto; text-decoration:none; font-weight:800; }
 .planet-return { pointer-events:auto; text-decoration:none; }
 [data-owner-edit][hidden], #ownerEntrance[hidden] { display:none!important; }
 .house-doors { display:grid; gap:6px; margin:8px 0; }
@@ -96,13 +95,29 @@
 .owner-dialog li p { margin:3px 0; }
 .owner-actions { display:flex; gap:8px; margin-top:16px; }
 
-#villageLoading {display:none}
-.village-loading #villageLoading {position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,#1b2650,#0a0f28 62%);color:#fbf4e4;font:600 15px/1.5 system-ui,sans-serif}
-#loadingHelp {font-weight:400;text-align:center}
+/* The loading picture. Only transforms and opacity move, so it stays smooth while the planet is being built. */
+#villageLoading {display:none;--at-x:50%;--at-y:47%}
+.village-loading #villageLoading {position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;display:block;background:radial-gradient(circle at var(--at-x) var(--at-y),#1b2650,#0a0f28 62%);color:#fbf4e4;font:600 15px/1.5 system-ui,sans-serif}
+.pop-book {--book:min(330px,62vw,46vh);position:absolute;left:var(--at-x);top:var(--at-y);width:var(--book);height:calc(var(--book)*.86);margin:calc(var(--book)*-.5) 0 0 calc(var(--book)*-.5);perspective:760px;animation:book-in .5s .15s ease both}
+.pop-book > * {position:absolute}
+.pop-book svg {display:block;width:100%;overflow:visible}
+.book-pages {left:0;bottom:0}
+.pop-book .book-leaf {left:50%;bottom:calc(var(--book)*.047);width:45.6%;transform-origin:0 50%;animation:leaf-turn 3.4s 1.2s cubic-bezier(.5,.05,.4,1) infinite both}
+.book-planet {left:17%;bottom:19%;width:66%;transform-origin:50% 100%;animation:planet-up 1.2s .3s cubic-bezier(.3,1.5,.5,1) both}
+.book-planet svg {transform-origin:50% 54%;animation:planet-sway 3.4s ease-in-out infinite alternate}
+.book-star {left:50%;top:-11%;margin-left:-.5em;width:1em;text-align:center;color:#ffe2a3;font-size:calc(var(--book)*.085);line-height:1;animation:star-glow 1.7s ease-in-out infinite alternate}
+.loading-word {position:absolute;left:var(--at-x);top:calc(var(--at-y) + min(330px,62vw,46vh)*.42);width:12em;margin:0 0 0 -6em;text-align:center;color:#f3e6c8;font:700 18px/1.4 system-ui,sans-serif;letter-spacing:.06em;animation:book-in .5s .15s ease both}
+.loading-word i {font-style:normal;animation:star-glow .7s ease-in-out infinite alternate}
+.loading-word i:nth-child(2) {animation-delay:.23s}
+.loading-word i:nth-child(3) {animation-delay:.46s}
+#loadingHelp {position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));padding:0 16px;font-size:13px;font-weight:400;text-align:center}
 #loadingHelp a {color:#f6d493}
-.loading-star {font:48px/1 Georgia,serif;color:#f6d493;animation:paper-breathe 1.6s ease-in-out infinite alternate}
-@keyframes paper-breathe {to{transform:rotate(22deg);opacity:.6}}
-@media(prefers-reduced-motion:reduce){.loading-star{animation:none}}
+@keyframes book-in {from{opacity:0}}
+@keyframes planet-up {from{transform:rotateX(-92deg)}}
+@keyframes planet-sway {from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes leaf-turn {0%{transform:rotateY(0)}58%,100%{transform:rotateY(-180deg)}}
+@keyframes star-glow {from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce) {.pop-book,.pop-book *,.loading-word,.loading-word i {animation:none!important}}
 
 /* The start screen. src/main.js frames the planet in the room this leaves: to the right, or on a tall screen in between. */
 #intro {position:fixed;inset:0;z-index:20;display:none;color:#fff6e2;font-family:system-ui,-apple-system,sans-serif;word-break:keep-all;pointer-events:none;transition:opacity .45s ease;
@@ -111,10 +126,9 @@
 #intro.hide {opacity:0}
 .start-screen :is(.ui,.world-labels) {transition:opacity .6s ease .4s}
 /* until the planet is there its night is, with the title and the menu already on it */
-.start-screen #villageLoading {position:fixed;inset:0;z-index:10;display:block;background:radial-gradient(circle at 70% 50%,#141d44,#060a1e 62%);opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s}
+.start-screen #villageLoading {--at-x:70%;--at-y:51%;position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;display:block;background:radial-gradient(circle at var(--at-x) var(--at-y),#141d44,#060a1e 62%);opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s}
 .start-screen.village-loading #villageLoading {opacity:1;visibility:visible;transition:none}
-.start-screen #villageLoading > :not(#loadingHelp) {display:none}
-.start-screen #loadingHelp {position:absolute;left:0;right:0;bottom:6px;font-size:13px}
+.start-screen #loadingHelp {bottom:6px}
 .start-title {grid-row:2;margin-left:var(--edge)}
 .start-title p {margin:0;color:#e7dcc3;font-size:15px;font-weight:700;letter-spacing:.05em}
 .start-title h1 {margin:.13em 0 .31em -.05em;font:normal min(8.6vw,14.4vh,148px)/.86 Georgia,'Times New Roman',serif;letter-spacing:-.075em}
@@ -130,6 +144,8 @@
 .start-menu a:is(:hover,:focus-visible,[aria-current]) span {transform:scale(1.35)}
 .start-menu a:is(:hover,:focus-visible,[aria-current]) i {transform:translateX(5px)}
 .start-menu a:focus-visible {outline:2px solid #ffcf86;outline-offset:3px;border-radius:3px}
+.start-language {position:absolute;top:max(26px,env(safe-area-inset-top));right:max(26px,env(safe-area-inset-right));padding:9px 17px;border:1px solid #fff6e250;border-radius:99px;color:#fff6e2;background:#141b3a80;font-size:14px;font-weight:700;text-decoration:none;pointer-events:auto}
+.start-language:is(:hover,:focus-visible) {border-color:#ffcf86;color:#ffcf86}
 .start-sky {position:absolute;left:var(--edge);bottom:max(30px,env(safe-area-inset-bottom));margin:0 0 0 4px;color:#b9bdd0;font-size:13px}
 @media (max-height:560px) and (orientation:landscape) {
  .start-menu small {display:none}
@@ -138,6 +154,7 @@
  .start-sky {bottom:max(9px,env(safe-area-inset-bottom));font-size:11px}
 }
 @media (orientation:portrait) {
+ .start-screen #villageLoading {--at-x:50%;--at-y:46%}
  .start-screen #intro {grid-template:auto 1fr auto / 1fr;justify-content:stretch;background:linear-gradient(0deg,#060a1ea6,#060a1e00 42%)}
  .start-title {grid-row:1;margin:max(44px,calc(env(safe-area-inset-top) + 20px)) var(--edge) 0}
  .start-title h1 {margin:.18em 0 0 -.03em;font-size:min(16.8vw,9vh,128px)}
@@ -170,11 +187,17 @@ body.explore-mode .hud .mode-switch {display:inline-flex;margin:4px 0 0 3px;vert
 body.explore-mode .mode-switch button {height:36px;min-width:48px;background:#fff5dbbb;color:#43513e;border:1px solid #aa9d80;border-radius:4px}
 body.explore-mode #exploreModeSwitchBtn {display:none}
 /* alone beside the service list, the one word 관제 does not say what is being watched */
-body.explore-mode #dashboardModeBtn::before {content:'에이전트 '}
+body.explore-mode #dashboardModeBtn:lang(ko)::before {content:'에이전트 '}
 body.explore-mode .help {border-color:#c3ab82;background:#fff6e0df;color:#424a3e;box-shadow:none}
 body.explore-mode .weather {color:#42503e;background:#fff7e5ed;border-color:#c3ae8e}
 #climateToggle {display:inline-flex;width:auto;align-items:center;justify-content:center;gap:3px;padding:0 5px}
-#seasonChip {font:700 13px/1.2 system-ui,sans-serif;color:#534c37;white-space:nowrap}
+#seasonChip {display:flex;min-width:0;font:700 13px/1.2 system-ui,sans-serif;color:#534c37;white-space:pre}
+#seasonChip span:first-child {overflow:hidden;text-overflow:ellipsis}
+.weather .climate-toggle {min-width:0}
+@media (max-width:640px) {
+ body:not(.explore-mode) .weather {max-width:calc(100vw - 220px)}
+ body:not(.explore-mode) #seasonChip span:last-child {display:none}
+}
 body.explore-mode .board-launch {top:186px}
 body.explore-mode .visitor-rail button,body.explore-mode .board-launch {background:#fff6e2ed;border-color:#b49f7d}
 body.explore-mode .world-label.service-door-label {font:750 13px/1.2 system-ui,sans-serif;padding:5px 11px;min-height:32px}
@@ -209,7 +232,7 @@ body.explore-mode .hud.card {grid-template-columns:max-content 1fr}
 .guide-note {margin:12px 0 0;color:#6d6552;font-size:11px;line-height:1.5}
 
 /* The traveller's card stands where the start menu was; src/main.js turns the traveller to the visitor in the room beside it. */
-.traveller-card {position:fixed;z-index:21;left:max(clamp(22px,5.8vw,120px),env(safe-area-inset-left));top:50%;transform:translateY(-50%);box-sizing:border-box;width:min(360px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:26px 26px 20px;color:#3f3f33;background:#fff8e8;border:1px solid #b49f7d;border-radius:6px;box-shadow:5px 6px 0 #060a1e66;font:600 15px/1.4 system-ui,-apple-system,sans-serif;word-break:keep-all}
+.traveller-card {position:fixed;z-index:21;left:max(clamp(22px,5.8vw,120px),env(safe-area-inset-left));top:50%;transform:translateY(-50%);box-sizing:border-box;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:26px 26px 20px;color:#3f3f33;background:#fff8e8;border:1px solid #b49f7d;border-radius:6px;box-shadow:5px 6px 0 #060a1e66;font:600 15px/1.4 system-ui,-apple-system,sans-serif;word-break:keep-all}
 .traveller-card:not([hidden]) {animation:traveller-in .5s .1s ease both}
 @keyframes traveller-in {from{opacity:0;translate:-14px 0}}
 .traveller-card.first {animation-delay:.9s}
@@ -229,6 +252,7 @@ body.explore-mode .hud.card {grid-template-columns:max-content 1fr}
 .traveller-card .traveller-coats input:checked + span {background:var(--coat);border-color:#fff8e8;box-shadow:0 0 0 3px #31405f}
 .traveller-card button {display:block;width:100%;height:50px;margin-top:20px;border:0;border-radius:4px;color:#2b2413;background:#f3b75c;box-shadow:2px 3px 0 #a5762f66;font:750 17px/1 system-ui,sans-serif;letter-spacing:-.03em;cursor:pointer}
 .traveller-card button:hover {background:#ffc873}
+.traveller-card fieldset button {flex:0 0 48px;height:44px;margin:0;background:#fff8e8;border:1px dashed #b49f7d;box-shadow:none;font-size:21px}
 .traveller-card p {margin:12px 0 0;color:#756a52;font-size:12.5px;line-height:1.5;font-weight:500;text-wrap:balance}
 .traveller-card:not(.first) p {display:none}
 /* Where height is short, the name and the figure share a line. */
@@ -245,7 +269,8 @@ body.explore-mode .hud.card {grid-template-columns:max-content 1fr}
  @keyframes traveller-in {from{opacity:0;translate:0 16px}}
  .traveller-card h2 {font-size:23px;margin-bottom:12px}
  .traveller-card fieldset {margin-top:10px}
- .traveller-card button {margin-top:15px;height:48px}
+ .traveller-card > button {margin-top:15px;height:48px}
+ .traveller-card fieldset button {flex-basis:40px}
  .traveller-card p {margin-top:9px;font-size:12px}
 }
 @media (max-height:700px) and (orientation:portrait) {.traveller-card p {display:none}}
@@ -257,7 +282,8 @@ body.explore-mode .hud.card {grid-template-columns:max-content 1fr}
  .traveller-name input {height:36px;margin-top:3px}
  .traveller-card fieldset span {height:36px}
  .traveller-card .traveller-coats span {width:30px;height:30px}
- .traveller-card button {height:40px;margin-top:10px}
+ .traveller-card > button {height:40px;margin-top:10px}
+ .traveller-card fieldset button {height:36px;flex-basis:36px}
  .traveller-card p {display:none}
 }
 @media (prefers-reduced-motion:reduce) {.traveller-card:not([hidden]) {animation:none}}

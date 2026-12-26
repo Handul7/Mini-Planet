@@ -1,3 +1,5 @@
+import { t } from './lang.js?v=164';
+
 // Bearing on the local tangent plane, relative to the camera's screen-right.
 // A landmark at the antipode has no unique shortest-path bearing.
 export function surfaceBearing(origin, screenRight, target) {
@@ -54,10 +56,10 @@ export function createLandmarkCompass(element) {
       }
       const describe = (key, name) => {
         const state = bearings[key];
-        return `${name}: ${state.status === 'bearing' ? '방향 표시' : state.status === 'near'
-          ? '도착 지점' : state.status === 'antipode' ? '반대편 극점' : '위치 없음'}`;
+        return `${name}: ${state.status === 'bearing' ? t('방향 표시') : state.status === 'near'
+          ? t('도착 지점') : state.status === 'antipode' ? t('반대편 극점') : t('위치 없음')}`;
       };
-      const label = `화면 기준 나침반. ${describe('north', '북쪽 장미')}. ${describe('lighthouse', '등대')}. 등대는 남쪽 섬이며 정남극은 아닙니다.`;
+      const label = t`화면 기준 나침반. ${describe('north', t('북쪽 장미'))}. ${describe('lighthouse', t('등대'))}. 등대는 남쪽 섬이며 정남극은 아닙니다.`;
       if (lastLabel !== label) { element.setAttribute('aria-label', label); lastLabel = label; writes++; }
     },
     state: () => ({ samples, writes, bearings }),

@@ -92,7 +92,7 @@ test('local overrides remain opt-in to localhost and public preview skips them',
 
 test('catalog module and updated configuration are included in offline shell', async () => {
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /src\/service-catalog\.js\?v=113/);
+  assert.match(sw, /src\/service-catalog\.js\?v=114/);
   assert.match(sw, /config\/services\.json/);
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /id="serviceSelect" aria-label="집별 프로젝트 선택"/);

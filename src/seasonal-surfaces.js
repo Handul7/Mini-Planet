@@ -1,12 +1,13 @@
-import { setStationerySeason } from './world/stationery.js?v=163';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 
-export const SEASON_SURFACES = Object.freeze({
+import { localize } from './lang.js?v=164';
+
+export const SEASON_SURFACES = Object.freeze(localize({
   spring: { label: '봄', ground: 0xacd184, leaf: 0xacce98, amount: 0.48 },
   summer: { label: '여름', ground: 0x8fc070, leaf: 0x76ad8c, amount: 0 },
   autumn: { label: '가을', ground: 0xd6b566, leaf: 0xd2a267, amount: 0.86 },
   winter: { label: '겨울', ground: 0xe4eae4, leaf: 0xbec9a1, amount: 0.88 },
-});
+}));
 // Ground of the regions that are not meadow (see world/planet-plan.js).
 const REGION_GROUND = Object.freeze({
   rose: { spring: 0xc6e09c, summer: 0xb4da8c, autumn: 0xe3cb86, winter: 0xf1f4ee },
@@ -54,59 +55,13 @@ function paintGround(groundMaterial) {
 }
 
 export function setSurfaceSeason(season, groundMaterial) {
-  if (!Object.hasOwn(SEASON_SURFACES, season)) return;
+  if (!Object.prototype.hasOwnProperty.call(SEASON_SURFACES, season)) return;
   activeSeason = season;
-  setStationerySeason(season);
   paintGround(groundMaterial);
 }
 
 /** `kind` is a weather kind from the climate model (clear, cloudy, rain, snow, storm). */
 export function setSurfaceWeather(kind, groundMaterial) {
-  activeWeather = Object.hasOwn(WEATHER_SURFACES, kind) ? kind : 'clear';
+  activeWeather = Object.prototype.hasOwnProperty.call(WEATHER_SURFACES, kind) ? kind : 'clear';
   paintGround(groundMaterial);
-}
-
-export function prepareSeasonalGround(mesh, { amount = 1 } = {}) {
-  const original = mesh.material.color.clone();
-  const target = new THREE.Color();
-  let applied = null;
-  const previous = mesh.onBeforeRender;
-  mesh.onBeforeRender = function (...args) {
-    if (applied !== surfaceKey) {
-      target.set(SEASON_SURFACES[activeSeason].ground);
-      applyWeather(mesh.material.color.copy(original).lerp(target, activeSeason === 'summer' ? 0 : amount));
-      applied = surfaceKey;
-    }
-    previous?.apply(this, args);
-  };
-  return mesh;
-}
-
-export function prepareSeasonalFoliage(mesh, { evergreen = false } = {}) {
-  const colors = mesh.geometry.getAttribute('color');
-  if (!colors) return;
-  const original = colors.array.slice();
-  const tint = new THREE.Color();
-  let applied = null;
-  const previous = mesh.onBeforeRender;
-  // Recolor existing vertices only when the season changes. Paper edges and
-  // vein highlights stay intact; no new layers, geometry, or draw calls.
-  mesh.onBeforeRender = function (...args) {
-    if (applied !== activeSeason) {
-      const palette = SEASON_SURFACES[activeSeason];
-      tint.set(palette.leaf);
-      const strength = evergreen && activeSeason === 'autumn' ? 0.06
-        : evergreen ? palette.amount * 0.72 : palette.amount;
-      for (let i = 0; i < original.length; i += 3) {
-        const r = original[i], g = original[i + 1], b = original[i + 2];
-        const weight = g > r * 1.08 && g > b * 1.05 ? strength : 0;
-        colors.array[i] = r + (tint.r - r) * weight;
-        colors.array[i + 1] = g + (tint.g - g) * weight;
-        colors.array[i + 2] = b + (tint.b - b) * weight;
-      }
-      colors.needsUpdate = true;
-      applied = activeSeason;
-    }
-    previous?.apply(this, args);
-  };
 }

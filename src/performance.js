@@ -33,7 +33,7 @@ const QUALITY_PROFILES = Object.freeze({
 function normalizeTier(value) {
   const tier = String(value || '').toLowerCase();
   if (tier === 'low') return 'performance';
-  return Object.hasOwn(QUALITY_PROFILES, tier) ? tier : '';
+  return Object.prototype.hasOwnProperty.call(QUALITY_PROFILES, tier) ? tier : '';
 }
 
 const SETTLE_MS = 800;        // the first frames after a start or a change are not a fair sample

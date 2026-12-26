@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const source = await readFile(new URL('../src/ambient-audio.js', import.meta.url), 'utf8');
 // Each controller gets isolated browser globals, without mutating the Node process.
-const script = new vm.Script(`${source.replace('export function createAmbientAudio', 'function createAmbientAudio')}\ncreateAmbientAudio;`);
+const script = new vm.Script(`const t = (text) => text;\n${source.replace(/^import .*\n/m, '').replace('export function createAmbientAudio', 'function createAmbientAudio')}\ncreateAmbientAudio;`);
 const snapshot = (value) => JSON.parse(JSON.stringify(value));
 const flush = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
 

@@ -70,6 +70,16 @@ test('each choice shows at once, and Enter, the button or Escape is enough to go
   assert.ok(!h.card.isOpen());
 });
 
+test('the traveller can be turned round, and that is nothing to save', () => {
+  assert.match(card, /<button type="button" name="turn"/);
+  const h = harness(), before = JSON.stringify(h.traveller);
+  h.card.show();
+  h.fire('click', { target: { name: 'turn' } });
+  assert.deepEqual(h.seen, ['turn']);
+  assert.equal(JSON.stringify(h.traveller), before);
+  assert.match(main, /else if \(mirror && !mirror\.leaving\) \{\s*turnInMirror\(delta\.dx/, 'dragging turns the traveller, not the camera');
+});
+
 test('it comes up once before the first walk, and again only when asked for', () => {
   assert.match(main, /if \(mode === 'explore'\) meetTraveller\(\)/);
   assert.match(main, /if \(traveller\.met\) setTimeout\(greetVisitor, 1600\);\s*else openTravellerCard\(\{ first: true \}\)/);

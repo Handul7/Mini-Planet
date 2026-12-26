@@ -4,7 +4,10 @@
 // Until it answers, or where there is no such server, the browser's time zone
 // tells the nearest city we know. Nothing is asked of the visitor.
 
-export const SEOUL = Object.freeze({ name: '서울', lat: 37.6, lon: 127, timeZone: 'Asia/Seoul' });
+import { LANG } from './lang.js?v=164';
+
+const named = (korean, english) => LANG === 'en' ? english : korean;
+export const SEOUL = Object.freeze({ name: named('서울', 'Seoul'), lat: 37.6, lon: 127, timeZone: 'Asia/Seoul' });
 
 const KOREA = '서울 Seoul,부산 Busan,인천 Incheon,대구 Daegu,대전 Daejeon,광주 Gwangju,울산 Ulsan,세종 Sejong,수원 Suwon,성남 Seongnam,고양 Goyang,용인 Yongin,부천 Bucheon,안산 Ansan,안양 Anyang,남양주 Namyangju,화성 Hwaseong,평택 Pyeongtaek,의정부 Uijeongbu,시흥 Siheung,파주 Paju,김포 Gimpo,광명 Gwangmyeong,하남 Hanam,군포 Gunpo,이천 Icheon,오산 Osan,구리 Guri,양주 Yangju,안성 Anseong,포천 Pocheon,의왕 Uiwang,여주 Yeoju,과천 Gwacheon,춘천 Chuncheon,원주 Wonju,강릉 Gangneung,속초 Sokcho,청주 Cheongju,충주 Chungju,천안 Cheonan,아산 Asan,서산 Seosan,전주 Jeonju,군산 Gunsan,익산 Iksan,목포 Mokpo,여수 Yeosu,순천 Suncheon,포항 Pohang,경주 Gyeongju,구미 Gumi,안동 Andong,창원 Changwon,진주 Jinju,김해 Gimhae,양산 Yangsan,거제 Geoje,통영 Tongyeong,제주 Jeju,서귀포 Seogwipo';
 // Cities elsewhere, with where they are for a visit that is known by its time zone alone.
@@ -29,8 +32,8 @@ const WORLD = [
   ['카이로', 'Cairo', 30, 31.2, 'Africa/Cairo'], ['요하네스버그', 'Johannesburg', -26.2, 28, 'Africa/Johannesburg'],
 ];
 const plain = (name) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/-(si|gun|gu)$/, '').trim();
-const KOREAN = new Map([...KOREA.split(',').map((pair) => pair.split(' ')).map(([korean, english]) => [`KR ${plain(english)}`, korean]),
-  ...WORLD.map(([korean, english]) => [plain(english), korean])]);
+const KNOWN = new Map([...KOREA.split(',').map((pair) => pair.split(' ')).map(([korean, english]) => [`KR ${plain(english)}`, named(korean, english)]),
+  ...WORLD.map(([korean, english]) => [plain(english), named(korean, english)])]);
 
 function knownZone(timeZone) {
   try { return typeof timeZone === 'string' && !!new Intl.DateTimeFormat('en', { timeZone }); } catch { return false; }
@@ -38,22 +41,22 @@ function knownZone(timeZone) {
 /** The best guess without asking anyone. */
 export function guessPlace(timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
   const row = WORLD.find((city) => city.indexOf(timeZone) > 3);
-  if (row) return { name: row[0], lat: row[2], lon: row[3], timeZone };
+  if (row) return { name: named(row[0], row[1]), lat: row[2], lon: row[3], timeZone };
   if (!knownZone(timeZone) || !/^(?!Etc)[A-Z]\w+\/\w/.test(timeZone)) return SEOUL;
   // The hour is known, and the city by its name in the time zone, but not where to ask for the weather.
-  return { name: timeZone.split('/').at(-1).replaceAll('_', ' '), lat: null, lon: null, timeZone };
+  return { name: timeZone.split('/').pop().replace(/_/g, ' '), lat: null, lon: null, timeZone };
 }
 /** A city of the list by its English name, to look at the planet from elsewhere during development. */
 export function placeNamed(name) {
   const row = WORLD.find(([, english]) => plain(english) === plain(name));
-  return row && { name: row[0], lat: row[2], lon: row[3], timeZone: row[4] ?? guessPlace().timeZone };
+  return row && { name: named(row[0], row[1]), lat: row[2], lon: row[3], timeZone: row[4] ?? guessPlace().timeZone };
 }
 /** The server's answer as a place, or null when it does not say enough. */
 export function readPlace(answer) {
   const { city, country, lat, lon, timeZone } = answer ?? {};
   if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180 || !knownZone(timeZone)) return null;
   const given = typeof city === 'string' && city.length <= 40 && /^[\p{L}\p{M}' .-]+$/u.test(city) ? city.replace(/-(si|gun|gu)$/, '') : '';
-  return { name: KOREAN.get(`${country} ${plain(given)}`) ?? KOREAN.get(plain(given)) ?? (given || guessPlace(timeZone).name), lat, lon, timeZone };
+  return { name: KNOWN.get(`${country} ${plain(given)}`) ?? KNOWN.get(plain(given)) ?? (given || guessPlace(timeZone).name), lat, lon, timeZone };
 }
 /** Ask the site's own server, but never wait long. Resolves to null when it cannot tell. */
 export async function askPlace({ fetchImpl = globalThis.fetch, url = new URL('../api/place', import.meta.url), timeoutMs = 2500 } = {}) {

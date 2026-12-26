@@ -1,3 +1,5 @@
+import { localize } from './lang.js?v=164';
+
 const TASK_STATUSES = [
   'queued', 'running', 'blocked', 'waiting_approval',
   'verifying', 'completed', 'failed', 'cancelled',
@@ -6,7 +8,7 @@ const APPROVAL_STATES = ['not_required', 'pending', 'approved', 'rejected'];
 const HEALTH_STATES = ['healthy', 'degraded', 'error', 'offline', 'unknown'];
 const VERIFICATION_STATES = ['unverified', 'pending', 'verified', 'failed', 'not_applicable'];
 const PUBLICATION_MODES = ['static-demo', 'live'];
-const LIVE_AGENT_STATE_MAP = {
+const LIVE_AGENT_STATE_MAP = localize({
   idle: '대기 중',
   queued: '대기 중',
   working: '작업 중',
@@ -19,7 +21,7 @@ const LIVE_AGENT_STATE_MAP = {
   error: '오류',
   offline: '오프라인',
   unknown: '상태 미확인',
-};
+});
 const LIVE_AGENT_STATES = new Set(Object.values(LIVE_AGENT_STATE_MAP));
 
 function clamp(value, min, max) {

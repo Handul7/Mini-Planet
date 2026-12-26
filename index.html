@@ -47,19 +47,32 @@
 
 <title>Handul Mini Planet | 한들의 미니플랜츠</title>
 <link id="canonicalUrl" rel="canonical" href="https://handul.dev/" />
+<link id="koreanUrl" rel="alternate" hreflang="ko" href="https://handul.dev/" />
+<link id="englishUrl" rel="alternate" hreflang="en" href="https://handul.dev/en/" />
+<link id="defaultUrl" rel="alternate" hreflang="x-default" href="https://handul.dev/" />
 <link rel="icon" href="favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="manifest.json" />
-<link id="appStyles" rel="stylesheet" href="src/style.css?v=163" />
-<link rel="stylesheet" href="src/home.css?v=163" />
+<link id="appStyles" rel="stylesheet" href="src/style.css?v=164" />
+<link rel="stylesheet" href="src/home.css?v=164" />
 </head>
 <body class="intro-active village-loading">
-<div id="villageLoading" role="status"><span class="loading-star" aria-hidden="true">✷</span><span>종이 행성을 펼치는 중…</span><span id="loadingHelp" hidden>조금 오래 걸리고 있어요. <a href="">다시 불러오기</a> · <a href="?visit=directory">서비스 목록 보기</a></span></div>
+<!-- While the planet loads: a pop-up book opens where it will stand. -->
+<div id="villageLoading" role="status">
+  <div class="pop-book" aria-hidden="true">
+    <svg class="book-pages" viewBox="0 0 320 112"><path fill="#26324f" d="M160 104C126 86 62 84 2 98L18 32 160 40 302 32 318 98C258 84 194 86 160 104Z"/><path fill="#d8c8a4" d="M160 99C126 80 64 78 9 91L23 29 160 38 297 29 311 91C256 78 194 80 160 99Z"/><path fill="#fff8e8" d="M160 94C128 75 68 73 14 86L26 25C74 14 128 18 160 36Z"/><path fill="#f3e8cf" d="M160 94C192 75 252 73 306 86L294 25C246 14 192 18 160 36Z"/><path fill="none" stroke="#cdbb95" stroke-width="2.4" stroke-linecap="round" d="M40 44q40-9 78 3M36 57q42-9 84 4M202 47q38-12 78-3M200 61q42-13 84-4"/></svg>
+    <svg class="book-leaf" viewBox="0 0 146 80"><path fill="#fffdf6" d="M0 78C32 59 92 57 146 70L134 9C86-2 32 2 0 20Z"/></svg>
+    <div class="book-planet"><svg viewBox="0 0 200 200"><g stroke="#fff3d8" stroke-width="3" stroke-linejoin="round"><path fill="#4d8a54" transform="rotate(33 100 108)" d="M84 42 95 25H89L100 4 111 25H105L116 42Z"/><path fill="#6aa86a" transform="rotate(54 100 108)" d="M88 42 96 29H92L100 13 108 29H104L112 42Z"/><g transform="rotate(-38 100 108)"><path fill="#ffe9c4" d="M82 44V22H118V44Z"/><path fill="#d9654f" d="M74 25 100 2 126 25Z"/></g><path fill="#8fc070" d="M100 38 124 42 145 54 161 73 169 96 169 120 161 143 145 162 124 174 100 178 76 174 55 162 39 143 31 120 31 96 39 73 55 54 76 42Z"/></g><path fill="#7a4a35" transform="rotate(-38 100 108)" d="M95 41V30H105V41Z"/><path fill="#a4d083" d="M31 96 39 73 55 54 76 42 86 92Z"/><path fill="#7fb263" d="M86 92 31 120 39 143 55 162 76 174 82 140ZM100 38 124 42 145 54 118 80Z"/><path fill="#ecd9a2" d="M108 96 140 74 168 90 170 108 168 126 157 148 140 165 118 176 104 150 90 126Z"/><path fill="#3a93a8" d="M114 101 142 81 167 99 166 126 156 147 139 164 112 148 100 126Z"/><path fill="#57b0bd" d="M114 101 142 81 146 118ZM100 126 146 118 139 164 112 148Z"/><path fill="none" stroke="#4d8a54" stroke-width="4" d="M100 38V24"/><path fill="#e0566a" d="M88 14 94 5 100 9 106 5 112 14 107 24 100 28 93 24Z"/><path fill="#b93d55" d="M95 13 100 16 105 13 104 20 100 23 96 20Z"/></svg></div>
+    <b class="book-star">✦</b>
+  </div>
+  <p class="loading-word">로딩<i>.</i><i>.</i><i>.</i></p>
+  <span id="loadingHelp" hidden>조금 오래 걸리고 있어요. <a href="">다시 불러오기</a> · <a href="?visit=directory">서비스 목록 보기</a></span>
+</div>
 <main id="planetHome" class="planet-home">
   <div class="home-page">
     <header class="home-mast">
       <a class="home-wordmark" href="./"><span aria-hidden="true">✷</span> handul.dev</a>
-      <nav aria-label="메인 메뉴"><a href="#serviceDirectory">서비스</a><a href="?visit=agents">에이전트 관제</a></nav>
+      <nav aria-label="메인 메뉴"><a href="#serviceDirectory">서비스</a><a href="?visit=agents">에이전트 관제</a><a class="language" href="en/?visit=directory" hreflang="en" lang="en">English</a></nav>
     </header>
     <section class="home-cover" aria-labelledby="homeTitle">
       <div class="cover-copy">
@@ -118,7 +131,8 @@
     <a href="?visit=directory#serviceDirectory"><span aria-hidden="true">✦</span><b>서비스 둘러보기</b><small>한들이 만든 서비스를 바로 열어요</small><i aria-hidden="true">→</i></a>
     <a href="?visit=agents" data-enter="dashboard"><span aria-hidden="true">✦</span><b>여섯 공명자 만나기</b><small>에이전트의 일과 결과 샘플을 살펴봐요</small><i aria-hidden="true">→</i></a>
   </nav>
-  <p class="start-sky" id="startSky" role="status">종이 행성을 펼치는 중…</p>
+  <a class="start-language" href="en/" hreflang="en" lang="en">English</a>
+  <p class="start-sky" id="startSky"></p>
 </div>
 
 <!-- Who is walking: shown once before the first walk, and again from the 꾸미기 button. src/traveller.js -->
@@ -128,6 +142,7 @@
   <fieldset><legend>모습</legend>
     <label><input type="radio" name="figure" value="boy" /><span>남자</span></label>
     <label><input type="radio" name="figure" value="girl" /><span>여자</span></label>
+    <button type="button" name="turn" aria-label="뒤돌기" title="뒤돌기 (캐릭터를 끌어도 돌아가요)">↻</button>
   </fieldset>
   <fieldset><legend>복장</legend>
     <label><input type="radio" name="outfit" value="traveller" /><span>여행자</span></label>
@@ -279,40 +294,20 @@
 
       <section class="editor-panel terrain-panel" id="editorTerrainPanel" role="tabpanel" aria-labelledby="editorTerrainTab" hidden>
         <div class="editor-tool-section">
-          <div class="editor-tool-title">길과 영역 그리기</div>
+          <div class="editor-tool-title">길 그리기</div>
           <p>도구를 고른 뒤 지면을 클릭해 점을 연결하세요.</p>
           <div class="editor-tool-grid">
             <button class="pal-btn draw-btn" id="drawRoadBtn">🛣️ 도로</button>
             <button class="pal-btn draw-btn" id="drawLaneBtn">🧱 마을 골목</button>
-            <button class="pal-btn draw-btn" id="drawTrailBtn">🛤️ 흙길</button>
-            <button class="pal-btn draw-btn" id="drawSnowBtn">❄️ 눈길</button>
-            <button class="pal-btn draw-btn" id="drawRiverBtn">🌊 물길</button>
-            <button class="pal-btn draw-btn" id="drawPondBtn">🏞️ 연못</button>
-            <button class="pal-btn draw-btn" id="drawSandBtn">🏖️ 모래밭</button>
-            <button class="pal-btn draw-btn" id="drawGrassBtn">🌿 풀밭</button>
-          </div>
-        </div>
-        <details class="editor-structure">
-          <summary>고급 세계 구조</summary>
-          <div class="editor-tool-grid">
-            <button class="pal-btn draw-btn" id="drawIslandBtn" title="새 육지 영역 그리기">🏝️ 섬</button>
-            <button class="pal-btn draw-btn" id="drawSeaBtn" title="새 바다 영역 그리기">🌐 바다</button>
             <button class="pal-btn draw-btn" id="drawDeckBtn" title="걸을 수 있는 나무 데크 그리기">▦ 데크</button>
-            <button class="pal-btn draw-btn" id="drawMarketBtn" title="어시장 보행 골목 그리기">⚑ 어시장</button>
-            <button class="pal-btn draw-btn" id="drawBreakwaterBtn" title="걸을 수 있는 방파제 그리기">▰ 방파제</button>
-            <button class="pal-btn draw-btn" id="drawWaveBtn" title="해안 파도 장식 그리기">≋ 파도</button>
-            <button class="pal-btn draw-btn" id="drawCamelliaBtn" title="동백 오솔길 그리기">✿ 동백길</button>
             <button class="pal-btn draw-btn" id="drawStreetEdgeBtn" title="도로 양옆 연석 그리기">▱ 도로 연석</button>
             <button class="pal-btn draw-btn" id="drawLaneEdgeBtn" title="골목 양옆 연석 그리기">▱ 골목 연석</button>
-            <button class="pal-btn draw-btn" id="drawHedgeBtn" title="공간 경계를 만드는 생울타리 그리기">♧ 생울타리</button>
-            <button class="pal-btn draw-btn" id="drawQuayRailBtn" title="부두 안전 난간 그리기">⌇ 부두 난간</button>
-            <button class="pal-btn draw-btn" id="drawCourtyardBtn" title="건물과 길을 잇는 포장 앞마당 그리기">▦ 건물 앞마당</button>
           </div>
-        </details>
+        </div>
         <div class="editor-tool-section editor-view-section">
           <div class="editor-tool-title">빠른 시점</div>
           <div class="editor-tool-grid two-columns">
-            <button class="pal-btn" id="camVillageBtn">🏘️ 항구 마을</button>
+            <button class="pal-btn" id="camVillageBtn">🧭 광장</button>
             <button class="pal-btn" id="camPoleBtn">🌹 북극 장미</button>
           </div>
         </div>
@@ -549,6 +544,6 @@
   <button id="appNoticeAction" type="button" hidden></button>
 </div>
 
-<script type="module" src="src/boot.js?v=163"></script>
+<script type="module" src="src/boot.js?v=164"></script>
 </body>
 </html>

@@ -6,12 +6,10 @@ license. The homes, people, plants, and props are folded in Blender instead; see
 
 ## What is here
 
-- `contours.js`: normalized leaf, pine, hull, stone, and blossom cutting shapes.
-- `stationery/fiber.jpg`, `stationery/snow.jpg`: paper stock for the ground.
-- `src/paper-style.js`: shared 128 x 128 seeded grain and cut geometry.
-- `src/world/paper-assets.js`: the rose under Polaris and a few layered,
-  vertex-colored building blocks for the editor palette.
-- `src/world/harbor-kit.js`: curbs, hedges, and quay rails along a path.
+- `stationery/fiber.jpg`: paper stock for the ground.
+- `src/paper-style.js`: shared 128 x 128 seeded grain.
+- `src/world/paper-assets.js`: the rose under Polaris.
+- `src/world/village-paving.js`: paper stones and the curbs along a street.
 
 ## Rules
 

@@ -1,8 +1,9 @@
 // The visitor's own traveller: a name, a figure, an outfit, its colour and a greeting. Everything has
 // a default, so a visit can start at once, and all of it stays in this browser.
-import { FIGURES, OUTFITS, GESTURES } from './world/people.js?v=163';
+import { t } from './lang.js?v=164';
+import { FIGURES, OUTFITS, GESTURES } from './world/people.js?v=164';
 
-export const NAMELESS = '여행자';
+export const NAMELESS = t('여행자');
 export const NAME_LENGTH = 10;
 export const COATS = [0xff9e80, 0xe79fb6, 0x62a69a, 0x5b7c99, 0x8e78b5];
 
@@ -46,7 +47,10 @@ export function createTravellerCard({ form, traveller, onChange, onDone }) {
     onChange(target.name);
   });
   // The same greeting once more, which changes nothing a form would tell of.
-  form.addEventListener('click', ({ target }) => { if (target.name === 'gesture' && target.value === traveller.gesture) onChange('gesture'); });
+  form.addEventListener('click', ({ target }) => {
+    if (target.name === 'turn') onChange('turn');
+    else if (target.name === 'gesture' && target.value === traveller.gesture) onChange('gesture');
+  });
   form.addEventListener('submit', (event) => { event.preventDefault(); finish(); });
   form.addEventListener('keydown', (event) => {
     if (event.isComposing) return;
@@ -62,7 +66,7 @@ export function createTravellerCard({ form, traveller, onChange, onDone }) {
       name.value = traveller.name;
       for (const field of ['figure', 'outfit', 'gesture']) form.elements.namedItem(field).value = traveller[field];
       form.elements.namedItem('coat').value = traveller.coat.toString(16).padStart(6, '0');
-      button.textContent = first ? '이대로 산책하기' : '확인';
+      button.textContent = first ? t('이대로 산책하기') : t('확인#card');
       form.hidden = false;
       button.focus({ preventScroll: true });
     },

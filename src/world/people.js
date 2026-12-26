@@ -2,8 +2,8 @@
 // working poses are the same for everybody; what they hold decides how freely
 // each arm swings.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { makePaperModel, foldedPaper } from './paper-models.js?v=163';
-import { signatureForAgent } from '../agent-signatures.js?v=163';
+import { makePaperModel, foldedPaper } from './paper-models.js?v=164';
+import { signatureForAgent } from '../agent-signatures.js?v=164';
 
 export const DESIGN_REVISION = 'folded-paper-153';
 // How much the left and right arm swing: a raised hand keeps its fork or watch steady.

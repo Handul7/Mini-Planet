@@ -25,7 +25,7 @@ export function createAgentActivityTools(statusTheme = {}) {
   };
 
   function isWorkingStatus(state) {
-    return /작업|진행|실행|구축|running|active/i.test(state || '');
+    return /작업|진행|실행|구축|working|running|active/i.test(state || '');
   }
 
   function isReviewStatus(state) {

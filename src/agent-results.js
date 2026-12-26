@@ -1,6 +1,8 @@
+import { LANG, localize } from './lang.js?v=164';
+
 const MAX_AGENT_RESULTS = 6;
 
-const KIND_META = {
+const KIND_META = localize({
   briefing: { label: '브리핑', icon: '✦' },
   decision: { label: '결정', icon: '⌁' },
   operations: { label: '운영', icon: '◷' },
@@ -13,14 +15,14 @@ const KIND_META = {
   image: { label: '이미지', icon: '▧' },
   link: { label: '링크', icon: '↗' },
   artifact: { label: '결과', icon: '◆' },
-};
+});
 
-const STATUS_LABELS = {
+const STATUS_LABELS = localize({
   ready: '완료',
   review: '검토 중',
   draft: '초안',
   live: '운영 중',
-};
+});
 
 function isPrivateHostname(hostname) {
   const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
@@ -107,7 +109,7 @@ export function resultStatusLabel(status) {
 export function formatResultDate(value) {
   const parsed = Date.parse(value);
   if (!Number.isFinite(parsed)) return '';
-  return new Intl.DateTimeFormat('ko-KR', {
+  return new Intl.DateTimeFormat(LANG === 'en' ? 'en-US' : 'ko-KR', {
     year: 'numeric', month: 'short', day: 'numeric',
   }).format(parsed);
 }

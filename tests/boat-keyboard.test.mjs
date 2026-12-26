@@ -52,6 +52,6 @@ test('holding a key, browser shortcuts and typing in UI never toggle the boat', 
 });
 
 test('the boat hint names the F key, or a tap where there is no keyboard', () => {
-  assert.ok(source.includes("touchOnly.matches ? '눌러서 ' : 'F '"));
-  assert.ok(source.includes("press + (activeBoatItem ? '하선' : '승선')"));
+  assert.ok(source.includes("touchOnly.matches ? t`눌러서 ${what}` : `F ${what}`"));
+  assert.ok(source.includes("press(activeBoatItem ? t('하선') : t('승선'))"));
 });

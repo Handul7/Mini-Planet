@@ -87,6 +87,7 @@ test('minimal Pages artifact contains runtime files and excludes development fil
       'agent-status.json',
       'assets',
       'config',
+      'en',
       'favicon.ico',
       'index.html',
       'manifest.json',

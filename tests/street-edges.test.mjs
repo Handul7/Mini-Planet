@@ -2,12 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 
-import {
-  makeHedgeLine,
-  makeQuayRail,
-  makeStreetEdges,
-  splitBoundaryRuns,
-} from '../src/world/harbor-kit.js';
+import { makeStreetEdges, splitBoundaryRuns } from '../src/world/village-paving.js';
 
 const material = () => new THREE.MeshBasicMaterial({ color: 0xffffff });
 const directions = [
@@ -16,7 +11,6 @@ const directions = [
   new THREE.Vector3(0.12, 0.72, 0.68).normalize(),
 ];
 const splineDirs = (points) => ({ dirs: points.map((point) => point.clone()) });
-const terrainRadius = () => 7.47;
 
 test('curb openings split geometry instead of drawing across an entrance', () => {
   const points = Array.from({length: 9}, (_, i) => new THREE.Vector3((i - 4) * 0.04, 1, 0).normalize());
@@ -47,19 +41,5 @@ test('street boundaries merge both sides into two material batches', () => {
     materialFactory: material,
   });
   assert.equal(edges.children.length, 2);
-  assert.equal(edges.userData.districtRole, 'street-boundary');
   assert.ok(edges.children.every((child) => child.geometry.attributes.position.count > 0));
-});
-
-test('hedges and quay rails batch repeated street infrastructure', () => {
-  const hedge = makeHedgeLine(directions, {
-    radius: 7.47, terrainRadius, splineDirs, materialFactory: material,
-  });
-  const rail = makeQuayRail(directions, {
-    radius: 7.47, terrainRadius, splineDirs, materialFactory: material,
-  });
-  assert.equal(hedge.isInstancedMesh, true);
-  assert.equal(hedge.count, directions.length);
-  assert.equal(rail.children.length, 2);
-  assert.equal(rail.userData.districtRole, 'quay-rail');
 });

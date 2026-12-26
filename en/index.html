@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0f28" />
+<meta name="color-scheme" content="light" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="application-name" content="Handul Mini Planet" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="format-detection" content="telephone=no" />
+<meta id="siteDescription" name="description" content="Handul’s home page is a little paper planet. Walk it as a guest, and visit the services and the agents who live there." />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="en_US" />
+<meta id="ogSiteName" property="og:site_name" content="Handul Mini Planet" />
+<meta id="ogTitle" property="og:title" content="Handul Mini Planet" />
+<meta id="ogDescription" property="og:description" content="Handul’s home page is a little paper planet. Walk it as a guest, and visit the services and the agents who live there." />
+<meta id="ogUrl" property="og:url" content="https://handul.dev/en/" />
+<meta id="ogImage" property="og:image" content="https://handul.dev/assets/social/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Handul Mini Planet — a 3D paper planet where six AI agents live" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta id="twitterTitle" name="twitter:title" content="Handul Mini Planet" />
+<meta id="twitterDescription" name="twitter:description" content="Handul’s home page is a little paper planet. Walk it as a guest, and visit the services and the agents who live there." />
+<meta id="twitterImage" name="twitter:image" content="https://handul.dev/assets/social/og-image.png" />
+
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src 'self' https://static.cloudflareinsights.com;
+  style-src 'self' 'unsafe-inline';
+  font-src 'self';
+  img-src 'self' data: blob:;
+  connect-src 'self' https://api.open-meteo.com http://localhost:* http://127.0.0.1:*;
+  frame-src 'self' http://localhost:* http://127.0.0.1:*;
+  worker-src 'self' blob:;
+  base-uri 'self';
+  object-src 'none';
+" />
+
+<title>Handul Mini Planet | Handul’s paper planet</title>
+<link id="canonicalUrl" rel="canonical" href="https://handul.dev/en/" />
+<link id="koreanUrl" rel="alternate" hreflang="ko" href="https://handul.dev/" />
+<link id="englishUrl" rel="alternate" hreflang="en" href="https://handul.dev/en/" />
+<link id="defaultUrl" rel="alternate" hreflang="x-default" href="https://handul.dev/" />
+<link rel="icon" href="../favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png" sizes="180x180" />
+<link rel="manifest" href="manifest.json" />
+<link id="appStyles" rel="stylesheet" href="../src/style.css?v=164" />
+<link rel="stylesheet" href="../src/home.css?v=164" />
+</head>
+<body class="intro-active village-loading">
+<div id="villageLoading" role="status">
+  <div class="pop-book" aria-hidden="true">
+    <svg class="book-pages" viewBox="0 0 320 112"><path fill="#26324f" d="M160 104C126 86 62 84 2 98L18 32 160 40 302 32 318 98C258 84 194 86 160 104Z"/><path fill="#d8c8a4" d="M160 99C126 80 64 78 9 91L23 29 160 38 297 29 311 91C256 78 194 80 160 99Z"/><path fill="#fff8e8" d="M160 94C128 75 68 73 14 86L26 25C74 14 128 18 160 36Z"/><path fill="#f3e8cf" d="M160 94C192 75 252 73 306 86L294 25C246 14 192 18 160 36Z"/><path fill="none" stroke="#cdbb95" stroke-width="2.4" stroke-linecap="round" d="M40 44q40-9 78 3M36 57q42-9 84 4M202 47q38-12 78-3M200 61q42-13 84-4"/></svg>
+    <svg class="book-leaf" viewBox="0 0 146 80"><path fill="#fffdf6" d="M0 78C32 59 92 57 146 70L134 9C86-2 32 2 0 20Z"/></svg>
+    <div class="book-planet"><svg viewBox="0 0 200 200"><g stroke="#fff3d8" stroke-width="3" stroke-linejoin="round"><path fill="#4d8a54" transform="rotate(33 100 108)" d="M84 42 95 25H89L100 4 111 25H105L116 42Z"/><path fill="#6aa86a" transform="rotate(54 100 108)" d="M88 42 96 29H92L100 13 108 29H104L112 42Z"/><g transform="rotate(-38 100 108)"><path fill="#ffe9c4" d="M82 44V22H118V44Z"/><path fill="#d9654f" d="M74 25 100 2 126 25Z"/></g><path fill="#8fc070" d="M100 38 124 42 145 54 161 73 169 96 169 120 161 143 145 162 124 174 100 178 76 174 55 162 39 143 31 120 31 96 39 73 55 54 76 42Z"/></g><path fill="#7a4a35" transform="rotate(-38 100 108)" d="M95 41V30H105V41Z"/><path fill="#a4d083" d="M31 96 39 73 55 54 76 42 86 92Z"/><path fill="#7fb263" d="M86 92 31 120 39 143 55 162 76 174 82 140ZM100 38 124 42 145 54 118 80Z"/><path fill="#ecd9a2" d="M108 96 140 74 168 90 170 108 168 126 157 148 140 165 118 176 104 150 90 126Z"/><path fill="#3a93a8" d="M114 101 142 81 167 99 166 126 156 147 139 164 112 148 100 126Z"/><path fill="#57b0bd" d="M114 101 142 81 146 118ZM100 126 146 118 139 164 112 148Z"/><path fill="none" stroke="#4d8a54" stroke-width="4" d="M100 38V24"/><path fill="#e0566a" d="M88 14 94 5 100 9 106 5 112 14 107 24 100 28 93 24Z"/><path fill="#b93d55" d="M95 13 100 16 105 13 104 20 100 23 96 20Z"/></svg></div>
+    <b class="book-star">✦</b>
+  </div>
+  <p class="loading-word">Loading<i>.</i><i>.</i><i>.</i></p>
+  <span id="loadingHelp" hidden>This is taking a little long. <a href="">Reload</a> · <a href="?visit=directory">See the list of services</a></span>
+</div>
+<main id="planetHome" class="planet-home">
+  <div class="home-page">
+    <header class="home-mast">
+      <a class="home-wordmark" href="./"><span aria-hidden="true">✷</span> handul.dev</a>
+      <nav aria-label="Main menu"><a href="#serviceDirectory">Services</a><a href="?visit=agents">Agents</a><a class="language" href="../?visit=directory" hreflang="ko" lang="ko">한국어</a></nav>
+    </header>
+    <section class="home-cover" aria-labelledby="homeTitle">
+      <div class="cover-copy">
+        <p class="cover-author">Handul’s paper planet</p>
+        <h1 id="homeTitle">Mini<br><em>Planet</em><span aria-hidden="true">.</span></h1>
+        <p class="cover-description">A little paper planet, where Rodi says hello.<br>Follow the North Star, and meet the services Handul has made.</p>
+        <div class="cover-actions"><a class="walk-link" href="?visit=walk">Walk as a guest <b aria-hidden="true">→</b></a><a class="directory-link" href="#serviceDirectory">See the services <span aria-hidden="true">↓</span></a></div>
+      </div>
+      <figure class="rodi-plate">
+        <div class="island-window" role="group" aria-label="Map of the planet, with doors to the services"><div class="island-map"><img src="../assets/home/planet-cover.webp" loading="lazy" decoding="async" width="1200" height="630" alt="Handul’s mini planet, its houses and sea under the North Star">
+                    <a class="map-door map-yul" href="https://insu.handul.dev/" aria-label="Open Ieum"><span>Ieum</span></a>
+          <a class="map-door map-jarvis" href="https://kyoboai.handul.dev/" aria-label="Open Kyobo News Briefing"><span>Kyobo News Briefing</span></a>
+          <a class="map-door map-ludwig" href="https://handul.dev/services/local-lab/" aria-label="Open Hermes Local Lab"><span>Hermes Local Lab</span></a>
+                  </div></div>
+        <figcaption><span class="rodi-portrait" aria-hidden="true"></span><span>Guide to the planet <b>Rodi</b></span></figcaption>
+      </figure>
+    </section>
+    <section class="service-directory" id="serviceDirectory" aria-labelledby="dirTitle">
+      <h2 id="dirTitle">Service directory</h2>
+      <div class="service-doors">
+                <a class="service-door" href="https://insu.handul.dev/"><span class="door-mark" aria-hidden="true">∞</span><span class="door-copy"><small>insu.handul.dev</small><strong>Ieum</strong><span>A work-handover agent to try out with made-up documents (in Korean)</span></span><b aria-hidden="true">↗</b></a>
+        <a class="service-door" href="https://kyoboai.handul.dev/"><span class="door-mark" aria-hidden="true">▤</span><span class="door-copy"><small>kyoboai.handul.dev</small><strong>Kyobo News Briefing</strong><span>The main issues in insurance, with the articles behind them (in Korean)</span></span><b aria-hidden="true">↗</b></a>
+        <a class="service-door" href="https://handul.dev/services/local-lab/"><span class="door-mark" aria-hidden="true">✷</span><span class="door-copy"><small>handul.dev</small><strong>Hermes Local Lab</strong><span>A guide to starting with local AI on a Mac mini (in Korean)</span></span><b aria-hidden="true">↗</b></a>
+        <a class="service-door" href="?visit=agents"><span class="door-mark" aria-hidden="true">✧</span><span class="door-copy"><small>Mini Planet</small><strong>Agent control room</strong><span>What the six agents of the planet do and make</span></span><b aria-hidden="true">↗</b></a>
+              </div>
+    </section>
+    <footer class="home-footer"><span>Handul Mini Planet</span><a id="ownerEntrance" href="../?owner=1">Owner’s workshop</a></footer>
+  </div>
+</main>
+<dialog class="owner-dialog" id="ownerDialog" aria-labelledby="ownerTitle">
+  <button class="owner-close" aria-label="Close the workshop">×</button>
+  <h2 id="ownerTitle">Handul’s workshop</h2><p role="status"></p>
+  <form hidden><label>Owner’s password<input type="password" name="password" autocomplete="current-password" required maxlength="1024"></label><button>Sign in</button></form>
+  <div id="ownerContent" hidden><ul id="ownerProviders"></ul><div class="owner-actions"><a href="?visit=studio">Edit the layout</a><button id="refreshOwner">Refresh</button><button id="logoutOwner">Sign out</button></div></div>
+</dialog>
+<div id="app"></div>
+<div class="world-labels" id="worldLabels"></div>
+<noscript>
+  <style>#villageLoading,#intro{display:none!important}.planet-home{display:block;position:fixed;inset:0;overflow:auto;background:#f8f3e8;z-index:35}</style>
+  <p class="home-noscript">The links to the services work as they are. The 3D walk needs JavaScript.</p>
+</noscript>
+
+<div id="intro">
+  <header class="start-title">
+    <p>Handul’s paper planet</p>
+    <h1>Mini <span>Planet<i aria-hidden="true">.</i></span></h1>
+  </header>
+  <nav class="start-menu" aria-label="Start menu">
+    <a href="?visit=walk" data-enter="explore"><span aria-hidden="true">✦</span><b>Walk the planet</b><small>Follow the North Star to the rose</small><i aria-hidden="true">→</i></a>
+    <a href="?visit=directory#serviceDirectory"><span aria-hidden="true">✦</span><b>See the services</b><small>Open what Handul has made</small><i aria-hidden="true">→</i></a>
+    <a href="?visit=agents" data-enter="dashboard"><span aria-hidden="true">✦</span><b>Meet the six Resonators</b><small>See samples of the agents’ work</small><i aria-hidden="true">→</i></a>
+  </nav>
+  <a class="start-language" href="../" hreflang="ko" lang="ko">한국어</a>
+  <p class="start-sky" id="startSky"></p>
+</div>
+
+<form id="travellerCard" class="traveller-card" hidden autocomplete="off" aria-labelledby="travellerTitle">
+  <h2 id="travellerTitle">Who will you walk as?</h2>
+  <label class="traveller-name">Name<input name="name" type="text" maxlength="10" placeholder="Traveller" enterkeyhint="done" autocapitalize="off" spellcheck="false" /></label>
+  <fieldset><legend>Figure</legend>
+    <label><input type="radio" name="figure" value="boy" /><span>Boy</span></label>
+    <label><input type="radio" name="figure" value="girl" /><span>Girl</span></label>
+    <button type="button" name="turn" aria-label="Turn around" title="Turn around (or drag the traveller)">↻</button>
+  </fieldset>
+  <fieldset><legend>Outfit</legend>
+    <label><input type="radio" name="outfit" value="traveller" /><span>Traveller</span></label>
+    <label><input type="radio" name="outfit" value="modern" /><span>Modern</span></label>
+    <label><input type="radio" name="outfit" value="fantasy" /><span>Fantasy</span></label>
+    <label><input type="radio" name="outfit" value="pilot" /><span>Pilot</span></label>
+  </fieldset>
+  <fieldset class="traveller-coats"><legend>Colour</legend>
+    <label style="--coat:#ff9e80"><input type="radio" name="coat" value="ff9e80" aria-label="Coral" /><span></span></label>
+    <label style="--coat:#e79fb6"><input type="radio" name="coat" value="e79fb6" aria-label="Pink" /><span></span></label>
+    <label style="--coat:#62a69a"><input type="radio" name="coat" value="62a69a" aria-label="Teal" /><span></span></label>
+    <label style="--coat:#5b7c99"><input type="radio" name="coat" value="5b7c99" aria-label="Blue" /><span></span></label>
+    <label style="--coat:#8e78b5"><input type="radio" name="coat" value="8e78b5" aria-label="Purple" /><span></span></label>
+  </fieldset>
+  <fieldset><legend>Greeting</legend>
+    <label><input type="radio" name="gesture" value="wave" /><span>Wave</span></label>
+    <label><input type="radio" name="gesture" value="bow" /><span>Bow</span></label>
+    <label><input type="radio" name="gesture" value="hop" /><span>Hop</span></label>
+    <label><input type="radio" name="gesture" value="spin" /><span>Spin</span></label>
+  </fieldset>
+  <button type="submit">Start walking</button>
+  <p>You can also just start.<br>Change it any time under “Look”. It is kept in this browser only.</p>
+</form>
+
+<div class="ui" aria-hidden="true" inert>
+  <div class="hud card">
+    <a class="brand planet-return" href="./" aria-label="To the start of Mini Planet"><span class="planet-byline">Handul’s paper planet</span><span class="village-title" lang="en">Mini Planet<span>.</span></span></a>
+    <a class="village-directory" href="?visit=directory#serviceDirectory">All services ↗</a>
+    <div class="task">See what the agents are <b>doing</b>. An agent’s card shows the work of the moment, and a house shows its <b>results and services</b>.</div>
+    <p class="village-instruction">Turn the planet, click a house, or walk over for a visit.</p>
+    <div class="mode-switch" aria-label="View">
+      <button id="dashboardModeBtn" class="active" aria-pressed="true">Agents</button>
+      <button id="exploreModeSwitchBtn" aria-pressed="false">Explore</button>
+      <button id="editModeSwitchBtn" data-owner-edit hidden aria-pressed="false">Edit</button>
+    </div>
+  </div>
+  <div class="help card">
+    <kbd>WASD / ↑↓←→</kbd> walk<span class="sep">·</span><kbd>Space</kbd> jump<span class="sep">·</span><kbd>F</kbd> enter<span class="sep">·</span><kbd>E</kbd> greet<span class="sep">·</span>Drag to look<span class="sep">·</span><kbd>Wheel</kbd> zoom
+  </div>
+
+    <div class="weather card" id="weather">
+    <button class="climate-toggle" id="climateToggle" type="button" aria-label="Season and weather" title="Season and weather" aria-expanded="false" aria-controls="climatePanel"><span class="wx-icon" id="wxIcon">☼</span><span id="seasonChip">Season</span></button>
+    <span class="wx-temp" id="wxTemp">--°</span>
+    <span class="wx-time" id="wxTime">--:--</span>
+    <button class="sound-toggle" id="soundToggle" type="button" aria-label="Turn sound on" aria-pressed="false" title="Turn sound on">♬</button>
+  </div>
+
+    <div class="landmark-compass" id="planetCompass" role="img" aria-label="Compass to the rose in the north and the lighthouse" title="Rose: at the north pole · Lighthouse: in the southern sea">
+    <div class="compass-pointer" data-compass="north" hidden>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path fill="#e2d3b0" d="M50 50 44 44 24 50Z M50 50 56 56 76 50Z"/><path fill="#cdbb93" d="M50 50 44 56 24 50Z M50 50 56 44 76 50Z"/>
+        <path fill="#8fa5a8" d="M50 50 42 50 50 82Z"/><path fill="#6b858b" d="M50 50 58 50 50 82Z"/>
+        <path fill="#dc6572" d="M50 50 42 50 50 24Z"/><path fill="#b23f52" d="M50 50 58 50 50 24Z"/>
+      </svg>
+      <svg class="compass-sign compass-rose" viewBox="0 0 30 30" aria-hidden="true"><g id="compassRose"><path fill="#5d8a58" d="M15 27 6 21 14 19Z M15 27 24 21 16 19Z"/><path fill="#d94c60" d="M15 3 23 7 25 15 19 22 11 22 5 15 7 7Z"/><path fill="#b1354b" d="M15 22 25 15 19 22 11 22 5 15Z"/><path fill="#f08d97" d="M15 7 20 11 17 16 11 14 11 9Z"/></g></svg>
+    </div>
+    <div class="compass-pointer" data-compass="lighthouse" hidden>
+      <svg class="compass-sign" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#2f6484"/><path fill="#fff6e2" d="M12 11h6l2 13H10Z"/><path fill="#dc6572" d="M11.6 15h6.8l.5 4h-7.8Z"/><path fill="#ffd36b" d="M12.5 7.5h5V11h-5Z"/><path fill="#dc6572" d="M15 3.5 19 7.5h-8Z"/></svg>
+    </div>
+    <b class="compass-center"></b>
+    <svg class="compass-here" viewBox="0 0 30 30" aria-hidden="true"><use href="#compassRose"/></svg>
+  </div>
+
+    <aside class="climate-panel" id="climatePanel" hidden aria-labelledby="climateTitle">
+    <button class="paper-close" id="climateClose" type="button" aria-label="Close season and weather">×</button>
+    <h2 id="climateTitle">Season and weather</h2>
+    <label for="climateWeather">Weather</label>
+    <select id="climateWeather">
+      <option value="">Real weather</option><option value="clear">Clear</option>
+      <option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="snow">Snow</option>
+    </select>
+    <label for="climateSeason">Season</label>
+    <select id="climateSeason">
+      <option value="">Season where you are</option><option value="spring">Spring</option>
+      <option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option>
+    </select>
+    <p id="climateStatus" role="status"></p>
+    <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo</a>
+  </aside>
+  <button class="board-launch" id="villageBoardBtn" type="button" aria-label="Open the planet board" title="Planet board"><span aria-hidden="true">▤</span><small>Board</small></button>
+  <div class="visitor-rail" aria-label="Visitor menu">
+    <button id="guideToggle" aria-label="Open the visitor guide" title="Visitor guide" aria-expanded="false"><span aria-hidden="true">☷</span><small>Guide</small></button>
+    <button id="appearanceToggle" aria-label="Change your look" title="Change your look" aria-controls="travellerCard"><span aria-hidden="true">♟&#xFE0E;</span><small>Look</small></button>
+    <button id="editModeQuickBtn" data-owner-edit hidden aria-label="Open the editor" title="Edit the planet">✎</button>
+  </div>
+
+  <aside class="paper-panel visitor-guide" id="visitorGuide" hidden aria-labelledby="guideTitle">
+    <button class="paper-close" id="guideClose" aria-label="Close the visitor guide">✕</button>
+    <div class="paper-kicker">Visitor guide</div>
+    <h2 id="guideTitle">Around a little planet</h2>
+    <ol class="visit-list">
+      <li data-visit="explore"><span class="visit-check">1</span><span><b>Walk the planet</b><small>Look around in Explore.</small></span></li>
+      <li data-visit="agent"><span class="visit-check">2</span><span><b>Meet a Resonator</b><small>Click an agent to see what they are doing.</small></span></li>
+      <li data-visit="service"><span class="visit-check">3</span><span><b>Open a service</b><small>Click a house, or press F at its door.</small></span></li>
+    </ol>
+    <div class="visit-progress"><span id="visitProgressText">0 / 3 done</span><i><b id="visitProgressBar"></b></i></div>
+    <p class="guide-note" id="publicationNote">Demo · Not connected to the Mac mini · what you see here are public samples.</p>
+    <nav class="public-links" id="publicLinks" hidden aria-label="External links">
+      <a id="homepageLink" hidden>Home page ↗</a>
+      <a id="githubLink" hidden>GitHub ↗</a>
+    </nav>
+  </aside>
+
+  <div class="mobile-actions" id="mobileActions" aria-label="Actions">
+    <button id="mobileInteractBtn" type="button" aria-label="Enter a nearby house" title="Enter a nearby house" disabled>
+      <span aria-hidden="true">⌂</span>
+    </button>
+    <button id="mobileRecoverBtn" type="button" aria-label="Move to open ground nearby" title="Move to open ground nearby">
+      <span aria-hidden="true">↶</span>
+    </button>
+    <button id="mobileJumpBtn" type="button" aria-label="Jump" title="Jump">
+      <span aria-hidden="true">↑</span>
+    </button>
+  </div>
+  <div class="stick" id="stick" role="group" aria-label="Walking joystick"><div class="knob" id="knob"></div></div>
+
+  <div class="editor" id="editorBar" role="region" aria-label="행성 편집 도구" aria-hidden="true" inert>
+    <div class="editor-head">
+      <div class="editor-heading">
+        <div class="editor-title">✏️ 행성 편집</div>
+        <div class="editor-state-line">
+          <div class="editor-save-state" id="editorSaveState" role="status" aria-live="polite">이 브라우저에 저장 준비</div>
+          <div class="editor-quality loading" id="editorQuality" title="배치 릴리스 점검">배치 점검 중</div>
+        </div>
+      </div>
+      <div class="editor-actions">
+        <button class="ed-btn editor-history" id="editUndoBtn" disabled title="실행 취소 (Ctrl/⌘+Z)" aria-label="마지막 편집 실행 취소">↶</button>
+        <button class="ed-btn editor-history" id="editRedoBtn" disabled title="다시 실행 (Ctrl/⌘+Shift+Z)" aria-label="마지막 편집 다시 실행">↷</button>
+        <button class="ed-btn editor-collapse" id="editorCollapseBtn" aria-expanded="true" aria-controls="editorBody">도구 접기</button>
+        <button class="ed-btn ed-done" id="editExitBtn" title="편집 끝내고 플레이">✓ 완료</button>
+      </div>
+    </div>
+
+    <div class="editor-body" id="editorBody">
+      <p class="editor-local-notice">이 편집은 현재 브라우저에만 저장되며 공개 홈페이지 원본은 변경하지 않습니다.</p>
+      <div class="editor-tabs" role="tablist" aria-label="편집 도구 종류">
+        <button class="active" id="editorObjectsTab" role="tab" aria-selected="true" aria-controls="editorObjectsPanel">오브젝트</button>
+        <button id="editorTerrainTab" role="tab" aria-selected="false" aria-controls="editorTerrainPanel" tabindex="-1">길 · 지형</button>
+      </div>
+      <p class="editor-context" id="editorContext">카테고리를 열고 오브젝트를 추가한 뒤 행성 위에서 드래그하세요.</p>
+
+      <section class="editor-panel" id="editorObjectsPanel" role="tabpanel" aria-labelledby="editorObjectsTab">
+        <div class="palette" id="palette"></div>
+      </section>
+
+      <section class="editor-panel terrain-panel" id="editorTerrainPanel" role="tabpanel" aria-labelledby="editorTerrainTab" hidden>
+        <div class="editor-tool-section">
+          <div class="editor-tool-title">길 그리기</div>
+          <p>도구를 고른 뒤 지면을 클릭해 점을 연결하세요.</p>
+          <div class="editor-tool-grid">
+            <button class="pal-btn draw-btn" id="drawRoadBtn">🛣️ 도로</button>
+            <button class="pal-btn draw-btn" id="drawLaneBtn">🧱 마을 골목</button>
+            <button class="pal-btn draw-btn" id="drawDeckBtn" title="걸을 수 있는 나무 데크 그리기">▦ 데크</button>
+            <button class="pal-btn draw-btn" id="drawStreetEdgeBtn" title="도로 양옆 연석 그리기">▱ 도로 연석</button>
+            <button class="pal-btn draw-btn" id="drawLaneEdgeBtn" title="골목 양옆 연석 그리기">▱ 골목 연석</button>
+          </div>
+        </div>
+        <div class="editor-tool-section editor-view-section">
+          <div class="editor-tool-title">빠른 시점</div>
+          <div class="editor-tool-grid two-columns">
+            <button class="pal-btn" id="camVillageBtn">🧭 광장</button>
+            <button class="pal-btn" id="camPoleBtn">🌹 북극 장미</button>
+          </div>
+        </div>
+      </section>
+
+      <details class="editor-manage">
+        <summary>배치 관리</summary>
+        <div class="layout-audit" id="layoutAudit" data-state="loading">
+          <div><span>배치 점검</span><strong id="layoutAuditScore">--</strong></div>
+          <p id="layoutAuditSummary">필수 오브젝트와 이동 충돌을 확인하는 중입니다.</p>
+        </div>
+        <div class="editor-manage-actions">
+          <button class="ed-btn" id="editExportBtn" title="JSON으로 내보내기">⬇️ 내보내기</button>
+          <button class="ed-btn" id="editImportBtn" title="JSON 불러오기">⬆️ 불러오기</button>
+          <button class="ed-btn" id="editRestoreBtn" title="최근 안전 백업 복구">⏱ 백업 복구</button>
+          <button class="ed-btn danger" id="editResetBtn" title="기본 배치로 초기화">↺ 초기화</button>
+        </div>
+        <p>배치는 브라우저에 자동 저장됩니다. 초기화·불러오기 전에는 최근 5개의 안전 백업도 남습니다.</p>
+      </details>
+
+      <div class="editor-shortcuts"><kbd>WASD / 방향키</kbd> 시점 이동 <span>·</span> 드래그 회전 <span>·</span> 휠 확대 <span>·</span> <kbd>E</kbd> 종료</div>
+    </div>
+    <input type="file" id="editImportInput" accept="application/json,.json" hidden />
+  </div>
+
+  <div class="draw-bar" id="drawBar" aria-hidden="true" inert>
+    <span class="draw-bar-info">점 <b id="drawCount">0</b>개 — 지면을 클릭해 점 찍기</span>
+    <button class="ed-btn ed-done" id="drawDoneBtn" disabled>✓ 완료</button>
+    <button class="ed-btn" id="drawCancelBtn">✕ 취소</button>
+  </div>
+
+  <div class="inspector" id="inspector" role="region" aria-label="선택한 오브젝트 편집" aria-hidden="true" inert>
+    <span class="insp-name">오브젝트</span>
+    <div class="insp-variants" id="inspVariants"></div>
+    <div class="insp-row">
+      <button class="insp-btn insp-rotL" title="왼쪽 회전 ( [ )" aria-label="왼쪽 회전">⟲</button>
+      <button class="insp-btn insp-rotR" title="오른쪽 회전 ( ] )" aria-label="오른쪽 회전">⟳</button>
+      <button class="insp-btn insp-smaller" title="작게 ( - )" aria-label="작게">－</button>
+      <button class="insp-btn insp-bigger" title="크게 ( + )" aria-label="크게">＋</button>
+      <button class="insp-btn insp-dup" title="복제 (Ctrl+D)" aria-label="복제">⧉</button>
+      <button class="insp-btn insp-del" title="삭제 (Delete)" aria-label="삭제">🗑</button>
+    </div>
+  </div>
+
+  <div class="edit-hint" id="editHint"></div>
+
+    <div class="agentbar card" id="agentbarWrap">
+    <div class="agentbar-heading">
+      <button class="agentbar-title" id="agentbarToggle" aria-expanded="true">
+        <span id="agentbarName">✦ Star Resonators</span><span class="status-connection loading" id="statusConnection">Connecting</span>
+      </button>
+      <button class="status-refresh" id="statusRefreshBtn" type="button" aria-label="Refresh status and results" title="Refresh">↻</button>
+    </div>
+    <div class="status-freshness" id="statusFreshness" role="status" aria-live="polite">Looking for the first status</div>
+    <div id="agentbar"></div>
+    <button class="patrol-toggle" id="patrolToggle" aria-pressed="false" title="Visits each agent and house in turn">
+      <span><i></i> Auto tour</span>
+      <small id="patrolState">Off</small>
+    </button>
+    <button class="team-overview-btn" id="teamOverviewBtn" aria-expanded="false" aria-controls="teamOverviewPanel">
+      <span>⌁ Team flow</span>
+      <b id="teamApprovalBadge" hidden>0</b>
+    </button>
+    <button class="recent-results-btn" id="recentResultsBtn" hidden>
+      <span>◇ Recent results</span>
+      <small id="recentResultsState">Nothing new</small>
+      <b id="recentResultsBadge" hidden>0</b>
+    </button>
+  </div>
+
+  <section class="ops-strip card" id="opsStrip" aria-label="Summary of the agents">
+    <div><span>Agents</span><strong id="opsFleet">0/6</strong><small>shown</small></div>
+    <div><span>Working</span><strong id="opsActive">0</strong><small>agents</small></div>
+    <div><span>Approvals</span><strong id="opsApproval">0</strong><small>waiting</small></div>
+    <div class="ops-link" id="opsLink" data-state="loading"><span>Connection</span><strong id="opsPipeline">Connecting</strong><small id="opsLinkDetail">checking</small></div>
+  </section>
+
+  <div class="agent-card card" id="agentCard" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="agentName" inert>
+    <button class="agent-close" id="agentCardClose" aria-label="Close the agent’s card">✕</button>
+    <div class="agent-head">
+      <span class="agent-dot" id="agentDot"></span>
+      <div>
+        <div class="agent-name" id="agentName">Agent</div>
+        <div class="agent-fantasy" id="agentFantasy"></div>
+      </div>
+    </div>
+    <div class="agent-role" id="agentRole"></div>
+    <div class="agent-soul" id="agentSoul"></div>
+    <div class="agent-tagline" id="agentTagline"></div>
+    <button type="button" class="agent-story" id="agentStory" hidden>Read the story</button>
+    <div class="agent-contract" aria-label="How this agent works">
+      <span id="agentChannel"></span>
+      <span id="agentAutonomy"></span>
+    </div>
+    <div class="agent-responsibilities" id="agentResponsibilities" aria-label="Main duties"></div>
+    <details class="agent-profile-notes" id="agentProfileNotes">
+      <summary>Character and manner</summary>
+      <div><b>Manner</b><span id="agentVoiceTraits"></span></div>
+      <div><b>Values</b><span id="agentValues"></span></div>
+      <div><b>House</b><span id="agentResultSpace"></span></div>
+    </details>
+    <div class="agent-status-row">
+      <span class="agent-state" id="agentState">Idle</span>
+      <span class="agent-task" id="agentTask">—</span>
+      <span class="agent-updated" id="agentUpdated"></span>
+    </div>
+    <div class="agent-runtime" id="agentRuntime" aria-label="Runtime" hidden>
+      <span id="agentHealth"></span>
+      <span id="agentModel"></span>
+      <span id="agentRisk"></span>
+      <span id="agentVerification"></span>
+    </div>
+    <div class="agent-alert" id="agentAlert" role="status" hidden>
+      <strong id="agentAlertTitle"></strong>
+      <span id="agentAlertBody"></span>
+    </div>
+    <div class="agent-progress" id="agentProgress" hidden>
+      <span><b id="agentProgressText">0%</b> done</span>
+      <i><b id="agentProgressBar"></b></i>
+    </div>
+    <a class="agent-result" id="agentResult" target="_blank" rel="noopener noreferrer" hidden>
+      <span>Recent result ↗</span>
+      <strong id="agentResultTitle"></strong>
+      <small id="agentResultSummary"></small>
+    </a>
+    <button class="agent-service-btn" id="agentServiceBtn" hidden>🏠 See the service</button>
+  </div>
+
+  <section class="team-panel card" id="teamOverviewPanel" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="teamOverviewTitle" inert>
+    <button class="agent-close" id="teamOverviewClose" aria-label="Close team flow">✕</button>
+    <header class="team-panel-head">
+      <div>
+        <div class="team-panel-kicker">Rodi’s team · read only</div>
+        <h2 id="teamOverviewTitle">Team flow</h2>
+      </div>
+      <span class="team-panel-source" id="teamPanelSource">Static status</span>
+    </header>
+    <p class="team-panel-summary" id="teamPanelSummary"></p>
+
+    <div class="team-metrics" aria-label="Team summary">
+      <div><span>Team</span><strong id="teamMetricAgents">6</strong><small>agents</small></div>
+      <div><span>Working</span><strong id="teamMetricActive">0</strong><small>agents</small></div>
+      <div><span>Approvals</span><strong id="teamMetricApprovals">0</strong><small>waiting</small></div>
+      <div><span>Connection</span><strong id="teamMetricHealth">Ready</strong><small></small></div>
+    </div>
+
+    <section class="team-section team-network-section" aria-labelledby="teamNetworkTitle">
+      <div class="team-section-head">
+        <h3 id="teamNetworkTitle">Agents</h3>
+        <span id="teamNetworkSummary">0 / 6 checked</span>
+      </div>
+      <div class="team-network" id="teamNetwork"></div>
+    </section>
+
+    <section class="team-section" aria-labelledby="teamHandoffTitle">
+      <div class="team-section-head">
+        <h3 id="teamHandoffTitle">How work is handed on</h3>
+        <span>Roles</span>
+      </div>
+      <div class="team-handoffs" id="teamHandoffs"></div>
+    </section>
+
+    <div class="team-columns">
+      <section class="team-section team-task-section" aria-labelledby="teamTaskTitle">
+        <div class="team-section-head">
+          <h3 id="teamTaskTitle">Work in progress</h3>
+          <span id="teamTaskCount">0</span>
+        </div>
+        <div class="team-task-list" id="teamTaskList"></div>
+      </section>
+      <section class="team-section team-approval-section" aria-labelledby="teamApprovalTitle">
+        <div class="team-section-head">
+          <h3 id="teamApprovalTitle">Approvals</h3>
+          <span>Read only</span>
+        </div>
+        <div class="team-approval-list" id="teamApprovalList"></div>
+      </section>
+    </div>
+  </section>
+
+    <button class="enter-prompt card" id="enterPrompt" aria-hidden="true" tabindex="-1" inert></button>
+
+  <div class="service-panel card" id="servicePanel" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="serviceName" inert>
+    <button class="agent-close" id="serviceClose" aria-label="Close the service panel">✕</button>
+    <div class="service-head">
+      <span class="service-icon" id="serviceIcon">🏠</span>
+      <div>
+        <div class="service-name" id="serviceName">Services</div>
+        <div class="service-owner" id="serviceOwner"></div>
+      </div>
+      <span class="service-online planned" id="serviceOnline">To come</span>
+    </div>
+    <div class="service-tabs" role="tablist" aria-label="What this house holds">
+      <button class="active" id="serviceTabBtn" role="tab" aria-selected="true" aria-controls="servicePane">Services</button>
+      <button id="resultsTabBtn" role="tab" aria-selected="false" aria-controls="resultsPane" tabindex="-1">
+        Recent results <b id="resultTabCount">0</b>
+      </button>
+    </div>
+    <section class="service-pane" id="servicePane" role="tabpanel" aria-labelledby="serviceTabBtn">
+      <label class="service-select-label" for="serviceSelect">Project</label>
+      <select class="service-select" id="serviceSelect" aria-label="Choose a project by house"></select>
+      <nav class="house-doors" id="houseDoors" aria-label="Services through this house"></nav>
+      <div class="service-desc" id="serviceDesc"></div>
+      <ul class="service-features" id="serviceFeatures" hidden></ul>
+      <div class="service-note" id="serviceNote" hidden></div>
+      <div class="service-frame" id="serviceFrameWrap" hidden></div>
+      <div class="service-actions">
+        <a class="service-open" id="serviceOpenBtn" target="_blank" rel="noopener noreferrer" hidden>Open the service ↗</a>
+        <a class="service-open service-repository" id="serviceRepoBtn" target="_blank" rel="noopener noreferrer" hidden>GitHub · see the source ↗</a>
+      </div>
+      <p class="service-checked" id="serviceChecked" hidden></p>
+    </section>
+    <section class="service-pane result-space" id="resultsPane" role="tabpanel" aria-labelledby="resultsTabBtn" hidden>
+      <div class="result-space-head">
+        <div>
+          <div class="result-space-kicker">Kept in this house</div>
+          <h3 id="resultSpaceName">A little room for results</h3>
+        </div>
+        <span id="resultSpaceCount">0 / 6</span>
+      </div>
+      <p id="resultSpaceSummary"></p>
+      <div class="home-result-list" id="homeResultList"></div>
+    </section>
+  </div>
+</div>
+
+<div class="app-notice card" id="appNotice" role="status" aria-live="polite" hidden>
+  <span id="appNoticeText"></span>
+  <button id="appNoticeAction" type="button" hidden></button>
+</div>
+
+<script type="module" src="../src/boot.js?v=164"></script>
+</body>
+</html>

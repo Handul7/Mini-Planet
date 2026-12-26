@@ -1,17 +1,11 @@
 // Shared places and the things that stand in them, all from the paper model pack.
 import * as THREE from '../../vendor/three/build/three.module.min.js';
-import { makePaperModel, foldedPaper, litPaper } from './paper-models.js?v=163';
+import { makePaperModel, foldedPaper, litPaper } from './paper-models.js?v=164';
 
 const phase = () => Math.random() * Math.PI * 2;
 /** A model as it is; `tint` colours its one paintable part. */
 export function makePlace(name, tint = null) {
   return makePaperModel(name, tint === null ? {} : { slots: { tint: foldedPaper({ color: tint }) } });
-}
-/** The compass in the middle of a crossing, stretched to the size of its yard. */
-export function makePlaza(rx, rz) {
-  const plaza = makePlace('plaza');
-  plaza.scale.set(rx, 1, rz);
-  return plaza;
 }
 export function makeShelter(name) {
   const shelter = makePlace(name);

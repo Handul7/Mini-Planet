@@ -5,7 +5,7 @@
 // winter and Scorpius in summer. No lines and no names: now and then the stars
 // of one constellation grow a little brighter together, and fade again.
 import * as THREE from '../vendor/three/build/three.module.min.js';
-import { SEOUL } from './place.js?v=163';
+import { SEOUL } from './place.js?v=164';
 
 const DEG = Math.PI / 180;
 const DAY = 86400000, HOUR = 3600000;
@@ -67,7 +67,7 @@ export function skyMoment(timestamp, chosenSeason = '', ahead = 9) {
   const local = timestamp + ahead * HOUR;
   let midnight = Math.round(local / DAY) * DAY, hours = (local - midnight) / HOUR;
   if (Math.abs(hours) > 6) hours = Math.sign(hours) * (12 - Math.abs(hours));
-  if (Object.hasOwn(MIDDLE_OF, chosenSeason)) midnight = Date.UTC(new Date(local).getUTCFullYear(), MIDDLE_OF[chosenSeason], 15);
+  if (Object.prototype.hasOwnProperty.call(MIDDLE_OF, chosenSeason)) midnight = Date.UTC(new Date(local).getUTCFullYear(), MIDDLE_OF[chosenSeason], 15);
   return midnight + (hours - ahead) * HOUR;
 }
 

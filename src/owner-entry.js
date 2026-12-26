@@ -2,7 +2,7 @@ const agentNames = { rodi: '로디', jarvis: '자비스', yul: '율', ludwig: '�
 const labels = { idle: '대기', working: '작업 중', review: '검토 중', offline: '오프라인' };
 
 async function request(path, options) {
-  const response = await fetch(path, { cache: 'no-store', credentials: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(6000), ...options });
+  const response = await fetch(path, { cache: 'no-store', credentials: 'same-origin', redirect: 'error', signal: AbortSignal.timeout?.(6000), ...options });
   if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('no host');
   return { status: response.status, data: await response.json() };
 }

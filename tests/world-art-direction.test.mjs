@@ -5,34 +5,16 @@ import { readFile } from 'node:fs/promises';
 import { composePlanet } from '../src/world/planet-plan.js';
 
 const mainSource = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
-const report = await readFile(new URL('../docs/world-art-direction-improvement-report.md', import.meta.url), 'utf8');
 const world = composePlanet();
 
-test('world art-direction report records the release composition contract', () => {
-  assert.match(report, /관제 광장/);
-  assert.match(report, /주거 (?:초승달|반원)/);
-  assert.match(report, /작업 항구/);
-  assert.match(report, /100점/);
-});
-
-test('art-direction props remain code-native and editable', () => {
-  for (const factory of [
-    'makeWayfinder', 'makeAgentStation', 'makeHarborCrane',
-    'makeDockBollard', 'makeCargoCluster', 'makeClockKiosk',
-    'makeRepairShed', 'makeFerryGate', 'makePlanterCluster',
-  ]) {
-    assert.match(mainSource, new RegExp(`function ${factory}\\(`));
-  }
-  assert.match(mainSource, /const LAYOUT_KEY = 'HandulPlanet_layout_world_v31'/);
-  assert.match(mainSource, /d\.agentKey = e\.agentKey/);
-});
-
-test('advanced world structure tools are backed up before editing', () => {
-  assert.match(mainSource, /const STRUCTURAL_PATH_TYPES = new Set\(\[/);
-  for (const type of ['island', 'sea', 'deck', 'market', 'breakwater', 'wave', 'camellia']) {
-    assert.match(mainSource, new RegExp(`['"]${type}['"]`));
-  }
-  assert.match(mainSource, /backupCurrentLayout\('before-world-structure'\)/);
+test('every kind of thing on the planet is known to the editor, and nothing else is kept', () => {
+  const block = (name) => mainSource.slice(mainSource.indexOf(`const ${name} = {`), mainSource.indexOf('\n};', mainSource.indexOf(`const ${name} = {`)));
+  const known = (name) => [...block(name).matchAll(/^  (\w+): \{/gm)].map((m) => m[1]);
+  const props = known('PROP_DEFS'), paths = known('PATH_DEFS');
+  const placed = new Set(world.map((p) => p.type)), garden = ['tree', 'rock', 'flower'];
+  for (const type of placed) assert.ok(props.includes(type) || paths.includes(type), type);
+  assert.deepEqual(props.filter((type) => !placed.has(type) && !garden.includes(type)), []);
+  assert.deepEqual(paths.filter((type) => !placed.has(type)), []);
 });
 
 test('exploration starts clear and includes player recovery contracts', () => {
@@ -103,5 +85,4 @@ test('water is blocked on foot and navigable only while aboard a boat', () => {
   assert.match(mainSource, /marineEnvironmentState\(\)/);
   assert.match(mainSource, /dataset\.qaMarineEnvironment/);
   assert.match(mainSource, /marineEnvironment\.pass/);
-  assert.match(mainSource, /function makeConvexMirror\(/);
 });

@@ -1,7 +1,9 @@
-const STATUS = {
+import { t, localize } from './lang.js?v=164';
+
+const STATUS = localize({
   public: '공개 웹', current: '현재 서비스', source: '소스 공개',
   prototype: '프로토타입', private: '개인 연결', planned: '준비 중',
-};
+});
 const text = (value, limit) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
 
 // Public entries use named HTTPS hosts. LAN/IP URLs require a local preview.
@@ -21,7 +23,7 @@ export function serviceUrl(value, { allowLocal = false } = {}) {
 export function serviceDetails(service = {}, options = {}) {
   const url = serviceUrl(service.url, options);
   const repository = serviceUrl(service.repository);
-  const availability = Object.hasOwn(STATUS, service.availability) ? service.availability
+  const availability = Object.prototype.hasOwnProperty.call(STATUS, service.availability) ? service.availability
     : url ? (serviceUrl(url) ? 'public' : 'private') : 'planned';
   const status = availability === 'public' && !url ? (repository ? 'source' : 'planned') : availability;
   return {
@@ -48,7 +50,7 @@ export function renderServiceDetails({ features, repository, open, checked }, se
     link.setAttribute('target', '_blank');
     link.setAttribute('rel', 'noopener noreferrer');
   }
-  checked.textContent = details.checkedAt ? `정보 확인 ${details.checkedAt} · GitHub 공개 자료 기준` : '';
+  checked.textContent = details.checkedAt ? t`정보 확인 ${details.checkedAt} · GitHub 공개 자료 기준` : '';
   checked.hidden = !details.checkedAt;
   return details;
 }

@@ -1,12 +1,14 @@
 // The words of the planet. Edit freely: each line is one page of the story card.
 // Places are the keys of STORY_PLACES in world/planet-plan.js; the stories of the
 // six themselves live beside their profiles in config/agents.json (`story`).
-const CITE = '별의 공명자들';
+import { localize, t } from './lang.js?v=164';
+
+const CITE = t('별의 공명자들');
 
 // Short excerpts from chapter IX, translated here rather than copied from a Korean edition.
 export const ROSE_SOURCE = 'https://lepetitprince.eu/numerique/le-petit-prince/';
 
-export const PLACE_STORIES = Object.freeze({
+export const PLACE_STORIES = Object.freeze(localize({
   rose: {
     badge: 'B-612', title: '장미가 남긴 말', prompt: '장미', icon: '🌹', tone: 'rose',
     cite: '어린 왕자 · 9장', note: '생텍쥐페리 · 원문 직접 번역',
@@ -57,7 +59,7 @@ export const PLACE_STORIES = Object.freeze({
       '“숨 크게 쉬어 보세요. 하얀 꽃 사이로, 제일 아끼는 향이 지나가는 중이에요.”',
     ],
   },
-});
+}));
 
 /** The story of one of the six, from its profile. */
 export const agentStory = (agent) => ({

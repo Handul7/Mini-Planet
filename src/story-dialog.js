@@ -1,14 +1,16 @@
+import { t } from './lang.js?v=164';
+
 // A small paper card that tells a story one page at a time.
 // `story` is { badge, title, lines, cite, note, tone }; see stories.js.
 export function createStoryDialog({ document: page = globalThis.document, onOpen = () => {} } = {}) {
   const dialog = page.createElement('dialog');
   dialog.className = 'story-dialog';
   dialog.setAttribute('aria-labelledby', 'storyTitle');
-  dialog.innerHTML = `<button type="button" class="story-close" aria-label="이야기 닫기" title="닫기">×</button>
+  dialog.innerHTML = `<button type="button" class="story-close" aria-label="${t('이야기 닫기')}" title="${t('닫기')}">×</button>
     <header><span class="story-badge"></span><h2 id="storyTitle"></h2></header>
     <blockquote aria-live="polite" aria-atomic="true"></blockquote>
     <footer><cite><span class="story-cite"></span><small></small></cite>
-    <div class="story-pages"><span></span><button type="button" title="다음 문장" aria-label="다음 문장">→</button></div></footer>`;
+    <div class="story-pages"><span></span><button type="button" title="${t('다음 문장')}" aria-label="${t('다음 문장')}">→</button></div></footer>`;
   page.body.appendChild(dialog);
   const part = (selector) => dialog.querySelector(selector);
   const quote = part('blockquote'), count = part('.story-pages span'), next = part('.story-pages button'), close = part('.story-close');
@@ -17,7 +19,7 @@ export function createStoryDialog({ document: page = globalThis.document, onOpen
   function render() {
     quote.textContent = story.lines[index];
     count.textContent = `${index + 1} / ${story.lines.length}`;
-    next.setAttribute('aria-label', atEnd() ? '이야기 마치기' : '다음 문장');
+    next.setAttribute('aria-label', atEnd() ? t('이야기 마치기') : t('다음 문장'));
     next.title = next.getAttribute('aria-label');
     next.textContent = atEnd() ? '✓' : '→';
   }

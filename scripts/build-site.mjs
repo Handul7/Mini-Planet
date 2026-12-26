@@ -4,18 +4,21 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  readFileSync,
   readdirSync,
   rmSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 import { syncHomeDirectory, labRedirect } from './home-directory.mjs';
+import { writeEnglishPage } from './english-page.mjs';
 
 const publicEntries = [
   'index.html',
+  'en',
   'src',
   'assets',
   'vendor',
@@ -52,9 +55,33 @@ function copyPublicTree(source, destination, stats) {
   }
   if (!details.isFile()) throw new Error(`지원하지 않는 배포 항목입니다: ${source}`);
   mkdirSync(dirname(destination), { recursive: true });
-  copyFileSync(source, destination);
   stats.files += 1;
+  if (relative(root, source).startsWith('src') && source.endsWith('.js')) {
+    const text = forVisitors(readFileSync(source, 'utf8'));
+    writeFileSync(destination, text);
+    stats.bytes += Buffer.byteLength(text);
+    return;
+  }
+  if (relative(root, source) === join('config', 'agents.json')) {
+    const text = JSON.stringify(JSON.parse(readFileSync(source, 'utf8')), (key, value) => key.startsWith('_') || NOTES.has(key) ? undefined : value);
+    writeFileSync(destination, text);
+    stats.bytes += Buffer.byteLength(text);
+    return;
+  }
+  copyFileSync(source, destination);
   stats.bytes += details.size;
+}
+
+/** What config/agents.json notes about the six and the planet never shows. */
+const NOTES = new Set(['concept', 'vibe', 'archetypeSummary', 'relationshipSummary', 'mannerisms', 'stylisticAvoid', 'finalFeeling',
+  'permissions', 'approvalRequiredFor', 'restrictions', 'principles', 'riskLevels', 'resultSpaceStrategy']);
+
+/** What a visitor's browser has no use for: the review tools of `?dev=1`, and lines that are only comment. */
+function forVisitors(text) {
+  return text
+    .replace(/^\/\/ <dev-only>[\s\S]*?^\/\/ <\/dev-only>\n/gm, '')
+    .replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\n/gm, '')
+    .replace(/^[ \t]*\/\/.*\n/gm, '');
 }
 
 const output = outputFromArgs();
@@ -75,6 +102,7 @@ for (const entry of publicEntries) {
 }
 
 syncHomeDirectory(resolve(output, 'index.html'), new URL('../', import.meta.url));
+writeEnglishPage(pathToFileURL(`${output}/`));
 
 const lab = labRedirect(new URL('../', import.meta.url));
 mkdirSync(resolve(output, 'services/local-lab'), { recursive: true });

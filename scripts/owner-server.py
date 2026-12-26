@@ -25,7 +25,7 @@ COOKIE = "mini_planet_owner"
 MAX_BODY = 4096
 MAX_STATIC = 32 * 1024 * 1024
 PUBLIC_ENTRIES = frozenset({
-    "index.html", "src", "assets", "vendor", "config", "agent-status.json",
+    "index.html", "en", "src", "assets", "vendor", "config", "agent-status.json",
     "agent-results.json", "manifest.json", "robots.txt", "sitemap.xml", "sw.js",
     "favicon.ico", "LICENSE", "services", "_redirects",
 })
@@ -379,6 +379,8 @@ class OwnerHandler(BaseHTTPRequestHandler):
             return
         if decoded in ("/services/local-lab", "/services/local-lab/"):
             decoded = "/services/local-lab/index.html"
+        if decoded == "/en/":
+            decoded = "/en/index.html"
         parts = decoded.lstrip("/").split("/") if decoded != "/" else ["index.html"]
         if (parsed.scheme or parsed.netloc or parsed.fragment or not decoded.startswith("/")
                 or "\\" in decoded or "%" in decoded or any(ord(c) < 32 for c in decoded)

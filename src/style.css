@@ -106,7 +106,7 @@
   .world-label.interactive:focus-visible { outline: 3px solid #ad3154; outline-offset: 3px; }
 
   .story-dialog {
-    position: fixed; inset: 0; margin: auto; max-height: calc(100dvh - 40px);
+    position: fixed; inset: 0; margin: auto; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);
     width: min(360px, calc(100vw - 40px)); box-sizing: border-box;
     padding: 30px 28px 24px; border: 1px solid #dfd5ce; border-radius: 4px;
     background: #fcfaf6; color: #364c47; overflow: visible;
@@ -218,7 +218,7 @@
   .climate-panel {
     position: absolute; top: 70px; right: 18px; left: auto; bottom: auto;
     width: min(276px, calc(100vw - 24px)); padding: 18px; border-radius: 8px;
-    pointer-events: auto; z-index: 45; max-height: calc(100dvh - 90px); overflow-y: auto;
+    pointer-events: auto; z-index: 45; max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); overflow-y: auto;
     color: var(--ink); background: #fbf5e6; border: 1px solid #d2c5a8;
     box-shadow: 0 12px 30px rgba(35,66,71,.18);
   }
@@ -506,7 +506,7 @@
     50%      { box-shadow: 0 0 0 5px rgba(224,163,63,0); }
   }
   .chip-name { min-width: 56px; text-align: left; }
-  .chip-state { font-size: 11px; font-weight: 700; color: color-mix(in srgb, var(--state, var(--ink)) 45%, #1f3330); margin-left: auto; }
+  .chip-state { font-size: 11px; font-weight: 700; color: #1f3330; color: color-mix(in srgb, var(--state, var(--ink)) 45%, #1f3330); margin-left: auto; }
   .patrol-toggle {
     margin-top: 4px; width: 100%; min-height: 30px; padding: 5px 8px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -662,8 +662,8 @@
   .agent-responsibilities > span {
     padding: 3px 7px; border-radius: 7px;
     font-size: 11px; line-height: 1.25; font-weight: 700; color: var(--ink);
-    background: color-mix(in srgb, var(--agent-color, var(--teal)) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--agent-color, var(--teal)) 22%, transparent);
+    background: rgba(95,163,160,.12); background: color-mix(in srgb, var(--agent-color, var(--teal)) 12%, transparent);
+    border: 1px solid rgba(95,163,160,.22); border-color: color-mix(in srgb, var(--agent-color, var(--teal)) 22%, transparent);
   }
   .agent-profile-notes {
     margin-top: 8px; padding: 7px 9px;
@@ -884,7 +884,7 @@
     min-width: 0; overflow: hidden; text-overflow: ellipsis;
     padding: 3px 5px; border-radius: 6px;
     font-size: 10.5px; line-height: 1.1; font-weight: 800;
-    background: color-mix(in srgb, var(--node-color, var(--teal)) 16%, transparent);
+    background: rgba(95,163,160,.16); background: color-mix(in srgb, var(--node-color, var(--teal)) 16%, transparent);
   }
   .team-handoff > small {
     display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis;
@@ -1024,9 +1024,7 @@
   }
   .service-online.online   { color: #4c8a52; background: rgba(139,205,140,.22); }
   .service-online.offline  { color: #c0584f; background: rgba(217,107,107,.16); }
-  .service-online.checking { color: var(--ink); background: rgba(70,72,52,.08); opacity: .7; }
   .service-online.planned  { color: #a07f2f; background: rgba(224,163,63,.16); }
-  .service-online.external { color: #486f91; background: rgba(91,124,153,.16); }
   .service-online.private  { color: #75624f; background: rgba(143,117,94,.16); }
   .service-online.public, .service-online.current { color: #386b57; background: #dfeee5; }
   .service-online.source { color: #4d6277; background: #e3eaf0; }
@@ -1256,19 +1254,6 @@
   .editor-tool-grid .pal-btn { min-width: 0; text-align: left; }
   .editor-tool-grid.two-columns .pal-btn { text-align: center; }
 
-  .editor-structure {
-    margin-top: 8px; padding: 0 11px 11px;
-    border: 1px solid rgba(70,72,52,.08); border-radius: 12px;
-    background: rgba(244,236,218,.46);
-  }
-  .editor-structure summary {
-    padding: 10px 0; color: var(--teal-d); font-size: 10.5px; font-weight: 800;
-    cursor: pointer; list-style: none;
-  }
-  .editor-structure summary::-webkit-details-marker { display: none; }
-  .editor-structure summary::after { content: '  ▸'; opacity: .45; }
-  .editor-structure[open] summary::after { content: '  ▾'; }
-
   .editor-manage { margin-top: 9px; border-top: 1px solid rgba(70,72,52,.1); }
   .editor-manage summary {
     padding: 10px 2px 7px; color: var(--teal-d); font-size: 10.5px; font-weight: 800;
@@ -1374,11 +1359,6 @@
   .draw-bar-info b { color: var(--teal-d); }
   .ed-btn:disabled { opacity: .45; cursor: default; }
 
-  .boot-retry {
-    margin: 12px auto 0; padding: 8px 14px; pointer-events: auto; cursor: pointer;
-    color: var(--ink); background: rgba(255,250,238,.78); border: 1px solid rgba(70,72,52,.22);
-    border-radius: 999px; font: 800 12px/1.2 "Nunito", sans-serif;
-  }
   .app-notice {
     /* clears the control hint, or a phone's walking controls */
     position: fixed; z-index: 30; left: 50%; bottom: max(76px, env(safe-area-inset-bottom));
@@ -1409,19 +1389,18 @@
     .hud .task { display: none; }
     .agentbar {
       top: auto; bottom: 82px; left: 14px; width: 214px; padding: 8px 10px;
-      max-height: calc(100dvh - 190px); overflow-y: auto;
+      max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); overflow-y: auto;
     }
     .agentbar.collapsed .status-connection { display: none; }
     .agent-card, .service-panel, .team-panel {
       left: 14px; right: 14px; width: auto; min-width: 0;
-      max-height: calc(100dvh - 120px);
+      max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px);
     }
     .team-network { grid-template-columns: 1fr; }
     .team-columns { grid-template-columns: 1fr; }
     .ops-strip { width: min(500px, calc(100vw - 40px)); min-width: 0; }
   }
 
-  @media (max-width: 520px) { .editor-structure { display: none; } }
   @media (max-width: 900px) {
     body.agent-detail-open .hud,
     body.agent-detail-open .weather,
@@ -1522,13 +1501,13 @@ body.service-detail-open .landmark-compass, body.team-overview-open .landmark-co
   .weather .wx-time { padding-left:5px; }
 }
 @media (max-width:360px) {
-  .climate-panel { top: 198px; right: 14px; max-height: calc(100dvh - 218px); }
+  .climate-panel { top: 198px; right: 14px; max-height: calc(100vh - 218px); max-height: calc(100dvh - 218px); }
 }
 @media (prefers-reduced-motion:reduce) { .compass-pointer, .compass-pointer .compass-sign { transition:none; } }
 .board-launch { position:fixed; right:18px; top:66px; width:44px; height:44px; display:grid; place-items:center; border:2px solid rgba(70,72,52,.72); border-radius:4px; background:#f7f4e9; box-shadow:4px 5px 0 rgba(70,72,52,.18); color:var(--ink); font-size:21px; cursor:pointer; pointer-events:auto; }
 body.explore-mode .board-launch { top:243px; width:48px; height:48px; }
 @media (max-width:520px) { body.explore-mode .board-launch { top:218px; right:14px; width:43px; height:43px; } }
-.village-board-dialog { box-sizing:border-box; margin:auto; width:min(520px, calc(100% - 28px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; border:1px solid #d2c5a8; border-radius:8px; color:#36514f; background:#fbf5e6; box-shadow:0 16px 48px #243b4933; }
+.village-board-dialog { box-sizing:border-box; margin:auto; width:min(520px, calc(100% - 28px)); max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; border:1px solid #d2c5a8; border-radius:8px; color:#36514f; background:#fbf5e6; box-shadow:0 16px 48px #243b4933; }
 .village-board-dialog::backdrop { background:#243b4966; }
 .village-board-dialog [hidden] { display:none !important; }
 .village-board-dialog header { display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:11px; color:#6e8076; }
@@ -1574,20 +1553,20 @@ body.explore-mode .board-launch { top:243px; width:48px; height:48px; }
   .weather .wx-temp { display: none; }
   .weather .wx-time { padding-left: 4px; font-size: 12px; }
   .weather .wx-icon { display: inline; font-size: 15px; }
-  .agentbar { max-height: calc(100dvh - 205px); }
-  .agent-card { max-height: 62dvh; }
-  .service-panel { max-height: 72dvh; }
+  .agentbar { max-height: calc(100vh - 205px); max-height: calc(100dvh - 205px); }
+  .agent-card { max-height: 62vh; max-height: 62dvh; }
+  .service-panel { max-height: 72vh; max-height: 72dvh; }
   .board-launch, .climate-panel { top: calc(var(--mobile-top) + 54px); }
-  .climate-panel { max-height: calc(100dvh - var(--mobile-top) - 70px); }
+  .climate-panel { max-height: calc(100vh - var(--mobile-top) - 70px); max-height: calc(100dvh - var(--mobile-top) - 70px); }
   .visitor-rail { top: calc(var(--mobile-top) + 50px); }
   body.explore-mode .board-launch { top: calc(var(--mobile-top) + 206px); }
-  .paper-panel { top: calc(var(--mobile-top) + 104px); max-height: calc(100dvh - var(--mobile-top) - 120px); }
+  .paper-panel { top: calc(var(--mobile-top) + 104px); max-height: calc(100vh - var(--mobile-top) - 120px); max-height: calc(100dvh - var(--mobile-top) - 120px); }
 }
 @media (max-width: 360px) {
   .hud { width: calc(100vw - 28px); }
   .weather { top: calc(max(12px, env(safe-area-inset-top)) + 96px); left: 14px; right: auto; }
   .board-launch { top: calc(max(12px, env(safe-area-inset-top)) + 96px); right: 14px; }
-  .climate-panel { top: calc(max(12px, env(safe-area-inset-top)) + 144px); max-height: calc(100dvh - 176px); }
+  .climate-panel { top: calc(max(12px, env(safe-area-inset-top)) + 144px); max-height: calc(100vh - 176px); max-height: calc(100dvh - 176px); }
   body.explore-mode .visitor-rail { top: calc(var(--mobile-top) + 152px); }
   body.explore-mode .board-launch { top: calc(var(--mobile-top) + 302px); }
 }
@@ -1600,6 +1579,6 @@ body.explore-mode .board-launch { top:243px; width:48px; height:48px; }
   .visitor-rail, body.explore-mode .visitor-rail { top: calc(var(--mobile-top) + 56px); right: max(12px, env(safe-area-inset-right)); flex-direction: row; gap: 6px; }
   .visitor-rail button { width: 44px; height: 44px; }
   body.explore-mode .board-launch { top: calc(var(--mobile-top) + 56px); right: calc(max(12px, env(safe-area-inset-right)) + 150px); width: 44px; height: 44px; }
-  .agent-card, .service-panel, .team-panel { left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); max-height: calc(100dvh - 24px); }
-  .paper-panel, .climate-panel { top: calc(var(--mobile-top) + 56px); max-height: calc(100dvh - var(--mobile-top) - 70px); }
+  .agent-card, .service-panel, .team-panel { left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
+  .paper-panel, .climate-panel { top: calc(var(--mobile-top) + 56px); max-height: calc(100vh - var(--mobile-top) - 70px); max-height: calc(100dvh - var(--mobile-top) - 70px); }
 }

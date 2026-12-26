@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { syncHomeDirectory } from './home-directory.mjs';
+import { writeEnglishPage } from './english-page.mjs';
 
 const scriptFile = fileURLToPath(import.meta.url);
 const defaultRoot = resolve(dirname(scriptFile), '..');
@@ -51,6 +52,9 @@ export function syncSiteMetadata({ root = defaultRoot, logger = console } = {}) 
   index = replaceTagValue(index, 'twitterDescription', 'content', description);
   index = replaceTagValue(index, 'twitterImage', 'content', socialImageUrl);
   index = replaceTagValue(index, 'canonicalUrl', 'href', url);
+  const englishUrl = new URL('en/', url).href;
+  for (const id of ['koreanUrl', 'defaultUrl']) index = replaceTagValue(index, id, 'href', url);
+  index = replaceTagValue(index, 'englishUrl', 'href', englishUrl);
   const owner = config.ownerUrl ? new URL(config.ownerUrl) : null;
   if (owner && (owner.protocol !== 'https:' || owner.username || owner.password)) throw new Error('관리자 주소는 공개 가능한 HTTPS 로그인 페이지여야 합니다.');
   index = replaceTagValue(index, 'ownerEntrance', 'href', owner?.href || '?owner=1');
@@ -63,7 +67,7 @@ export function syncSiteMetadata({ root = defaultRoot, logger = console } = {}) 
 
   const sitemapUrl = new URL('sitemap.xml', url).href;
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${sitemapUrl}\n`);
-  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${escapeAttribute(url)}</loc>\n  </url>\n</urlset>\n`);
+  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[url, englishUrl].map((page) => `\n  <url>\n    <loc>${escapeAttribute(page)}</loc>\n  </url>`).join('')}\n</urlset>\n`);
 
   logger.log(`사이트 메타데이터 동기화: ${url}`);
   return { url, socialImageUrl };
@@ -72,4 +76,5 @@ export function syncSiteMetadata({ root = defaultRoot, logger = console } = {}) 
 if (process.argv[1] && resolve(process.argv[1]) === scriptFile) {
   syncSiteMetadata();
   syncHomeDirectory(new URL('../index.html', import.meta.url), new URL('../', import.meta.url));
+  writeEnglishPage(new URL('../', import.meta.url));
 }

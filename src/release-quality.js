@@ -1,5 +1,7 @@
-const ACTIVE_STATE = /작업|진행|실행|검증|리뷰|승인\s*대기|running|active|verifying/i;
-const QUIET_STATE = /대기|휴식|완료|오프라인|상태\s*미확인|idle|waiting|complete|offline|unknown/i;
+import { t } from './lang.js?v=164';
+
+const ACTIVE_STATE = /작업|진행|실행|검증|리뷰|승인\s*대기|working|reviewing|running|active|verifying/i;
+const QUIET_STATE = /대기|휴식|완료|오프라인|상태\s*미확인|idle|resting|waiting|complete|offline|unknown/i;
 
 function uniqueStrings(values) {
   return [...new Set((Array.isArray(values) ? values : [])
@@ -50,7 +52,7 @@ export function summarizeFleet({
       kor: agent?.kor || agent?.name || key,
       role: agent?.role || '',
       color: agent?.color || null,
-      state: state || (missing ? '상태 누락' : '상태 미확인'),
+      state: state || (missing ? t('상태 누락') : t('상태 미확인')),
       task,
       updatedAt: agent?.updatedAt || null,
       health,
@@ -78,9 +80,9 @@ export function summarizeFleet({
   else if (connectionState === 'loading') state = 'loading';
 
   const stateLabel = ({
-    demo: '데모', healthy: '정상', loading: '연결 중', stale: '오래됨',
-    offline: '끊김', incomplete: '일부 연결', error: '오류', degraded: '확인 필요',
-  })[state] || '확인 필요';
+    demo: t('데모'), healthy: t('정상'), loading: t('연결 중'), stale: t('오래됨'),
+    offline: t('끊김'), incomplete: t('일부 연결'), error: t('오류'), degraded: t('확인 필요'),
+  })[state] || t('확인 필요');
 
   return {
     expected,

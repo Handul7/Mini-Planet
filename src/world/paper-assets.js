@@ -1,13 +1,7 @@
 import * as THREE from '../../vendor/three/build/three.module.min.js';
 import { mergeGeometries } from '../../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { paperCutGeometry } from '../paper-style.js?v=163';
 
 const CUT_EDGE = 0xf4f0e7;
-const rectangle = (w, h, x = 0, y = 0) => [
-  [x - w / 2, y - h / 2], [x + w / 2, y - h / 2],
-  [x + w / 2, y + h / 2], [x - w / 2, y + h / 2],
-];
-
 function colorPaper(geometry, color, edge = CUT_EDGE) {
   const faceColor = new THREE.Color(color);
   const edgeColor = new THREE.Color(edge);
@@ -35,82 +29,6 @@ function paperMesh(pieces, materialFactory) {
   pieces.forEach((piece) => piece.dispose());
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = mesh.receiveShadow = true;
-  mesh.userData.paperConstruction = 'layered-cut-card';
-  return mesh;
-}
-
-// Color is baked into vertices: several cut sheets still cost one draw call.
-export function makePaperSlab(materialFactory, { width, length, color, layers = 3, depth = 0.045, gap = 0.022, folds = 0 }) {
-  const pieces = [];
-  for (let i = 0; i < layers; i++) {
-    const inset = 1 - i * 0.065;
-    const tint = i === 0 ? CUT_EDGE : i === layers - 1
-      ? new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.12)
-      : new THREE.Color(color).multiplyScalar(0.64);
-    const geometry = cutPanel(rectangle(width * inset, length * inset), { depth, color: tint });
-    geometry.rotateX(-Math.PI / 2);
-    geometry.translate(0, i * (depth + gap), 0);
-    pieces.push(geometry);
-  }
-  for (let i = 1; i <= folds; i++) {
-    const crease = cutPanel(rectangle(width * 0.016, length * 0.82), {
-      depth: 0.008, color: new THREE.Color(color).multiplyScalar(0.78),
-      edge: new THREE.Color(color).multiplyScalar(0.78),
-    });
-    crease.rotateX(-Math.PI / 2);
-    crease.translate(width * 0.82 * (i / (folds + 1) - 0.5), (layers - 1) * (depth + gap) + depth / 2 + 0.006, 0);
-    pieces.push(crease);
-  }
-  const mesh = paperMesh(pieces, materialFactory);
-  mesh.userData.paperLayers = layers;
-  return mesh;
-}
-
-export function makePaperRelief(materialFactory, { template = 'leaf', color, layers = 5, step = 0.055 }) {
-  const pieces = [];
-  let contour;
-  for (let i = 0; i < layers; i++) {
-    const progress = i / Math.max(1, layers - 1);
-    const tint = i === 0 ? CUT_EDGE : new THREE.Color(color).lerp(new THREE.Color(0xffffff), progress * 0.24);
-    // Extrude once per relief; consume the pristine source on the last layer.
-    // BufferGeometry.copy avoids ExtrudeGeometry.clone's extra constructor work.
-    contour ??= paperCutGeometry(template, 0.05);
-    const geometry = colorPaper(i + 1 >= layers ? contour : new THREE.BufferGeometry().copy(contour), tint);
-    geometry.scale(1 - progress * 0.32, 1 - progress * 0.25, 1);
-    geometry.translate(0, progress * 0.06, (i - (layers - 1) / 2) * step);
-    pieces.push(geometry);
-  }
-  if (template === 'blossom') {
-    const points = Array.from({ length: 10 }, (_, i) => {
-      const a = i / 10 * Math.PI * 2;
-      return [Math.cos(a) * 0.15, 0.06 + Math.sin(a) * 0.15];
-    });
-    const center = cutPanel(points, { depth: 0.035, color: 0xf2ca73, edge: CUT_EDGE });
-    center.translate(0, 0, (layers - 1) / 2 * step + 0.047);
-    pieces.push(center);
-  }
-  const mesh = paperMesh(pieces, materialFactory);
-  mesh.userData.paperLayers = layers;
-  return mesh;
-}
-
-export function makePaperTierRoof(materialFactory, { radius, height, color, tiers = 5, sides = 8 }) {
-  const pieces = [];
-  for (let i = 0; i < tiers; i++) {
-    const t = i / tiers;
-    const r = radius * (1 - t * 0.82);
-    const points = Array.from({ length: sides }, (_, n) => {
-      const angle = n / sides * Math.PI * 2;
-      return [Math.cos(angle) * r, Math.sin(angle) * r];
-    });
-    const tint = i === 0 ? CUT_EDGE : new THREE.Color(color).lerp(new THREE.Color(0xffffff), t * 0.20);
-    const geometry = cutPanel(points, { depth: height / tiers * 0.62, color: tint });
-    geometry.rotateX(-Math.PI / 2);
-    geometry.translate(0, height * t, 0);
-    pieces.push(geometry);
-  }
-  const mesh = paperMesh(pieces, materialFactory);
-  mesh.userData.paperLayers = tiers;
   return mesh;
 }
 

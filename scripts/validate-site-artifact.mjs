@@ -15,6 +15,7 @@ const expectedTopLevel = new Set([
   'agent-status.json',
   'assets',
   'config',
+  'en',
   'favicon.ico',
   'index.html',
   'manifest.json',
@@ -68,6 +69,8 @@ for (const relative of [
   '_headers',
   '_redirects',
   'index.html',
+  'en/index.html',
+  'en/manifest.json',
   'manifest.json',
   'robots.txt',
   'sitemap.xml',
@@ -79,9 +82,9 @@ for (const relative of [
   'assets/icons/apple-touch-icon.png',
 ]) requireFile(relative);
 
-const index = readFileSync(resolve(artifactRoot, 'index.html'), 'utf8');
-for (const match of index.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) {
-  checkReference(match[1], '', 'index.html');
+for (const [page, base] of [['index.html', ''], ['en/index.html', 'en']]) {
+  const html = readFileSync(resolve(artifactRoot, page), 'utf8');
+  for (const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) checkReference(match[1], base, page);
 }
 
 const manifest = JSON.parse(readFileSync(resolve(artifactRoot, 'manifest.json'), 'utf8'));
@@ -89,7 +92,7 @@ for (const icon of manifest.icons || []) checkReference(icon?.src, '', 'manifest
 
 const sw = readFileSync(resolve(artifactRoot, 'sw.js'), 'utf8');
 for (const match of sw.matchAll(/['"]\.\/([^'"?]+)(?:\?[^'"]*)?['"]/g)) {
-  if (match[1]) requireFile(match[1]);
+  if (match[1]) requireFile(match[1].endsWith('/') ? `${match[1]}index.html` : match[1]);
 }
 
 const css = readFileSync(resolve(artifactRoot, 'src/style.css'), 'utf8');

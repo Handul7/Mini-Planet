@@ -1,65 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.min.js';
-import { prepareSeasonalFoliage, prepareSeasonalGround, setSurfaceSeason, setSurfaceWeather, SEASON_SURFACES } from '../src/seasonal-surfaces.js';
+import { onSurfaceChange, regionGround, setSurfaceSeason, setSurfaceWeather, SEASON_SURFACES } from '../src/seasonal-surfaces.js';
 import { createSnow } from '../src/snow.js';
-
-test('seasonal foliage changes green faces once, preserves paper edges, and restores summer exactly', () => {
-  const geometry = new THREE.BufferGeometry();
-  const base = new Float32Array([0.2, 0.6, 0.3, 0.92, 0.90, 0.85]);
-  geometry.setAttribute('color', new THREE.BufferAttribute(base.slice(), 3));
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial());
-  prepareSeasonalFoliage(mesh);
-  const attribute = geometry.getAttribute('color');
-  setSurfaceSeason('winter');
-  mesh.onBeforeRender();
-  assert.notDeepEqual(attribute.array.slice(0, 3), base.slice(0, 3));
-  assert.deepEqual(attribute.array.slice(3), base.slice(3));
-  const version = attribute.version;
-  mesh.onBeforeRender();
-  assert.equal(attribute.version, version);
-  setSurfaceSeason('summer');
-  mesh.onBeforeRender();
-  assert.deepEqual(attribute.array, base);
-  geometry.dispose(); mesh.material.dispose();
-});
-
-test('ground changes without altering geometry, existing hooks, or unrelated roof colors', () => {
-  const material = new THREE.MeshBasicMaterial({ color: 0x77aa77 });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(), material);
-  const roof = new THREE.MeshBasicMaterial({ color: 0x33775a });
-  const roofColor = roof.color.clone(), original = material.color.clone(), geometry = mesh.geometry;
-  let hooks = 0;
-  mesh.onBeforeRender = () => hooks++;
-  prepareSeasonalGround(mesh);
-  setSurfaceSeason('winter'); mesh.onBeforeRender();
-  assert.notDeepEqual(material.color, original);
-  assert.deepEqual(roof.color, roofColor);
-  assert.equal(mesh.geometry, geometry);
-  setSurfaceSeason('summer'); mesh.onBeforeRender();
-  assert.deepEqual(material.color, original);
-  assert.equal(hooks, 2);
-  geometry.dispose(); material.dispose(); roof.dispose();
-});
 
 test('weather shows on the ground: snow whitens it, rain darkens it, clear weather restores the season', () => {
   const brightness = (c) => c.r + c.g + c.b;
-  const material = new THREE.MeshBasicMaterial({ color: 0x77aa77 });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(), material);
-  prepareSeasonalGround(mesh);
-  const planet = { color: new THREE.Color() };
-  setSurfaceSeason('summer', planet); mesh.onBeforeRender();
-  const summer = material.color.clone();
+  const planet = { color: new THREE.Color() }, summer = new THREE.Color(SEASON_SURFACES.summer.ground);
+  const heard = [];
+  onSurfaceChange((season, weather) => heard.push(season + '/' + weather));
+  setSurfaceSeason('summer', planet);
   assert.equal(planet.color.getHex(), SEASON_SURFACES.summer.ground);
+  const canyon = brightness(regionGround('canyon'));
 
-  setSurfaceWeather('snow', planet); mesh.onBeforeRender();
-  assert.ok(brightness(material.color) > brightness(summer) * 1.5, 'snow settles on yards');
-  assert.ok(brightness(planet.color) > brightness(new THREE.Color(SEASON_SURFACES.summer.ground)) * 1.5, 'snow settles on the planet');
-  setSurfaceWeather('rain', planet); mesh.onBeforeRender();
-  assert.ok(brightness(material.color) < brightness(summer), 'rain darkens');
-  setSurfaceWeather('cloudy', planet); mesh.onBeforeRender();
-  assert.deepEqual(material.color, summer);
+  setSurfaceWeather('snow', planet);
+  assert.ok(brightness(planet.color) > brightness(summer) * 1.5, 'snow settles on the planet');
+  assert.ok(brightness(regionGround('canyon')) > canyon, 'and on every region');
+  setSurfaceWeather('rain', planet);
+  assert.ok(brightness(planet.color) < brightness(summer), 'rain darkens');
+  setSurfaceWeather('cloudy', planet);
   assert.equal(planet.color.getHex(), SEASON_SURFACES.summer.ground);
+  setSurfaceSeason('monsoon', planet);
+  assert.equal(planet.color.getHex(), SEASON_SURFACES.summer.ground, 'an unknown season changes nothing');
+  assert.deepEqual(heard, ['summer/clear', 'summer/snow', 'summer/rain', 'summer/clear']);
 
   // The four seasons are told apart at a glance.
   const grounds = Object.values(SEASON_SURFACES).map((s) => new THREE.Color(s.ground));
@@ -67,7 +30,6 @@ test('weather shows on the ground: snow whitens it, rain darkens it, clear weath
     const d = Math.hypot(grounds[i].r - grounds[j].r, grounds[i].g - grounds[j].g, grounds[i].b - grounds[j].b);
     assert.ok(d > 0.08, 'season ground colours differ');
   }
-  mesh.geometry.dispose(); material.dispose();
 });
 
 test('snow remains one bounded draw pool, moves finite vertices, and rebases on the opposite side', () => {

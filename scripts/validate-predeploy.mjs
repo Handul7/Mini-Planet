@@ -249,13 +249,6 @@ if (/unpkg\.com/i.test(index) || /unpkg\.com/i.test(boot) || /unpkg\.com/i.test(
   errors.push('런타임 코드에 제거되지 않은 unpkg CDN 의존성이 있습니다');
 }
 
-const artDirectionReport = 'docs/world-art-direction-improvement-report.md';
-if (!existsSync(resolve(root, artDirectionReport))) {
-  errors.push(`${artDirectionReport}: 월드 배치 기준 보고서가 없습니다`);
-}
-for (const type of ['streetLamp', 'wayfinder', 'agentStation', 'harborCrane', 'dockBollard', 'cargoCluster']) {
-  if (!new RegExp(`\\b${type}:\\s*\\{`).test(main)) errors.push(`src/main.js: 아트 디렉션 오브젝트 ${type} 등록이 없습니다`);
-}
 if (!/function findHomeWorkDir\(home\)/.test(main)
     || !/a\.workDir = findHomeWorkDir\(home\)/.test(main)) {
   errors.push('src/main.js: 등대를 포함한 주택 외곽의 안전 작업 지점 계산이 없습니다');
@@ -415,8 +408,8 @@ for (const [key, service] of Object.entries(servicesConfig?.services || {})) {
   if (service?.availability && !['public', 'current', 'source', 'prototype'].includes(service.availability)) errors.push(`config/services.json: ${key}.availability 형식 오류`);
 }
 
-const appJsFiles = ['src/boot.js', 'src/main.js', 'src/status-source.js', 'src/public-dashboard.js', 'src/release-quality.js', 'src/sky.js', 'src/climate-model.js', 'src/weather-store.js', 'src/climate-controls.js', 'src/snow.js', 'src/seasonal-surfaces.js', 'src/ambient-audio.js', 'src/performance.js', 'src/agent-activity.js', 'src/agent-results.js', 'src/agent-signatures.js', 'src/input-controls.js', 'src/paper-style.js', 'src/world/harbor-kit.js', 'src/world/paper-assets.js', 'assets/papercut/contours.js'];
-appJsFiles.push('src/agent-separation.js', 'src/world/paper-models.js', 'src/world/homes.js', 'src/world/people.js', 'src/world/places.js', 'src/world/nature.js', 'src/world/folding.js', 'src/constellations.js', 'src/world/footing.js', 'src/place.js', 'src/traveller.js', 'functions/api/place.js');
+const appJsFiles = ['src/boot.js', 'src/main.js', 'src/status-source.js', 'src/public-dashboard.js', 'src/release-quality.js', 'src/sky.js', 'src/climate-model.js', 'src/weather-store.js', 'src/climate-controls.js', 'src/snow.js', 'src/seasonal-surfaces.js', 'src/ambient-audio.js', 'src/performance.js', 'src/agent-activity.js', 'src/agent-results.js', 'src/agent-signatures.js', 'src/input-controls.js', 'src/paper-style.js', 'src/world/paper-assets.js'];
+appJsFiles.push('src/agent-separation.js', 'src/world/paper-models.js', 'src/world/homes.js', 'src/world/people.js', 'src/world/places.js', 'src/world/nature.js', 'src/world/folding.js', 'src/constellations.js', 'src/world/footing.js', 'src/place.js', 'src/traveller.js', 'functions/api/place.js', 'src/lang.js', 'src/lang-en.js', 'src/stories.js', 'src/story-dialog.js', 'src/village-board.js', 'src/service-catalog.js', 'src/landmark-compass.js');
 for (const file of appJsFiles) {
   if (/from\s+['"]three(?:\/[^'"]*)?['"]/.test(read(file))) {
     errors.push(`${file}: import map이 필요한 bare Three.js import가 남아 있습니다`);

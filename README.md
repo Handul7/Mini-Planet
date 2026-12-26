@@ -4,6 +4,13 @@
 
 `config/services.json`에서 집에 연결할 서비스와 실행 URL을 설정합니다. `destinations`의 `house`에는 주민 키를 넣습니다. 같은 설정으로 홈페이지 안내소와 집 안 링크를 만듭니다. 변경 후 `node scripts/sync-site-metadata.mjs`로 소스 홈페이지를 갱신합니다. 배포 빌드도 안내소를 다시 생성합니다.
 
+영어판은 [handul.dev/en](https://handul.dev/en/)입니다. 첫 화면 오른쪽 위에서 언어를 바꿉니다. 한국어가 원본이고, 영어는 두 곳에만 적습니다.
+
+- `src/lang-en.js`: 행성 안의 문구와 `config/*.json`의 글. 코드에서는 `t('문구')`로 씁니다.
+- `scripts/english-page.mjs`: `index.html`에 있는 문구. `en/index.html`은 여기서 만들어지므로 직접 고치지 않습니다.
+
+문구를 바꾸거나 더한 뒤 `node scripts/sync-site-metadata.mjs`를 실행하세요. 영어가 빠진 문구는 `tests/english.test.mjs`가 알려 줍니다. 배치 편집 도구는 한국어만 있습니다.
+
 관리자 로그인과 에이전트 상태 전달 형식은 [맥 미니 작업실](docs/mac-mini-workspace.md)에 있습니다.
 
 Built with **Three.js / WebGL** — walk-on-a-sphere movement and one folded-paper style for every home,
@@ -243,6 +250,7 @@ The home-based exhibition direction is recorded in
 ```
 .
 ├── index.html              # markup, strict script CSP, HUD + dashboard + service panel + editor UI
+├── en/index.html           # the English page, made from index.html by scripts/sync-site-metadata.mjs
 ├── src/
 │   ├── boot.js             # module boot, asks for every module and the models at once, friendly failure state, service-worker lifecycle
 │   ├── main.js             # scene orchestration, world, agents, dashboard, services, editor
@@ -256,7 +264,7 @@ The home-based exhibition direction is recorded in
 │   ├── status-source.js    # polling/SSE transport boundary for Hermes status
 │   ├── public-dashboard.js # allowlist task/approval/status projection + freshness policy
 │   ├── release-quality.js  # fleet summary and deterministic layout release audit
-│   ├── paper-style.js      # shared matte paper surface + batched solid foliage
+│   ├── paper-style.js      # shared matte paper surface + ink outlines
 │   ├── world/
 │   │   ├── planet-plan.js  # the whole layout: homes, roads, regions, story places
 │   │   ├── paper-models.js # reads the folded-paper model pack, shared paper materials
@@ -265,7 +273,6 @@ The home-based exhibition direction is recorded in
 │   │   ├── people.js       # the six residents and the visitor, a boy or a girl
 │   │   ├── places.js       # plaza, shelter, lookout, boats, landmarks
 │   │   ├── nature.js       # plants per region, seasons, mountains
-│   │   └── harbor-kit.js   # curbs, hedges, and quay rails
 │   └── style.css           # UI styling (HUD, cards, team bar, service panel, editor)
 ├── config/
 │   ├── agents.json         # the roster — edit me!
@@ -284,7 +291,7 @@ The home-based exhibition direction is recorded in
 ├── assets/social/          # 1200×630 Open Graph share image
 ├── art/                    # Blender scripts for every paper model + review page (not deployed)
 ├── assets/paper/           # packed folded-paper models built by art/build.py
-├── assets/papercut/        # paper stock and cut contours used directly in the browser
+├── assets/papercut/        # paper stock used directly in the browser
 ├── manifest.json           # PWA manifest
 ├── sw.js                   # network-first app updates + repeat/offline asset cache
 ├── scripts/

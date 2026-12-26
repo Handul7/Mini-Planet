@@ -1,3 +1,5 @@
+import { t } from './lang.js?v=164';
+
 const COMPLETE_STATE = /완료|성공|completed|done/i;
 const MAX_VOICES = 4;
 const EFFECTS = {
@@ -52,8 +54,8 @@ export function createAmbientAudio({ button } = {}) {
     button.textContent = enabled ? '♫' : '♬';
     button.setAttribute('aria-pressed', String(enabled));
     const label = supported
-      ? (enabled ? '소리 끄기' : '소리 켜기')
-      : '이 브라우저는 소리를 지원하지 않습니다';
+      ? (enabled ? t('소리 끄기') : t('소리 켜기'))
+      : t('이 브라우저는 소리를 지원하지 않습니다');
     button.setAttribute('aria-label', label);
     button.title = label;
   }
@@ -306,7 +308,7 @@ export function createAmbientAudio({ button } = {}) {
 
   /** Returns true only when a known effect was actually scheduled. Never enables audio. */
   function playEffect(name) {
-    if (typeof name !== 'string' || !Object.hasOwn(EFFECTS, name)) {
+    if (typeof name !== 'string' || !Object.prototype.hasOwnProperty.call(EFFECTS, name)) {
       dropped.unknown++;
       return false;
     }
