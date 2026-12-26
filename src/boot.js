@@ -17,26 +17,26 @@ if (dev) {
 // finds the modules one layer of imports at a time, and starts on the models, the largest file, last of all.
 // tests/resource-efficiency.test.mjs keeps this list equal to what src/main.js really imports.
 const WORLD_MODULES = [
-  'src/main.js?v=162', 'vendor/three/build/three.module.min.js',
+  'src/main.js?v=163', 'vendor/three/build/three.module.min.js',
   'vendor/three/examples/jsm/postprocessing/EffectComposer.js', 'vendor/three/examples/jsm/shaders/CopyShader.js',
   'vendor/three/examples/jsm/postprocessing/ShaderPass.js', 'vendor/three/examples/jsm/postprocessing/Pass.js',
   'vendor/three/examples/jsm/postprocessing/MaskPass.js', 'vendor/three/examples/jsm/postprocessing/RenderPass.js',
   'vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js',
   'vendor/three/examples/jsm/shaders/LuminosityHighPassShader.js',
   'vendor/three/examples/jsm/postprocessing/OutputPass.js', 'vendor/three/examples/jsm/shaders/OutputShader.js',
-  'vendor/three/examples/jsm/utils/BufferGeometryUtils.js', 'src/paper-style.js?v=162',
-  'src/seasonal-surfaces.js?v=162', 'src/world/stationery.js?v=162', 'assets/papercut/contours.js?v=97',
-  'src/world/paper-assets.js?v=162', 'src/world/paper-models.js?v=162', 'src/world/homes.js?v=162',
-  'src/agent-signatures.js?v=162', 'src/world/people.js?v=162', 'src/world/places.js?v=162',
-  'src/world/village-paving.js?v=162', 'src/story-dialog.js?v=162', 'src/stories.js?v=162',
-  'src/landmark-compass.js?v=108', 'src/service-catalog.js?v=113', 'src/village-board.js?v=162',
-  'src/render-stability.js?v=102', 'src/render-efficiency.js?v=104', 'src/world/spatial-structure.js?v=162',
-  'src/world/harbor-kit.js?v=162', 'src/status-source.js?v=70', 'src/world/terrain.js?v=162',
-  'src/world/planet-plan.js?v=162', 'src/world/world-scale.js?v=162', 'src/world/nature.js?v=162', 'src/world/footing.js?v=162', 'src/world/night-lights.js?v=162',
-  'src/world/folding.js?v=162', 'src/world/story-places.js?v=162', 'src/sky.js?v=162', 'src/constellations.js?v=162', 'src/place.js?v=162', 'src/traveller.js?v=162', 'src/climate-model.js?v=162',
-  'src/weather-store.js?v=162', 'src/climate-controls.js?v=114', 'src/snow.js?v=114', 'src/ambient-audio.js?v=104',
-  'src/agent-activity.js?v=162', 'src/performance.js?v=162', 'src/agent-separation.js?v=115',
-  'src/input-controls.js?v=162', 'src/public-dashboard.js?v=70', 'src/release-quality.js?v=162',
+  'vendor/three/examples/jsm/utils/BufferGeometryUtils.js', 'src/paper-style.js?v=163',
+  'src/seasonal-surfaces.js?v=163', 'src/world/stationery.js?v=163', 'assets/papercut/contours.js?v=97',
+  'src/world/paper-assets.js?v=163', 'src/world/paper-models.js?v=163', 'src/world/homes.js?v=163',
+  'src/agent-signatures.js?v=163', 'src/world/people.js?v=163', 'src/world/places.js?v=163',
+  'src/world/village-paving.js?v=163', 'src/story-dialog.js?v=163', 'src/stories.js?v=163',
+  'src/landmark-compass.js?v=108', 'src/service-catalog.js?v=113', 'src/village-board.js?v=163',
+  'src/render-stability.js?v=102', 'src/render-efficiency.js?v=104', 'src/world/spatial-structure.js?v=163',
+  'src/world/harbor-kit.js?v=163', 'src/status-source.js?v=70', 'src/world/terrain.js?v=163',
+  'src/world/planet-plan.js?v=163', 'src/world/world-scale.js?v=163', 'src/world/nature.js?v=163', 'src/world/footing.js?v=163', 'src/world/night-lights.js?v=163',
+  'src/world/folding.js?v=163', 'src/world/story-places.js?v=163', 'src/sky.js?v=163', 'src/constellations.js?v=163', 'src/place.js?v=163', 'src/traveller.js?v=163', 'src/climate-model.js?v=163',
+  'src/weather-store.js?v=163', 'src/climate-controls.js?v=114', 'src/snow.js?v=114', 'src/ambient-audio.js?v=104',
+  'src/agent-activity.js?v=163', 'src/performance.js?v=163', 'src/agent-separation.js?v=115',
+  'src/input-controls.js?v=163', 'src/public-dashboard.js?v=70', 'src/release-quality.js?v=163',
   'src/agent-results.js?v=60',
 ];
 function askForTheWorldAtOnce() {
@@ -47,7 +47,7 @@ function askForTheWorldAtOnce() {
     document.head.append(link);
   }
   // src/world/paper-models.js takes this answer instead of asking again.
-  globalThis.miniPlanetModels = fetch(new URL('../assets/paper/models.bin?v=162', import.meta.url));
+  globalThis.miniPlanetModels = fetch(new URL('../assets/paper/models.bin?v=163', import.meta.url));
   globalThis.miniPlanetModels.catch(() => {});   // whoever reads the models reports a failure
 }
 
@@ -84,7 +84,7 @@ if (worldPage) {
   // A start that never finishes still leaves a way out. Once the cover is gone this shows nothing.
   setTimeout(() => { document.getElementById('loadingHelp').hidden = false; }, 12000);
   if (!dev) askForTheWorldAtOnce();   // a developer's files change under the same address, so those are asked for afresh
-  import(`./main.js?${dev ? `dev=${Date.now()}` : 'v=162'}`).catch((error) => {
+  import(`./main.js?${dev ? `dev=${Date.now()}` : 'v=163'}`).catch((error) => {
     console.error('Mini Planet boot failed', error);
     showDirectory();
     showHomeNotice('이 기기에서 3D 행성을 열 수 없어 서비스 목록을 표시했어요.');

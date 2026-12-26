@@ -6,12 +6,12 @@
 //     cottages of the middle latitudes) and the pole road (rose - plaza - harbour coast -
 //     south pole - back over the mountains to the rose); they cross at the plaza
 //   - water shapes the land: the lighthouse has an island of its own in the harbour sea,
-//     reached over a long bridge or by boat; a second sea lies behind the forest, a bay on
-//     the far side, and rivers run down to them under the bridges of both roads
+//     reached over a long bridge or by boat; it opens into the far side, and one great
+//     river runs under the world road to a second sea behind the forest
 //
 // Longitude 0 faces the opening camera and longitude grows to the right (east).
 // Everything here is plain data so terrain, nature and layout agree with each other.
-import { PLANET_RADIUS } from './world-scale.js?v=162';
+import { PLANET_RADIUS } from './world-scale.js?v=163';
 
 const DEG = Math.PI / 180;
 const unit = ([x, y, z]) => {
@@ -81,6 +81,7 @@ export const REGIONS = Object.freeze([
 // [center, radius in degrees]
 export const SEAS = Object.freeze([
   [place(-20, 50), 28],            // harbour sea, in front and to the right
+  [place(-13, 28), 11],            // its broad bay below the plaza
   [place(-22, 92), 28],
   [place(-10, 122), 13],
   [place(-53, 50), 22],            // south and west of the lighthouse, so it stands on an island
@@ -88,36 +89,23 @@ export const SEAS = Object.freeze([
   [place(-34, 18.5), 8.5],
   [place(-37, -107), 22],          // western sea, below Anne's lookout
   [place(-57, -118), 12.5],
-  [place(-45, 150), 17.5],           // the quiet bay on the far side
-  [place(-14, -20), 7.2],          // pond in the crook of the forest lane
-  [place(20, -112), 11],           // forest lake
-  [place(28, 27), 7],              // spring pond above the stream
-  [place(57, -76), 6.5],           // the windmill's pond
-  [place(45, 119), 5],             // snow water
+  [place(-45, 150), 17.5],         // the sea on the far side, open to the harbour sea
+  [place(-33, 124), 14],
+  [place(20, -112), 12],           // forest lake, half way down the great river
+  [place(55, -80), 9],             // the lake below the windmill, where the river rises
 ]);
 export const ISLETS = Object.freeze([[place(-34, 39.5), 13.5], [place(-19, 80), 6.5], [place(-43, -100.5), 5.5]]);
-// Streams: [points, half width in degrees]
-export const STREAMS = Object.freeze([
-  [[place(28, 27), place(19, 29), place(10, 27), place(0, 30), place(-10, 38)], 3.7],
-  // The long river: from the windmill's pond through the forest lake to the western sea.
-  [[place(57, -76), place(47, -86), place(38, -92), place(30, -103), place(20, -112)], 2.8],
-  [[place(20, -112), place(8, -108), place(-4, -111), place(-14, -107), place(-26, -108)], 3.5],
-  // Snow water, down the border of the mountains and the canyon to the harbour sea.
-  [[place(45, 119), place(35, 122), place(27, 117), place(14, 119), place(4, 116), place(-8, 121)], 2.8],
-  // From the pond under the harbour road, in full view of the plaza.
-  [[place(-14, -20), place(-19, -9), place(-18, 3), place(-21, 14), place(-24, 25)], 3],
-  // Straits that join the far bay to the seas on either side of it.
-  [[place(-43, 150), place(-37, 131), place(-27, 113), place(-20, 100)], 3.4],
-  [[place(-43, 150), place(-47, 172), place(-46, -163), place(-49, -144), place(-52, -122)], 3.2],
+// One great river: from the lake below the windmill through the forest lake to the
+// western sea, wider all the way down. Nothing narrower than this reads as water
+// from afar, so there are no brooks. [points, half width in degrees]
+export const RIVER = Object.freeze([
+  [[place(55, -80), place(45, -87), place(34, -100), place(20, -112)], 6],
+  [[place(20, -112), place(7, -108), place(-6, -111), place(-18, -107), place(-30, -107)], 7.5],
 ]);
 
-// Where a street crosses a stream: [place, point the street runs towards, length]
+// Where a street crosses the water: [place, point the street runs towards, length]
 export const BRIDGES = Object.freeze([
-  [place(10, 27.3), place(11, 38), 2.0],
-  [place(5.4, -109.2), place(7, -100), 1.9],
-  [place(19.8, 118), place(19, 122), 1.8],
-  [place(-18, 2.9), place(-28, 3), 1.7],
-  [place(-46.3, -162.8), place(-54, -161), 1.7],
+  [place(5.4, -109.2), place(7, -100), 2.6],     // the world road over the great river
   [place(-34.5, 17), place(-34.5, 24), 2.6],     // out to the lighthouse
 ]);
 

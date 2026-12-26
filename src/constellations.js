@@ -5,7 +5,7 @@
 // winter and Scorpius in summer. No lines and no names: now and then the stars
 // of one constellation grow a little brighter together, and fade again.
 import * as THREE from '../vendor/three/build/three.module.min.js';
-import { SEOUL } from './place.js?v=162';
+import { SEOUL } from './place.js?v=163';
 
 const DEG = Math.PI / 180;
 const DAY = 86400000, HOUR = 3600000;

@@ -50,7 +50,7 @@ test('every street clears the props and is wet only under a bridge', () => {
   assert.equal(result.pass, true);
   assert.equal(result.paths, paths.length);
   assert.ok(result.samples > 500);
-  assert.ok(audit({ bridges: [] }).wetSamples > 0, 'the stream does cross a street');
+  assert.ok(audit({ bridges: [] }).wetSamples > 0, 'the river does cross a street');
 });
 
 test('a prop standing on a street fails the gate', () => {

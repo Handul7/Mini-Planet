@@ -7,7 +7,7 @@ import { streetNetworkState, findSurfaceRoute } from '../src/world/spatial-struc
 import { landField, regionAt, sampleTerrain, walkHeight, oceanPercent, SEA_SURFACE_LIFT } from '../src/world/terrain.js';
 import { PLANET_RADIUS, WORLD_SCALE, rad } from '../src/world/world-scale.js';
 import {
-  composePlanet, place, HOMES, PLAZA, STREETS, BRIDGES, HARBOUR, SEAS, STREAMS, PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, STORY_PLACES } from '../src/world/planet-plan.js';
+  composePlanet, place, HOMES, PLAZA, STREETS, BRIDGES, HARBOUR, SEAS, RIVER, PEAKS, MESAS, VOLCANOES, BAOBABS, WINDMILL, STORY_PLACES } from '../src/world/planet-plan.js';
 
 const source = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const fn = (name) => {
@@ -60,7 +60,7 @@ test('homes stand on every side of the planet, each in its own region and near a
   assert.deepEqual(['rodi', 'jarvis', 'yul', 'ludwig', 'anne'].map(region), ['meadow', 'canyon', 'forest', 'snow', 'blossom']);
 });
 
-test('streets stay dry except where a bridge carries them over a stream', () => {
+test('streets stay dry except where a bridge carries them over the water', () => {
   for (const point of streetPoints) {
     if (landField(vec(point)) > 0) continue;
     assert.ok(BRIDGES.some(([at, , length]) => arc(at, point) < length / 2), `street in the water at ${point}`);
@@ -102,11 +102,12 @@ test('seas and rivers shape the land without emptying it', () => {
   const ocean = oceanPercent();
   assert.ok(ocean > 22 && ocean < 30, `water covers ${ocean.toFixed(1)}%`);
   for (const [at] of SEAS) assert.ok(landField(vec(at)) < 0);
-  assert.equal(BRIDGES.length, 6, 'three on the world road, two on the pole road and one out to the lighthouse');
+  assert.equal(BRIDGES.length, 2, 'one over the great river and one out to the lighthouse');
 });
 
-test('every river runs unbroken from its spring to a sea', () => {
-  for (const [line] of STREAMS) {
+test('the one river is broad and runs unbroken from its lake to the sea', () => {
+  for (const [, half] of RIVER) assert.ok(half * 2 * Math.PI / 180 * PLANET_RADIUS > 1.5, 'no brooks');
+  for (const [line] of RIVER) {
     for (const [i, b] of line.slice(1).entries()) for (const p of slerp(line[i], b)) assert.ok(landField(vec(p)) < 0, `dry at ${p}`);
   }
 });

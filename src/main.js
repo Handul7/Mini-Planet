@@ -5,46 +5,46 @@ import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/Unr
 import { ShaderPass } from '../vendor/three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
 import { mergeGeometries, mergeVertices } from '../vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
-import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=162';
-import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=162';
-import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=162';
-import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=162';
-import { readTraveller, createTravellerCard, NAMELESS } from './traveller.js?v=162';
-import { makePerson, dressVisitor, dyeCoat, animateWalk, animateGesture, GESTURES } from './world/people.js?v=162';
-import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=162';
-import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=162';
-import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=162';
-import { createStoryDialog } from './story-dialog.js?v=162';
-import { PLACE_STORIES, agentStory } from './stories.js?v=162';
+import { applyPaperSurface, applyPaperObject, makePaperCanopy } from './paper-style.js?v=163';
+import { makePaperSlab, makePaperRelief, makePaperTierRoof, makePaperRose } from './world/paper-assets.js?v=163';
+import { loadPaperModels, lightLanterns } from './world/paper-models.js?v=163';
+import { makeHome, moveSignature, settleFoundation } from './world/homes.js?v=163';
+import { readTraveller, createTravellerCard, NAMELESS } from './traveller.js?v=163';
+import { makePerson, dressVisitor, dyeCoat, animateWalk, animateGesture, GESTURES } from './world/people.js?v=163';
+import { makePlace, makePlaza, makeShelter, makeWindLookout, makeFloating, makeBeacon } from './world/places.js?v=163';
+import { paperStock, printLandscape, makeGardenBed } from './world/stationery.js?v=163';
+import { makeStreetPavers, makePlazaPavers } from './world/village-paving.js?v=163';
+import { createStoryDialog } from './story-dialog.js?v=163';
+import { PLACE_STORIES, agentStory } from './stories.js?v=163';
 import { createLandmarkCompass } from './landmark-compass.js?v=108';
 import { renderServiceDetails, serviceDetails } from './service-catalog.js?v=113';
-import { createVillageBoard } from './village-board.js?v=162';
+import { createVillageBoard } from './village-board.js?v=163';
 import { createStableSceneTarget, stabilizePaperShadows } from './render-stability.js?v=102';
 import { createVisibilityLoop, createElementSizeCache } from './render-efficiency.js?v=104';
 import {
   streetNetworkState as streetNetworkStateAt, findSurfaceRoute as findSurfaceRouteAt, findStreetRoute as findStreetRouteAt,
   walkSurfaceRoute as walkSurfaceRouteAt, segmentOccludedBySphere,
-} from './world/spatial-structure.js?v=162';
+} from './world/spatial-structure.js?v=163';
 import {
   makeHedgeLine,
   makeQuayRail,
   makeStreetEdges,
-} from './world/harbor-kit.js?v=162';
+} from './world/harbor-kit.js?v=163';
 import { createAgentStatusSource } from './status-source.js?v=70';
-import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=162';
-import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=162';
-import { shineLights, lampStrength } from './world/night-lights.js?v=162';
-import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES, PEAKS, MESAS, VOLCANOES } from './world/planet-plan.js?v=162';
-import { createNature } from './world/nature.js?v=162';
-import { createFooting, STEP } from './world/footing.js?v=162';
-import { placeNamed } from './place.js?v=162';
-import { createSkySystem } from './sky.js?v=162';
-import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=162';
+import { sampleTerrain, walkHeight, landField, regionAt, fbm, SEA_SURFACE_LIFT } from './world/terrain.js?v=163';
+import { PLANET_RADIUS, WORLD_SCALE, rad } from './world/world-scale.js?v=163';
+import { shineLights, lampStrength } from './world/night-lights.js?v=163';
+import { composePlanet, HARBOUR, PLAZA, SPAWN, BRIDGES, STORY_PLACES, PEAKS, MESAS, VOLCANOES } from './world/planet-plan.js?v=163';
+import { createNature } from './world/nature.js?v=163';
+import { createFooting, STEP } from './world/footing.js?v=163';
+import { placeNamed } from './place.js?v=163';
+import { createSkySystem } from './sky.js?v=163';
+import { prepareSeasonalGround, regionGround } from './seasonal-surfaces.js?v=163';
 import { createAmbientAudio } from './ambient-audio.js?v=104';
-import { createAgentActivityTools } from './agent-activity.js?v=162';
-import { createPerformanceGovernor } from './performance.js?v=162';
+import { createAgentActivityTools } from './agent-activity.js?v=163';
+import { createPerformanceGovernor } from './performance.js?v=163';
 import { createAgentSeparation } from './agent-separation.js?v=115';
-import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=162';
+import { readGamepadControls, createOrbitGesture, bindVirtualJoystick, wheelPixels } from './input-controls.js?v=163';
 import {
   cleanPublicText,
   evaluateSnapshotFreshness,
@@ -53,7 +53,7 @@ import {
   normalizePublicDashboardView,
   selectPublicResultProjection,
 } from './public-dashboard.js?v=70';
-import { auditLayout, summarizeFleet } from './release-quality.js?v=162';
+import { auditLayout, summarizeFleet } from './release-quality.js?v=163';
 import {
   formatResultDate,
   mergePublicResults,
@@ -4621,10 +4621,10 @@ function frameMirror() {
   const height = wide ? innerHeight : innerHeight - card.offsetHeight - 14;
   mirror.x = wide ? (innerWidth - width) / 2 : 0;
   mirror.y = height / 2 - innerHeight / 2 + height * 0.05;   // a little low: the name goes over the head
-  // Tall enough to see what is chosen, with room for a hop.
-  const share = Math.min(height * 0.5, width * 0.62) / innerHeight;
+  // Tall enough to see what is chosen, with room for a hop and some of the planet around.
+  const share = Math.min(height * 0.37, width * 0.48) / innerHeight;
   camDist = CHARACTER_WORLD_SCALE * 1.35 / share / (2 * Math.tan(THREE.MathUtils.degToRad(WALKING_FOV / 2)));
-  camPitch = 0.16;
+  camPitch = 0.62;   // a little above the head, looking down on them
   walkPitch = null;
   while (camPitch < 1.1 && viewHidden(camPitch)) camPitch += 0.1;
 }
