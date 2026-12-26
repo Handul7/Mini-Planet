@@ -231,6 +231,13 @@ body.explore-mode .hud.card {grid-template-columns:max-content 1fr}
 .traveller-card button:hover {background:#ffc873}
 .traveller-card p {margin:12px 0 0;color:#756a52;font-size:12.5px;line-height:1.5;font-weight:500;text-wrap:balance}
 .traveller-card:not(.first) p {display:none}
+/* Where height is short, the name and the figure share a line. */
+@media (orientation:portrait),(max-height:740px) {
+ .traveller-card:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+ .traveller-card > :not(.traveller-name,.traveller-name + fieldset) {grid-column:1/-1}
+ .traveller-card > .traveller-name + fieldset {margin-top:0}
+ .traveller-name input {height:44px;padding:0 11px;font-size:16px}
+}
 .dressing .ui {opacity:0;visibility:hidden;transition:none}
 .explore-mode .world-label.player {padding:5px 11px;color:#fff8e8;background:#26324fdb;border-color:#fff8e85c;font:700 13px/1.1 system-ui,sans-serif}
 @media (orientation:portrait) {
@@ -241,6 +248,7 @@ body.explore-mode .hud.card {grid-template-columns:max-content 1fr}
  .traveller-card button {margin-top:15px;height:48px}
  .traveller-card p {margin-top:9px;font-size:12px}
 }
+@media (max-height:700px) and (orientation:portrait) {.traveller-card p {display:none}}
 @media (max-height:560px) and (orientation:landscape) {
  .traveller-card {padding:12px 16px;width:min(330px,48vw)}
  .traveller-card h2 {font-size:19px;margin-bottom:7px}

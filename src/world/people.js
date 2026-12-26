@@ -9,8 +9,10 @@ export const DESIGN_REVISION = 'folded-paper-153';
 // How much the left and right arm swing: a raised hand keeps its fork or watch steady.
 const SWING = { rodi: [1, 0.30], jarvis: [1, 0.25], yul: [1, 0.25], ludwig: [0.15, 1], anne: [1, 0.30], argos: [0, 0] };
 const TALL = { anne: 1.72, argos: 1.76 };
-/** What a visitor can be: a boy or a girl, with hair and clothes of their own on the same body. */
+/** What a visitor can be: a boy or a girl, in one of four outfits. The model names a joint after what it belongs to, as in `girl-pilot-hat`. */
 export const FIGURES = ['boy', 'girl'];
+export const OUTFITS = ['traveller', 'modern', 'fantasy', 'pilot'];
+const CHOICES = [...FIGURES, ...OUTFITS];
 
 function contactShadow(radius = 0.36) {
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(radius, 24),
@@ -27,7 +29,7 @@ function contactShadow(radius = 0.36) {
 export function makePerson({ agent = null, label = '', coat = 0xff9e80 } = {}) {
   const name = signatureForAgent(agent)?.model ?? 'visitor', cloth = name === 'visitor' ? foldedPaper({ color: coat }) : null;
   // Faces shade themselves; the shadow of a fringe across the eyes would only look dirty.
-  const root = makePaperModel(name, { slots: cloth ? { coat: cloth } : {}, receiveShadow: false });
+  const root = makePaperModel(name, { slots: cloth ? { coat: cloth } : {}, receiveShadow: false, later: cloth ? isChoice : null });
   const { body, head, armL, armR, legL, legR, orbs, scarf } = root.userData.joints;
   Object.assign(root.userData, {
     characterType: agent?.character || 'person',
@@ -47,17 +49,21 @@ export function makePerson({ agent = null, label = '', coat = 0xff9e80 } = {}) {
   return root;
 }
 
-export function dressVisitor(person, figure) {
-  for (const [name, joint] of Object.entries(person.userData.joints)) {
-    const owner = name.split('-')[0];
-    if (FIGURES.includes(owner)) joint.visible = owner === figure;
+function isChoice(joint) { return CHOICES.includes(joint.split('-')[0]); }
+export function dressVisitor(person, figure, outfit = OUTFITS[0]) {
+  const { joints, unfoldJoint } = person.userData;
+  for (const [name, joint] of Object.entries(joints)) {
+    if (!isChoice(name)) continue;
+    joint.visible = name.split('-').slice(0, -1).every((word) => word === figure || word === outfit);
+    if (joint.visible) unfoldJoint(name);
   }
+  Object.assign(person.userData, { scarf: joints[`${outfit}-scarf`], scarfWeight: outfit === 'fantasy' ? 0.6 : 1 });   // a scarf's ends, or a heavier cloak
 }
 export function dyeCoat(person, color) { person.userData.coat?.color.setHex(color); }
 
 /** move01 runs from 0 (standing) to 1 (full stride); standing relaxes into a slow breath. */
 export function animateWalk(person, move01, t) {
-  const { limbs, armSwing: [left, right], body, headRig, orbs, scarf } = person.userData;
+  const { limbs, armSwing: [left, right], body, headRig, orbs, scarf, scarfWeight = 1 } = person.userData;
   const swing = Math.sin(t * 8.5) * 0.58 * move01, rest = 1 - move01, breath = Math.sin(t * 1.55), idle = rest * (0.02 + breath * 0.022);
   limbs.legL.rotation.x = -swing * 0.92;
   limbs.legR.rotation.x = swing * 0.92;
@@ -66,7 +72,7 @@ export function animateWalk(person, move01, t) {
   body.scale.set(1 - rest * breath * 0.004, 1 + rest * breath * 0.008, 1);
   body.rotation.set(0, 0, Math.sin(t * 8.5) * 0.025 * move01);
   headRig.rotation.set(0, Math.sin(t * 0.58) * 0.12 * rest, Math.sin(t * 0.81 + 0.7) * 0.018 * rest);
-  if (scarf) scarf.rotation.set(0.06 + move01 * 0.50 + Math.sin(t * (2.1 + move01 * 5)) * (0.05 + move01 * 0.09), 0, Math.sin(t * 1.3) * 0.05);
+  if (scarf) scarf.rotation.set((0.06 + move01 * 0.50 + Math.sin(t * (2.1 + move01 * 5)) * (0.05 + move01 * 0.09)) * scarfWeight, 0, Math.sin(t * 1.3) * 0.05);
   if (orbs) {   // the watching eyes drift round their warden
     orbs.position.y = Math.sin(t * 1.1) * 0.035;
     orbs.rotation.y = Math.sin(t * 0.37) * 0.22;

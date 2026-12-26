@@ -32,6 +32,7 @@ test('every model unfolds into exactly the corners it was packed with, from a sm
   const models = await loadPaperModels(packed);
   let parts = 0;
   for (const [name, list] of models) for (const part of list) {
+    if (!part.points) { assert.ok(list.some(({ parent }) => parent === part.name) && !part.faces, `${name}/${part.name} carries others`); continue; }
     const geometry = paperGeometry(name, part.name, part.slot), { position, color, role } = geometry.attributes;   // throws if the two sides disagree
     assert.equal(position.count, part.folded, `${name}/${part.name}`);
     assert.equal(geometry.index.count, (part.made + part.hull) * 3);

@@ -242,35 +242,48 @@ def hemisphere(count):
                     math.sqrt(1 - (i + 0.5) / count))) for i in range(count)]
 
 LIGHT = ('glass', 'glow', 'snow')           # these keep their own light or lie on top, so no shade is baked in
-def finish(name, parts, reach, longest, outline, strength=0.75, ground=True, rays=40):
+def finish(name, parts, reach, longest, outline, strength=0.75, ground=True, rays=40, choices=()):
     """
     parts: {'joint' or 'joint:slot': (pivot, parent or None, [pieces])}. A joint can turn;
     a slot is a second mesh on the same joint that gets its own material in the browser.
+    choices: groups of which one is worn at a time, the usual one first. A joint `girl-pilot-hat` is there only
+    with both; things never worn together throw no shade on each other. A joint without pieces only carries others.
     """
-    built, every = {}, []
+    built = {}
     for part, (pivot, parent, pieces) in parts.items():
         tris, hulls = [], []
         for piece in pieces:
             t, h = triangles(piece); tris += t; hulls += h
-        built[part] = (tris, hulls); every += [t for t in tris if part.split(':')[-1] != 'snow']
-    points = [p for t in every for p in t[:3]]
-    faces = [(i, i + 1, i + 2) for i in range(0, len(points), 3)]
-    if ground:
-        k = len(points); points += [Vector((-50, 0, -50)), Vector((-50, 0, 50)), Vector((50, 0, 50)), Vector((50, 0, -50))]
-        faces += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
-    tree, dirs = BVHTree.FromPolygons(points, faces), hemisphere(rays)
-    def open_sky(p, n):
+        built[part] = (tris, hulls)
+    dirs, trees = hemisphere(rays), {}
+    known = {word for group in choices for word in group}
+    words = lambda part: frozenset(part.partition(':')[0].split('-')[:-1]) & known
+    def company(part):
+        """What stands round a part: all that is worn with it, and the usual choice where it leaves one open."""
+        worn = words(part) | {group[0] for group in choices if not words(part) & set(group)}
+        if worn not in trees:
+            points = [p for other in parts if other.split(':')[-1] != 'snow' and words(other) <= worn for t in built[other][0] for p in t[:3]]
+            faces = [(i, i + 1, i + 2) for i in range(0, len(points), 3)]
+            if ground:
+                k = len(points); points += [Vector((-50, 0, -50)), Vector((-50, 0, 50)), Vector((50, 0, 50)), Vector((50, 0, -50))]
+                faces += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+            trees[worn] = BVHTree.FromPolygons(points, faces)
+        return trees[worn]
+    def open_sky(tree, p, n):
         t = n.orthogonal().normalized(); b = n.cross(t); light = 0
         for d in dirs:
             hit = tree.ray_cast(p, t * d.x + b * d.y + n * d.z, reach)[3]
             light += 1 if hit is None else (hit / reach) ** 0.7
         return light / rays
     ink, out, drawn, blob = linear('ink'), [], 0, bytearray()
-    for part, (pivot, parent, _) in parts.items():
+    for part, (pivot, parent, pieces) in parts.items():
         tris, hulls = built[part]; joint, _, slot = part.partition(':'); lit = slot in LIGHT
         pivot = Vector(parts[joint][0] if joint in parts else pivot)
         hulls = [[p + n * outline - pivot for p, n in reversed(tri)] for tri in hulls] if outline else []
         cut = [[v - pivot for v in t[:3]] for t in tris]
+        parent_pivot = Vector(parts[parent][0]) if parent else Vector()
+        place_of = dict(name=joint, slot=slot or 'paper', parent=parent or '', at=[round(x, 5) for x in pivot - parent_pivot])
+        if not pieces: out.append(dict(place_of, points=0, faces=0, hull=0, colors=0, spots=0)); continue
         if not cut and not hulls: continue
         size = math.ceil(max(abs(x) for t in cut + hulls for p in t for x in p) * 1e5) / 1e5 or 1
         grid = lambda p: tuple(round(x / size * 32767) * STEPS for x in p)
@@ -308,11 +321,11 @@ def finish(name, parts, reach, longest, outline, strength=0.75, ground=True, ray
         for m in range(kept, len(rows)): p = parents[m][0]; tones.append(tones[p]); roles.append(roles[p]); kinds.append(kinds[p])
         dark = [0] * len(rows)
         if not lit:
-            seen, scale = {}, size / (32767 * STEPS)
+            seen, scale, tree = {}, size / (32767 * STEPS), company(part)
             for a, b, c, number in made:
                 n = normals[number]; around = [Vector(rows[i]) * scale + pivot for i in (a, b, c)]; middle = (around[0] + around[1] + around[2]) / 3
                 for i, p in zip((a, b, c), around):
-                    light = seen.setdefault((rows[i], kinds[i]), [0, 0]); light[0] += open_sky(p.lerp(middle, 0.14) + n * reach * 0.004, n); light[1] += 1
+                    light = seen.setdefault((rows[i], kinds[i]), [0, 0]); light[0] += open_sky(tree, p.lerp(middle, 0.14) + n * reach * 0.004, n); light[1] += 1
             for i, key in enumerate(zip(rows, kinds)):
                 if key in seen: dark[i] = round((1 - seen[key][0] / seen[key][1]) * strength * DEEPEST)
         codes, high = [], 0                       # a place is named by how far back it was first used; 0 is a new one
@@ -325,8 +338,7 @@ def finish(name, parts, reach, longest, outline, strength=0.75, ground=True, ray
             order = [dark[row] for row in spots.values()]
             data += bytes((v - (order[i - 1] if i else 0)) & 255 for i, v in enumerate(order))
             data += bytes((dark[m] - ((dark[parents[m][0]] + dark[parents[m][1]] + 1) >> 1)) & 255 for m in range(kept, len(rows)))
-        parent_pivot = Vector(parts[parent][0]) if parent else Vector()
-        out.append(dict(name=joint, slot=slot or 'paper', parent=parent or '', at=[round(x, 5) for x in pivot - parent_pivot], size=size,
+        out.append(dict(place_of, size=size,
                         points=len(places), faces=len(faces), hull=len(edge), colors=len(colours), ink=black, longest=halve,
                         spots=0 if lit else len(spots), rows=kept, folded=len(rows), made=len(made)))
         blob += data; drawn += len(made) + len(edge)

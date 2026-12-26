@@ -167,4 +167,4 @@ def person(name, body, head, arm_l, arm_r, leg_l, leg_r, extra=None, **options):
     parts = {'body': ((0, 0, 0), None, body), 'head': (tuple(H), 'body', head), 'armL': (tuple(SL), 'body', arm_l), 'armR': (tuple(SR), 'body', arm_r),
              'legL': ((-.082, .42, 0), None, leg_l), 'legR': ((.082, .42, 0), None, leg_r)}
     parts.update(extra or {})
-    finish(name, {key: value for key, value in parts.items() if value[2] or key == 'body'}, **{**dict(reach=.32, longest=.22, outline=.0065, strength=.72), **options})
+    finish(name, parts, **{**dict(reach=.32, longest=.22, outline=.0065, strength=.72), **options})

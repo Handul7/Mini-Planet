@@ -1,6 +1,6 @@
-// The visitor's own traveller: a name, a figure, a coat and a greeting. Everything has
+// The visitor's own traveller: a name, a figure, an outfit, its colour and a greeting. Everything has
 // a default, so a visit can start at once, and all of it stays in this browser.
-import { FIGURES, GESTURES } from './world/people.js?v=162';
+import { FIGURES, OUTFITS, GESTURES } from './world/people.js?v=162';
 
 export const NAMELESS = '여행자';
 export const NAME_LENGTH = 10;
@@ -19,6 +19,7 @@ export function readTraveller(saved, wardrobe = null) {
   return {
     name: cleanName(from.name),
     figure: pick(from.figure, FIGURES, ['bob', 'bun'].includes(wardrobe?.hair) ? 'girl' : 'boy'),
+    outfit: pick(from.outfit, OUTFITS, wardrobe?.outfit === 'cape' ? 'fantasy' : OUTFITS[0]),
     coat: pick(from.coat ?? wardrobe?.base, COATS, COATS[0]),
     gesture: pick(from.gesture, Object.keys(GESTURES), 'wave'),
     met: from.met === true,
@@ -59,7 +60,7 @@ export function createTravellerCard({ form, traveller, onChange, onDone }) {
       open = true;
       form.classList.toggle('first', first);
       name.value = traveller.name;
-      for (const field of ['figure', 'gesture']) form.elements.namedItem(field).value = traveller[field];
+      for (const field of ['figure', 'outfit', 'gesture']) form.elements.namedItem(field).value = traveller[field];
       form.elements.namedItem('coat').value = traveller.coat.toString(16).padStart(6, '0');
       button.textContent = first ? '이대로 산책하기' : '확인';
       form.hidden = false;

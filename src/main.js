@@ -3587,7 +3587,7 @@ function updateCharacterContactShadow(character, lift = 0, move01 = 0, hidden = 
 
 const CHARACTER_WORLD_SCALE = 0.72;
 const player = makePerson({ label: traveller.name || NAMELESS, coat: traveller.coat });
-dressVisitor(player, traveller.figure);
+dressVisitor(player, traveller.figure, traveller.outfit);
 player.scale.setScalar(CHARACTER_WORLD_SCALE);
 const body = player.userData.body;
 scene.add(player);
@@ -4577,7 +4577,7 @@ const travellerCard = createTravellerCard({
   traveller,
   onChange(what) {
     if (what === 'name') renamePlayer();
-    else if (what === 'figure') dressVisitor(player, traveller.figure);
+    else if (what === 'figure' || what === 'outfit') dressVisitor(player, traveller.figure, traveller.outfit);
     else if (what === 'coat') dyeCoat(player, traveller.coat);
     else greet();
     save.store();

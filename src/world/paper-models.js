@@ -202,9 +202,10 @@ export function castPaperShadow(mesh) {
 /**
  * A copy of a model. `slots` gives a slot its own material; without one, lights
  * and snow use the shared materials. Joints are found through `userData.joints`.
+ * Joints that `later(name)` picks stay folded until `userData.unfoldJoint(name)`.
  */
-export function makePaperModel(name, { slots = {}, receiveShadow = true } = {}) {
-  const root = new THREE.Group(), joints = {}, meshes = {};
+export function makePaperModel(name, { slots = {}, receiveShadow = true, later = null } = {}) {
+  const root = new THREE.Group(), joints = {}, meshes = {}, folded = {};
   root.name = name;
   for (const part of partsOf(name)) {
     let joint = joints[part.name];
@@ -214,6 +215,11 @@ export function makePaperModel(name, { slots = {}, receiveShadow = true } = {}) 
       joint.position.fromArray(part.at);
       (joints[part.parent] ?? root).add(joint);
     }
+    if (!part.points) continue;   // a joint that only carries others
+    if (later?.(part.name)) (folded[part.name] ??= []).push(part);
+    else unfold(part, joint);
+  }
+  function unfold(part, joint) {
     const mesh = new THREE.Mesh(unpack(part), slots[part.slot] ?? SLOTS[part.slot] ?? paper);
     mesh.name = `${part.name}:${part.slot}`;
     if (!['glass', 'glow'].includes(part.slot)) castPaperShadow(mesh);
@@ -221,6 +227,7 @@ export function makePaperModel(name, { slots = {}, receiveShadow = true } = {}) 
     joint.add(mesh);
     (meshes[part.slot] ??= []).push(mesh);
   }
-  root.userData = { joints, slots: meshes, paperModel: true };
+  const unfoldJoint = (joint) => { folded[joint]?.forEach((part) => unfold(part, joints[joint])); delete folded[joint]; };
+  root.userData = { joints, slots: meshes, paperModel: true, unfoldJoint };
   return root;
 }

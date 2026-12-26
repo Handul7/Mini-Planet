@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 import { agents, agentOf, measure } from './paper-fixture.mjs';
-import { DESIGN_REVISION, animateWalk, dressVisitor, dyeCoat, makePerson, animateGesture, GESTURES } from '../src/world/people.js?v=162';
+import { DESIGN_REVISION, animateWalk, dressVisitor, dyeCoat, makePerson, animateGesture, GESTURES, FIGURES, OUTFITS } from '../src/world/people.js?v=162';
 
 test('six companions share one walking skeleton and leave room for their labels', () => {
   for (const agent of agents) {
@@ -63,14 +63,30 @@ test('walking and idle motion stay finite; held tools stay steady and Argos keep
   }
 });
 
-test('the visitor is a boy or a girl, in a coat of any colour', () => {
+test('the visitor is a boy or a girl, in one of four outfits of any colour', () => {
   const visitor = makePerson({ label: '여행자', coat: 0xcf7954 }), { joints } = visitor.userData;
   const seen = () => Object.entries(joints).filter(([name, joint]) => /^(boy|girl)-/.test(name) && joint.visible).map(([name]) => name).sort();
   assert.deepEqual(seen(), ['boy-hair']);
   const boy = measure(visitor).triangles;
   dressVisitor(visitor, 'girl');
-  assert.deepEqual(seen(), ['girl-hair', 'girl-skirt']);
+  assert.deepEqual(seen(), ['girl-hair', 'girl-traveller-skirt']);
   assert.notEqual(measure(visitor).triangles, boy);
+  const looks = new Set();
+  for (const figure of FIGURES) for (const outfit of OUTFITS) {
+    dressVisitor(visitor, figure, outfit);
+    const worn = Object.entries(joints).filter(([, joint]) => joint.visible).map(([name]) => name);
+    assert.ok(worn.every((name) => name.split('-').slice(0, -1).every((word) => word === figure || word === outfit)), 'nothing of another outfit');
+    for (const part of ['body', 'armL', 'armR']) assert.ok(joints[`${outfit}-${part}`].children.some(({ material }) => material === visitor.userData.coat), `${outfit} ${part} takes the colour`);
+    for (const leg of ['legL', 'legR']) assert.equal(worn.filter((name) => name.endsWith(`-${leg}`)).length, 1, `${figure} ${outfit} has both legs`);
+    const { box, meshes, triangles } = measure(visitor);
+    assert.ok(box.max.y < 1.62 && box.min.y > -0.05, `${figure} ${outfit}: ${box.max.y}`);
+    assert.ok(meshes <= 17 && triangles <= 11000, `${figure} ${outfit}: ${meshes} meshes, ${triangles} triangles`);
+    looks.add(triangles);
+    animateWalk(visitor, 1, 1);
+  }
+  assert.equal(looks.size, FIGURES.length * OUTFITS.length);
+  const fresh = makePerson({ coat: 0xcf7954 }).userData.joints;
+  assert.equal(fresh['pilot-body'].children.length, 0, 'an outfit stays folded until it is worn');
   dyeCoat(visitor, 0x336699);
   assert.equal(visitor.userData.coat.color.getHex(), 0x336699);
   assert.equal(visitor.userData.modelHeight, 1.35);

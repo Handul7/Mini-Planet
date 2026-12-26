@@ -64,7 +64,7 @@ and up to six sanitized recent results without adding another central building.
 
 - **Service directory** — static links open the public services. Three.js loads on entering the village.
 - **A traveller of your own** — the first walk opens with one small card: a name, a boy or a girl,
-  a coat colour, and a greeting, all with defaults, so one press is enough. The name floats over the
+  one of four outfits (traveller, present-day, fantasy, aviator), its colour, and a greeting, all with defaults, so one press is enough. The name floats over the
   traveller's head. It is remembered in this browser only, never sent, and changed from the
   `꾸미기` button ([`src/traveller.js`](src/traveller.js)).
 - **The planet is the dashboard** — a team bar lists all six agents with published states;

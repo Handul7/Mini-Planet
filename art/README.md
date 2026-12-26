@@ -48,7 +48,7 @@
 
 - `?show=rodi,jarvis@180,home-anne` 모델과 돌린 각도
 - `&walk` 걷는 모습, `&night` 밤, `&snow` 겨울
-- `visitor-boy`, `visitor-girl` 손님. `&gesture=wave|bow|hop|spin` 인사, `&at=0.5` 그 순간에 멈춤
+- `visitor-boy`, `visitor-girl` 손님. 뒤에 `-traveller`, `-modern`, `-fantasy`, `-pilot`을 붙이면 그 복장. `&gesture=wave|bow|hop|spin` 인사, `&at=0.5` 그 순간에 멈춤
 
 ## 아이콘과 로디 얼굴
 

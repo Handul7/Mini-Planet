@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cleanName, readTraveller, createTravellerCard, COATS, NAME_LENGTH } from '../src/traveller.js';
-import { FIGURES, GESTURES } from '../src/world/people.js';
+import { FIGURES, OUTFITS, GESTURES } from '../src/world/people.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const index = read('index.html'), main = read('src/main.js');
@@ -16,16 +16,17 @@ test('a name fits its tag, whatever is typed', () => {
 });
 
 test('without any choice there is a traveller all the same', () => {
-  const plain = { name: '', figure: 'boy', coat: COATS[0], gesture: 'wave', met: false };
-  for (const saved of [undefined, null, 'x', 3, {}, { figure: '__proto__', coat: '#fff', gesture: 'toString', met: 'yes', name: [] }]) assert.deepEqual(readTraveller(saved), plain);
-  const chosen = { name: '한들', figure: 'girl', coat: COATS[2], gesture: 'spin', met: true };
+  const plain = { name: '', figure: 'boy', outfit: 'traveller', coat: COATS[0], gesture: 'wave', met: false };
+  for (const saved of [undefined, null, 'x', 3, {}, { figure: '__proto__', outfit: 'girl', coat: '#fff', gesture: 'toString', met: 'yes', name: [] }]) assert.deepEqual(readTraveller(saved), plain);
+  const chosen = { name: '한들', figure: 'girl', outfit: 'pilot', coat: COATS[2], gesture: 'spin', met: true };
   assert.deepEqual(readTraveller(JSON.parse(JSON.stringify(chosen))), chosen);
-  assert.deepEqual(readTraveller(undefined, { base: 0x8e78b5, hair: 'bun', outfit: 'cape' }), { ...plain, figure: 'girl', coat: 0x8e78b5 }, 'an older wardrobe carries over, and still meets the card once');
+  assert.deepEqual(readTraveller(undefined, { base: 0x8e78b5, hair: 'bun', outfit: 'cape' }), { ...plain, figure: 'girl', outfit: 'fantasy', coat: 0x8e78b5 }, 'an older wardrobe carries over, and still meets the card once');
 });
 
 test('the card offers exactly what a traveller can be, and little of it', () => {
   const values = (name) => [...card.matchAll(new RegExp(`name="${name}" value="(\\w+)"`, 'g'))].map(([, value]) => value);
   assert.deepEqual(values('figure'), FIGURES);
+  assert.deepEqual(values('outfit'), OUTFITS);
   assert.deepEqual(values('gesture'), Object.keys(GESTURES));
   assert.deepEqual(values('coat').map((value) => parseInt(value, 16)), COATS);
   assert.match(card, new RegExp(`maxlength="${NAME_LENGTH}"`));
@@ -35,7 +36,7 @@ test('the card offers exactly what a traveller can be, and little of it', () => 
 
 function harness(saved) {
   const listeners = {}, field = (name, value = '') => ({ name, value });
-  const fields = { name: field('name'), figure: field('figure'), coat: field('coat'), gesture: field('gesture') };
+  const fields = { name: field('name'), figure: field('figure'), outfit: field('outfit'), coat: field('coat'), gesture: field('gesture') };
   const button = { textContent: '', focus() { this.focused = true; } }, seen = [];
   globalThis.document ??= { activeElement: null };
   const form = { hidden: true, classList: { toggle() {} }, elements: { namedItem: (name) => fields[name] }, querySelector: () => button, contains: () => false,
@@ -54,10 +55,11 @@ test('each choice shows at once, and Enter, the button or Escape is enough to go
   h.fields.name.value = ' 한들 ';
   h.fire('input', { target: h.fields.name });
   h.fire('input', { target: { name: 'coat', value: '62a69a' } });
+  h.fire('input', { target: { name: 'outfit', value: 'modern' } });
   h.fire('input', { target: { name: 'gesture', value: 'bow' } });
-  assert.deepEqual(h.traveller, { name: '한들', figure: 'boy', coat: 0x62a69a, gesture: 'bow', met: false });
+  assert.deepEqual(h.traveller, { name: '한들', figure: 'boy', outfit: 'modern', coat: 0x62a69a, gesture: 'bow', met: false });
   h.fire('submit', {}); h.fire('submit', {});
-  assert.deepEqual(h.seen, ['name', 'coat', 'gesture', 'done']);
+  assert.deepEqual(h.seen, ['name', 'coat', 'outfit', 'gesture', 'done']);
   assert.ok(h.form.hidden && !h.card.isOpen());
   h.card.show();
   assert.equal(h.button.textContent, '확인');
